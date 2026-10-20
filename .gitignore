@@ -1,2 +1,26 @@
-/.DS_Store
-/docs/transcence.pdf
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build output and caches
+dist/
+coverage/
+.angular/
+.eslintcache
+*.tsbuildinfo
+
+*.pem
+*.key
+*.crt
+
+*.log
+
+# Editors and OS
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
