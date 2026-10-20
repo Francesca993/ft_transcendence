@@ -1,0 +1,13 @@
+# toolchain versions (needed by install-toolchain.sh)
+
+NODE_VERSION=24.22.0
+NPM_VERSION=12.2.0
+NEST_CLI_VERSION=12.0.10
+ANGULAR_CLI_VERSION=22.2.3
+
+# angular 22.2.x needs typescript >=6.0 <6.1
+TYPESCRIPT_VERSION=6.0.3
+PRISMA_VERSION=7.10.1
+
+DOCKER_MIN_MAJOR=29
+COMPOSE_MIN_MAJOR=5

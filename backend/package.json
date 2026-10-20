@@ -1,0 +1,16 @@
+{
+  "name": "ft-transcendence-backend",
+  "version": "0.0.0",
+  "private": true,
+  "engines": {
+    "node": "24.22.0",
+    "npm": "12.2.0"
+  },
+  "dependencies": {
+    "@prisma/client": "7.10.1"
+  },
+  "devDependencies": {
+    "prisma": "7.10.1",
+    "typescript": "6.0.3"
+  }
+}
