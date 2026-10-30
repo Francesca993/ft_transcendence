@@ -1,0 +1,6 @@
+*
+!frontend
+!nginx
+**/node_modules
+frontend/dist
+frontend/.angular
