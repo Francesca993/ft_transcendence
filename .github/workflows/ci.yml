@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [backend, frontend, stack]
+    steps:
+      - uses: actions/checkout@v7
+
+      # one place for the versions: scripts/toolchain/toolchain.versions
+      - name: Read the pinned versions
+        id: versions
+        run: |
+          . scripts/toolchain/toolchain.versions
+          echo "node=$NODE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "npm=$NPM_VERSION" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ steps.versions.outputs.node }}
+
+      - run: npm install -g npm@${{ steps.versions.outputs.npm }}
+
+      - run: scripts/ci.sh ${{ matrix.target }}
