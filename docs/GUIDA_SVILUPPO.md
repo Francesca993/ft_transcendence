@@ -180,7 +180,7 @@ Dal branch di lavoro, dopo aver committato tutte le modifiche:
 bash scripts/merge_branch.sh "Titolo della pull request"
 ```
 
-Lo script di Antonio pubblica il branch, apre o riutilizza la pull request,
+Lo script pubblica il branch, apre o riutilizza la pull request,
 aspetta i controlli GitHub e, se passano, chiede conferma prima del merge.
 Dopo il merge torna su `main` e lo aggiorna. Richiede GitHub CLI (`gh`)
 installata e autenticata.
