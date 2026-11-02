@@ -1,9 +1,16 @@
+enum SystemRole {
+  USER
+  ADMIN
+}
+
 model User {
-  id           Int      @id @default(autoincrement())
-  email        String   @unique
-  passwordHash String
-  displayName  String
-  avatarUrl    String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id                String     @id @default(uuid())
+  email             String     @unique
+  passwordHash      String?
+  displayName       String
+  avatarUrl         String?
+  systemRole        SystemRole @default(USER)
+  preferredLanguage String     @default("it")
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
 }

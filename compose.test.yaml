@@ -1,0 +1,26 @@
+services:
+  db-test:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: registration_test
+      POSTGRES_PASSWORD: registration_test
+      POSTGRES_DB: registration_test
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U registration_test -d registration_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  tests:
+    build:
+      context: ./backend
+      target: build
+    environment:
+      DATABASE_URL: postgresql://registration_test:registration_test@db-test:5432/registration_test
+      TEST_DATABASE_URL: postgresql://registration_test:registration_test@db-test:5432/registration_test
+    depends_on:
+      db-test:
+        condition: service_healthy
+    command: ["sh", "-c", "npx prisma migrate deploy && npm run test:e2e"]
