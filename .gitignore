@@ -24,3 +24,5 @@ coverage/
 *.swp
 .DS_Store
 Thumbs.db
+
+/backend/src/generated/prisma/

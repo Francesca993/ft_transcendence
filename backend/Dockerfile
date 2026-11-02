@@ -13,11 +13,21 @@ FROM base AS build
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+RUN DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder" \
+    npx prisma generate
 RUN npm run build
 
 FROM base AS prod-deps
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
+
+FROM base AS prisma
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY prisma.config.ts ./
+COPY prisma ./prisma
+RUN chown -R node:node /app
+USER node
 
 FROM base AS runtime
 ENV NODE_ENV=production

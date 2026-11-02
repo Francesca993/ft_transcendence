@@ -9,6 +9,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 backend() {
     cd "$ROOT/backend"
     npm ci
+    DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder" \
+        npx prisma generate
     npx tsc --noEmit -p tsconfig.json
     npm run build
     npm run lint

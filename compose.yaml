@@ -1,6 +1,18 @@
 name: ft_transcendence
 
 services:
+
+  migrate:
+    build:
+      context: ./backend
+      target: prisma
+    restart: "no"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["npx", "prisma", "migrate", "deploy"]
   db:
     image: postgres:18-alpine
     restart: unless-stopped
@@ -16,6 +28,7 @@ services:
       timeout: 3s
       retries: 10
 
+
   backend:
     build: ./backend
     restart: unless-stopped
@@ -26,6 +39,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
       interval: 5s
