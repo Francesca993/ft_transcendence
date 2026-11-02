@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The checks of .github/workflows/ci.yml, so the same thing can be run locally before pushing.
-#   scripts/ci.sh backend | frontend | stack | all
+#   scripts/ci.sh backend | frontend | stack | registration | all
 
 set -Eeuo pipefail
 
@@ -44,6 +44,7 @@ stack() {
 
 case "${1:-}" in
     backend|frontend|stack) "$1" ;;
-    all) for target in backend frontend stack; do "$0" "$target"; done ;;
-    *) echo "usage: $0 backend | frontend | stack | all" >&2; exit 2 ;;
+    registration) bash "$ROOT/scripts/test-registration.sh" ;;
+    all) for target in backend frontend stack registration; do "$0" "$target"; done ;;
+    *) echo "usage: $0 backend | frontend | stack | registration | all" >&2; exit 2 ;;
 esac

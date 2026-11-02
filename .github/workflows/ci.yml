@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [backend, frontend, stack]
+        target: [backend, frontend, stack, registration]
     steps:
       - uses: actions/checkout@v7
 
