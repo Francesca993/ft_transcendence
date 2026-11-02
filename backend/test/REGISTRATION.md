@@ -27,6 +27,9 @@ applies repository migrations and runs HTTP tests against the real Nest app.
 It removes its own test containers and data on exit. It does not expose a
 database port or use development volumes. Docker must be running.
 
+The same suite runs as the `registration` job in GitHub CI and through
+`scripts/ci.sh registration` (also included in `scripts/ci.sh all`).
+
 The tests cover persistence and password hashing, duplicate and concurrent
 registrations, validation and attempted role/hash injection. For direct Vitest
 execution, provide `TEST_DATABASE_URL` pointing to an already migrated database

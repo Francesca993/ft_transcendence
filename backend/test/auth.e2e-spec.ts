@@ -75,7 +75,7 @@ describe('registration with PostgreSQL', () => {
       request(app.getHttpServer()).post('/api/auth/register').send(data),
       request(app.getHttpServer()).post('/api/auth/register').send(data),
     ]);
-    expect(responses.map((response) => response.status).sort()).toEqual([201, 409]);
+    expect(responses.map((response) => response.status).sort((a, b) => a - b)).toEqual([201, 409]);
     expect(await prisma.user.count({ where: { email: data.email } })).toBe(1);
   });
 
