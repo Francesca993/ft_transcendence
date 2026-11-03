@@ -4,7 +4,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   async createRegisteredUser(data: { email: string; displayName: string; passwordHash: string }) {
     try {
@@ -29,4 +29,19 @@ export class UsersService {
       throw error;
     }
   }
+
+  async findByEmailForAuth(email: string) {
+  const user = await this.prisma.user.findUnique({
+    where: {
+      email,
+    },
+    select: {
+      id: true,
+      email: true,
+      passwordHash: true,
+    },
+  });
+
+  return user;
+}
 }
