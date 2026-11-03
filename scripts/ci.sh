@@ -13,6 +13,8 @@ backend() {
         npx prisma generate
     npx tsc --noEmit -p tsconfig.json
     npm run build
+    npm run api:generate
+    [ -z "$(git status --porcelain -- api.json)" ] || { git diff -- api.json; echo "api.json is out of date or not committed: run npm run api:generate in backend/ and commit it" >&2; exit 1; }
     npm run lint
     npm test
 }
