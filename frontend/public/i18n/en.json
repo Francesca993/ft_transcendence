@@ -1,0 +1,10 @@
+{
+  "app": { "name": "ft_transcendence" },
+  "nav": { "home": "Home", "main": "Main navigation" },
+  "footer": { "nav": "Legal links", "privacy": "Privacy Policy", "terms": "Terms of Service" },
+  "language": { "change": "Change language", "it": "Italiano", "en": "English", "es": "Español" },
+  "home": { "title": "Welcome" },
+  "privacy": { "title": "Privacy Policy" },
+  "terms": { "title": "Terms of Service" },
+  "notFound": { "title": "Page not found", "back": "Back to home" }
+}
