@@ -1,0 +1,14 @@
+{
+  "app": { "name": "ft_transcendence" },
+  "nav": { "home": "Inicio", "main": "Navegación principal" },
+  "footer": {
+    "nav": "Enlaces legales",
+    "privacy": "Política de privacidad",
+    "terms": "Términos del servicio"
+  },
+  "language": { "change": "Cambiar idioma", "it": "Italiano", "en": "English", "es": "Español" },
+  "home": { "title": "Bienvenido" },
+  "privacy": { "title": "Política de privacidad" },
+  "terms": { "title": "Términos del servicio" },
+  "notFound": { "title": "Página no encontrada", "back": "Volver al inicio" }
+}

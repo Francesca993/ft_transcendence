@@ -1,0 +1,14 @@
+<button
+  mat-icon-button
+  [matMenuTriggerFor]="menu"
+  [attr.aria-label]="'language.change' | transloco"
+>
+  <mat-icon>translate</mat-icon>
+</button>
+<mat-menu #menu="matMenu">
+  @for (lang of language.available; track lang) {
+    <button mat-menu-item [attr.lang]="lang" (click)="language.use(lang)">
+      {{ 'language.' + lang | transloco }}
+    </button>
+  }
+</mat-menu>
