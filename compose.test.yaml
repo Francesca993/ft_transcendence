@@ -20,6 +20,7 @@ services:
     environment:
       DATABASE_URL: postgresql://registration_test:registration_test@db-test:5432/registration_test
       TEST_DATABASE_URL: postgresql://registration_test:registration_test@db-test:5432/registration_test
+      JWT_ACCESS_SECRET: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
     depends_on:
       db-test:
         condition: service_healthy

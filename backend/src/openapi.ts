@@ -7,6 +7,8 @@ import { configureApp } from './configure-app.js';
 // Writes backend/api.json from the code (npm run api:generate). The app is only built,
 // never started, so nothing connects to the database: any URL will do.
 process.env['DATABASE_URL'] ??= 'postgresql://unused:unused@localhost:5432/unused';
+// Placeholder used only while generating the OpenAPI specification.
+process.env['JWT_ACCESS_SECRET'] ??= 'openapi-generation-only-placeholder-secret-32bytes';
 
 const app = await NestFactory.create(AppModule, { logger: false });
 configureApp(app);
