@@ -31,17 +31,35 @@ export class UsersService {
   }
 
   async findByEmailForAuth(email: string) {
-  const user = await this.prisma.user.findUnique({
-    where: {
-      email,
-    },
-    select: {
-      id: true,
-      email: true,
-      passwordHash: true,
-    },
-  });
+    const user = await this.prisma.user.findUnique({
+      where: {
+        email,
+      },
+      select: {
+        id: true,
+        email: true,
+        passwordHash: true,
+      },
+    });
 
-  return user;
-}
+    return user;
+  }
+  
+  async findByIdForProfile(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+      select: {
+        id: true,
+        email: true,
+        displayName: true,
+        avatarUrl: true,
+        systemRole: true,
+        preferredLanguage: true,
+        createdAt: true,
+      },
+    });
+    return user;
+  }
 }
