@@ -9,6 +9,7 @@ model Organization {
   name        String
   createdAt   DateTime     @default(now())
   memberships Membership[]
+  projects    Project[]
 }
 
 model Membership {
