@@ -12,6 +12,12 @@ process.env['JWT_ACCESS_SECRET'] ??= 'openapi-generation-only-placeholder-secret
 
 const app = await NestFactory.create(AppModule, { logger: false });
 configureApp(app);
-const document = SwaggerModule.createDocument(app, new DocumentBuilder().setTitle('ft_transcendence').setVersion('1.0').build());
+const config = new DocumentBuilder()
+  .setTitle('ft_transcendence')
+  .setVersion('1.0')
+  .addBearerAuth()
+  .build();
+
+const document = SwaggerModule.createDocument(app, config);
 writeFileSync(new URL('../api.json', import.meta.url), JSON.stringify(document, null, 2) + '\n');
 await app.close();

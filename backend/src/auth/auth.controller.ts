@@ -7,6 +7,7 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 import type { Request } from 'express';
 import { OrganizationsService } from '../organizations/organizations.service.js';
 import { ApiBearerAuth, ApiOkResponse, ApiUnauthorizedResponse, ApiNotFoundResponse } from '@nestjs/swagger';
+import { MeResponseDto } from './dto/me-response.dto.js';
 
 
 export type AuthenticatedRequest = Request & {
@@ -38,10 +39,11 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOkResponse({
+    type: MeResponseDto,
     description: 'Authenticated user profile with organizations',
   })
   @ApiUnauthorizedResponse({
-    description: 'Missing or invalid access token',
+    description: 'Missing, invalid or expired access token',
   })
   @ApiNotFoundResponse({
     description: 'User not found',
