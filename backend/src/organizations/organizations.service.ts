@@ -1,4 +1,5 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { hasPrismaCode } from '../common/prisma-errors.js';
 import { EventBus } from '../events/event-bus.js';
 import { Prisma } from '../generated/prisma/client.js';
 import type { OrgRole } from '../permissions/roles.js';
@@ -7,9 +8,6 @@ import { PrismaService } from '../prisma/prisma.service.js';
 const organizationNotFound = () =>
   new NotFoundException({ code: 'ORGANIZATION_NOT_FOUND', message: 'Organization not found' });
 const memberNotFound = () => new NotFoundException({ code: 'MEMBER_NOT_FOUND', message: 'Member not found' });
-
-const hasPrismaCode = (error: unknown, code: string) =>
-  error instanceof Prisma.PrismaClientKnownRequestError && error.code === code;
 
 @Injectable()
 export class OrganizationsService {
