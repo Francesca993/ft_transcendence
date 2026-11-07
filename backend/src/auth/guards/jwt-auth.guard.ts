@@ -1,12 +1,8 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException, } from '@nestjs/common';
 import type { Request } from 'express';
 import { JwtService } from '@nestjs/jwt';
+import type { AuthenticatedRequest } from '../types/authenticated-request.type.js';
 
-type AuthenticatedRequest = Request & {
-    user?: {
-        userId: string;
-    };
-};
 type AuthPayload = { sub: string; };
 
 @Injectable()
