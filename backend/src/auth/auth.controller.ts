@@ -8,13 +8,7 @@ import type { Request } from 'express';
 import { OrganizationsService } from '../organizations/organizations.service.js';
 import { ApiBearerAuth, ApiOkResponse, ApiUnauthorizedResponse, ApiNotFoundResponse } from '@nestjs/swagger';
 import { MeResponseDto } from './dto/me-response.dto.js';
-
-
-export type AuthenticatedRequest = Request & {
-  user?: {
-    userId: string;
-  };
-};
+import type { AuthenticatedRequest } from './types/authenticated-request.type.js';
 
 @Controller('auth')
 export class AuthController {
