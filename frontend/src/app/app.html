@@ -1,1 +1,4 @@
-<router-outlet />
+<button class="skip-link" (click)="main.focus()">{{ 'nav.skip' | transloco }}</button>
+<app-header />
+<main #main tabindex="-1"><router-outlet /></main>
+<app-footer />
