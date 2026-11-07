@@ -1,12 +1,11 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { organizationNotFound } from '../common/domain-errors.js';
 import { hasPrismaCode } from '../common/prisma-errors.js';
 import { EventBus } from '../events/event-bus.js';
 import { Prisma } from '../generated/prisma/client.js';
 import type { OrgRole } from '../permissions/roles.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
-const organizationNotFound = () =>
-  new NotFoundException({ code: 'ORGANIZATION_NOT_FOUND', message: 'Organization not found' });
 const memberNotFound = () => new NotFoundException({ code: 'MEMBER_NOT_FOUND', message: 'Member not found' });
 
 @Injectable()
@@ -31,6 +30,15 @@ export class OrganizationsService {
       orderBy: { joinedAt: 'asc' },
     });
     return memberships.map(({ org, role }) => ({ ...org, role }));
+  }
+
+  async listMembers(orgId: string) {
+    const memberships = await this.prisma.membership.findMany({
+      where: { orgId },
+      include: { user: { select: { displayName: true, avatarUrl: true } } },
+      orderBy: { joinedAt: 'asc' },
+    });
+    return memberships.map(({ userId, role, joinedAt, user }) => ({ userId, role, joinedAt, ...user }));
   }
 
   async get(orgId: string) {
