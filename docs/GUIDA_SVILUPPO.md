@@ -1,166 +1,208 @@
-# Comandi utili
+# Guida allo sviluppo — ft_transcendence
 
-Eseguire i comandi dalla radice del progetto, salvo dove indicato diversamente.
+Questa guida raccoglie i comandi utilizzati per configurare, avviare, verificare e aggiornare il progetto.
 
-## Creare il file .env — primo avvio
+**Eseguire i comandi dalla radice del repository `ft_transcendence`, salvo diversa indicazione.**
+
+## 1. Preparazione dell'ambiente
+
+### Generare il file `.env`
 
 ```bash
 bash scripts/gen-env.sh
 ```
 
-Crea `.env` a partire da `.env.example` e genera valori casuali per le password
-e i segreti lasciati vuoti (`_PASSWORD=` e `_SECRET=`).
-Se `.env` esiste già, non lo modifica e non aggiunge nuove variabili.
-Il file `.env` non va committato né condiviso.
+Crea `.env` a partire da `.env.example`, generando password e segreti casuali per i valori previsti dallo script.
 
-## Avviare il progetto
+- Se `.env` esiste già, non viene sovrascritto.
+- Il file contiene informazioni riservate e non deve essere aggiunto a Git.
+- Dopo l'introduzione di nuove variabili d'ambiente, verificare manualmente che siano presenti anche nel proprio `.env`.
+
+## 2. Avvio e gestione dei container
+
+### Avviare il progetto
 
 ```bash
 docker compose up --build -d
 ```
 
-Costruisce le immagini e avvia il progetto in background. Prima avvia PostgreSQL,
-poi applica le migrazioni mancanti e infine avvia backend e gateway.
-Usarlo anche dopo aver ricevuto nuove migrazioni.
-Con la configurazione predefinita, l'app è su `https://localhost` con certificato
-locale autofirmato.
+Costruisce le immagini Docker e avvia lo stack in background, applicando le migrazioni Prisma previste all'avvio.
 
-## Vedere lo stato dei container
+Da utilizzare al primo avvio e quando cambiano codice, configurazioni o dipendenze che richiedono una nuova build.
+
+Applicazione: `https://localhost` (certificato locale autofirmato).
+
+### Verificare i container
 
 ```bash
 docker compose ps -a
 ```
 
-Mostra anche i container terminati. È normale che `migrate` sia terminato:
-deve applicare le migrazioni e poi uscire con codice `0`.
+Mostra lo stato dei servizi. Il container `migrate` deve terminare con codice `0` dopo l'applicazione delle migrazioni.
 
-## Leggere i log
-
-```bash
-docker compose logs migrate
-```
-
-Mostra se le migrazioni sono state applicate o perché sono fallite.
+### Consultare i log
 
 ```bash
 docker compose logs backend
+docker compose logs migrate
 ```
 
-Mostra i messaggi di avvio e gli errori del backend.
+Il primo comando mostra i log del backend NestJS; il secondo quelli delle migrazioni Prisma.
 
-## Fermare il progetto mantenendo i dati
+### Fermare lo stack
 
 ```bash
 docker compose down
 ```
 
-Ferma e rimuove i container e la rete. Mantiene i volumi e i dati del database.
-Aggiungere `-v` eliminerebbe anche i volumi.
+Ferma e rimuove i container mantenendo i dati persistenti del database.
 
-## Creare una nuova migrazione
+**Attenzione:** `docker compose down -v` elimina anche i volumi, compresi quelli contenenti i dati persistenti. Non utilizzarlo senza una ragione precisa.
 
-Dopo aver modificato lo schema in `backend/prisma/schema/`, eseguire nell'ordine:
+## 3. Database e Prisma
+
+### Rigenerare il Prisma Client
+
+Dalla cartella `backend`:
+
+```bash
+DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder" \
+npx prisma generate
+```
+
+Rigenera il client TypeScript dai modelli Prisma. Non crea tabelle e non modifica il database.
+
+La generazione viene già eseguita durante la build Docker e nei controlli CI del backend.
+
+### Creare una migrazione
+
+Dopo aver modificato lo schema in `backend/prisma/schema/`, dalla radice:
 
 ```bash
 docker compose build migrate
 ```
 
-Aggiorna l'immagine degli strumenti Prisma con lo schema appena modificato.
+Quindi:
 
 ```bash
 docker compose run --rm \
   --volume "$PWD/backend/prisma:/app/prisma" \
-  migrate npx prisma migrate dev --name descrizione_modifica --create-only
+  migrate npx prisma migrate dev --name nome_modifica --create-only
 ```
 
-Sostituire `descrizione_modifica` con un nome significativo, per esempio
-`add_user_language`. Genera un nuovo `migration.sql` in
-`backend/prisma/migrations/`, conservandolo sul computer grazie alla cartella
-condivisa. Non applica la nuova migrazione; può applicare precedenti migrazioni
-ancora pendenti. Il database locale di sviluppo viene avviato se necessario.
+Genera il file SQL della nuova migrazione senza applicare quella appena creata. Potrebbe applicare eventuali migrazioni precedenti ancora pendenti.
 
-Controllare il file SQL prima di applicarlo, soprattutto se elimina o modifica
-colonne. Se Prisma propone di azzerare il database, verificare prima la causa.
+Controllare sempre il SQL generato prima di procedere.
+
+Per applicare le migrazioni attraverso lo stack:
 
 ```bash
 docker compose up --build -d
 ```
 
-Include la nuova migrazione nell'immagine e la applica al database.
+Versionare insieme le modifiche allo schema e le nuove migrazioni. Non modificare migrazioni già condivise e applicate.
 
-Condividere tramite Git sia lo schema sia la nuova migrazione. Non riscrivere
-migrazioni già condivise e applicate. I colleghi devono solo aggiornare il codice
-e avviare lo stack con `--build`, senza ricreare la migrazione.
+## 4. Autenticazione JWT
 
-## Aggiornare il client Prisma nell'editor
+### Endpoint disponibili
 
-Dalla cartella `backend`, con le dipendenze già installate:
+| Metodo | Endpoint | Funzione |
+|---|---|---|
+| POST | `/api/auth/register` | Registrazione utente |
+| POST | `/api/auth/login` | Login e generazione access token JWT |
+| GET | `/api/auth/me` | Profilo autenticato e organizzazioni dell'utente |
 
-```bash
-DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder" \
-  npx prisma generate
+Attualmente il login restituisce un access token JWT nel corpo della risposta.
+
+Le richieste protette devono includere:
+
+```http
+Authorization: Bearer <access_token>
 ```
 
-Rigenera il codice TypeScript usato per accedere ai modelli. Non crea tabelle
-e non applica migrazioni. La URL fittizia serve solo a caricare la configurazione.
-Docker e lo script CI backend eseguono già la generazione prima di compilare.
+Il token viene verificato da `JwtAuthGuard`. Un token mancante, non valido o scaduto produce una risposta HTTP `401 Unauthorized`.
 
-## Controllare il backend
+### Utilizzare il Guard negli altri moduli NestJS
 
-```bash
-bash scripts/ci.sh backend
+Il modulo condiviso `JwtSecurityModule` configura `JwtService` ed esporta `JwtAuthGuard`.
+
+Importare `JwtSecurityModule` nell'array `imports` del modulo NestJS che deve utilizzare il Guard.
+
+Nel controller importare `JwtAuthGuard` e applicarlo alle route protette:
+
+```typescript
+@UseGuards(JwtAuthGuard)
 ```
 
-Installa le dipendenze, genera il client Prisma ed esegue controllo TypeScript,
-compilazione, lint e test unitari. Richiede Node.js e npm nelle versioni indicate
-in `scripts/toolchain/toolchain.versions`.
+Dopo la verifica del token, l'ID dell'utente autenticato è disponibile in:
 
-## Controllare il frontend
-
-```bash
-bash scripts/ci.sh frontend
+```typescript
+request.user.userId
 ```
 
-Installa le dipendenze, compila Angular ed esegue i test. Richiede Node.js e npm
-nelle versioni previste dal progetto.
+Il tipo condiviso della richiesta si trova in:
 
-## Controllare l'avvio dello stack
-
-```bash
-bash scripts/ci.sh stack
+```text
+backend/src/auth/types/authenticated-request.type.ts
 ```
 
-Avvia uno stack Docker separato chiamato `ci` sulla porta HTTPS `8443` e controlla
-che backend e frontend rispondano. Alla fine elimina container e volumi di
-quello stack di test, senza eliminare i dati dello stack di sviluppo.
+**Importante:** `JwtAuthGuard` verifica l'identità dell'utente, non i suoi permessi sulle risorse. Per organizzazioni, progetti e task è necessario verificare separatamente le Membership e i ruoli.
 
-## Eseguire i test completi della registrazione
+Sessioni persistenti, refresh token, cookie HttpOnly e logout non fanno ancora parte di questo flusso implementato.
+
+## 5. Test e controlli
+
+### Test E2E con PostgreSQL isolato
 
 ```bash
 bash scripts/test-registration.sh
 ```
 
-Usa `compose.test.yaml` per avviare un database temporaneo separato, applicare le
-migrazioni ed eseguire le prove HTTP di registrazione. Controlla salvataggio,
-lettura, hash della password, email duplicate e rifiuto dei dati non validi.
-Alla fine elimina i container e i dati di test.
+Avvia un database PostgreSQL temporaneo, applica le migrazioni ed esegue i test HTTP E2E tramite Vitest e Supertest.
 
-Lo stesso controllo è disponibile con:
+I test attuali verificano registrazione, login, JWT, profilo autenticato, Membership e isolamento delle organizzazioni.
+
+Al termine vengono rimossi i container e i dati di test. Il database di sviluppo non viene utilizzato.
+
+Comando equivalente:
 
 ```bash
 bash scripts/ci.sh registration
 ```
 
-## Eseguire tutti i controlli
+### Controllare il backend
+
+```bash
+bash scripts/ci.sh backend
+```
+
+Esegue installazione dipendenze, generazione Prisma Client, controllo TypeScript, build, generazione/verifica OpenAPI, lint e test unitari.
+
+### Controllare il frontend
+
+```bash
+bash scripts/ci.sh frontend
+```
+
+Installa le dipendenze, compila Angular ed esegue i test frontend.
+
+### Verificare l'avvio dello stack
+
+```bash
+bash scripts/ci.sh stack
+```
+
+Avvia uno stack Docker separato e controlla le risposte di backend e frontend. Non utilizza i container dello sviluppo ordinario.
+
+### Eseguire tutti i controlli
 
 ```bash
 bash scripts/ci.sh all
 ```
 
-Esegue in sequenza i controlli di backend, frontend, stack e registrazione.
-Richiede Docker, Node.js e npm.
+Esegue backend, frontend, stack e test E2E.
 
-## Eseguire solo i test unitari
+### Eseguire solo i test unitari backend
 
 Dalla cartella `backend`:
 
@@ -168,22 +210,93 @@ Dalla cartella `backend`:
 npm test
 ```
 
-Esegue i file `*.spec.ts`, incluso `register.dto.spec.ts`. Il test del DTO
-controlla i dati in memoria e non usa il database. Questo comando non esegue i
-test HTTP `*.e2e-spec.ts` della registrazione.
+Esegue i test `*.spec.ts`, senza includere quelli E2E `*.e2e-spec.ts`.
 
-## Aprire la pull request e portare il branch su main
+## 6. OpenAPI
 
-Dal branch di lavoro, dopo aver committato tutte le modifiche:
+Dalla cartella `backend`:
+
+```bash
+npm run api:generate
+```
+
+Rigenera `backend/api.json` a partire dai controller e dai DTO NestJS.
+
+Eseguire il comando quando cambiano endpoint, parametri, risposte o documentazione Swagger.
+
+`api.json` è versionato e rappresenta il contratto API condiviso con il frontend.
+
+Dopo la generazione, verificare le modifiche:
+
+```bash
+git diff -- backend/api.json
+```
+
+Il controllo CI del backend verifica che il documento generato sia coerente con il file versionato.
+
+## 7. Git e pull request
+
+### Aggiornare `main`
+
+```bash
+git switch main
+git pull --ff-only origin main
+```
+
+Passa alla branch principale e scarica gli aggiornamenti senza creare automaticamente un merge commit.
+
+Verificare prima di non avere modifiche locali da conservare.
+
+### Creare una branch di lavoro
+
+```bash
+git switch -c nome-branch
+```
+
+Crea una nuova branch a partire dal commit corrente.
+
+### Verificare le modifiche
+
+```bash
+git status
+git diff --stat
+```
+
+Mostra i file modificati e un riepilogo delle differenze non ancora aggiunte all'indice Git.
+
+### Creare un commit
+
+```bash
+git add percorso/file
+git commit -m "tipo(area): descrizione"
+```
+
+Aggiunge i file selezionati e crea un commit con un messaggio descrittivo.
+
+### Pubblicare una nuova branch
+
+```bash
+git push -u origin nome-branch
+```
+
+Pubblica la branch e configura il collegamento con il repository remoto.
+
+### Aprire la PR e procedere al merge
+
+Dalla branch di lavoro, con tutte le modifiche già committate:
 
 ```bash
 bash scripts/merge_branch.sh "Titolo della pull request"
 ```
 
-Lo script pubblica il branch, apre o riutilizza la pull request,
-aspetta i controlli GitHub e, se passano, chiede conferma prima del merge.
-Dopo il merge torna su `main` e lo aggiorna. Richiede GitHub CLI (`gh`)
-installata e autenticata.
+Lo script di progetto:
 
-I controlli automatici su GitHub si chiamano CI e sono configurati in
-`.github/workflows/ci.yml`. Partono sulle pull request e sui push a `main`.
+1. Pubblica la branch.
+2. Crea o riutilizza la pull request.
+3. Attende i controlli CI su GitHub.
+4. Chiede conferma prima di eseguire il merge.
+5. Dopo il merge, torna su `main` e lo aggiorna.
+
+Richiede GitHub CLI (`gh`) installata e autenticata.
+
+**Non eseguire il merge senza aver verificato modifiche, test e documentazione.**
