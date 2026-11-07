@@ -1,1 +1,6 @@
-<p>footer works!</p>
+<footer>
+  <nav [attr.aria-label]="'footer.nav' | transloco">
+    <a mat-button routerLink="/privacy">{{ 'footer.privacy' | transloco }}</a>
+    <a mat-button routerLink="/terms">{{ 'footer.terms' | transloco }}</a>
+  </nav>
+</footer>

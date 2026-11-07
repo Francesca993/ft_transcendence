@@ -1,1 +1,18 @@
-<p>header works!</p>
+<header>
+  <mat-toolbar>
+    <a mat-button routerLink="/">{{ 'app.name' | transloco }}</a>
+    <nav [attr.aria-label]="'nav.main' | transloco">
+      <a
+        mat-button
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+      >
+        {{ 'nav.home' | transloco }}
+      </a>
+    </nav>
+    <span class="spacer"></span>
+    <app-language-switcher />
+  </mat-toolbar>
+</header>
