@@ -1,5 +1,5 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { organizationNotFound } from '../common/domain-errors.js';
+import { Injectable } from '@nestjs/common';
+import { organizationNotFound, projectNotFound } from '../common/domain-errors.js';
 import { hasPrismaCode } from '../common/prisma-errors.js';
 import { EventBus } from '../events/event-bus.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -8,8 +8,6 @@ export interface ProjectInput {
   name: string;
   description?: string | null;
 }
-
-const projectNotFound = () => new NotFoundException({ code: 'PROJECT_NOT_FOUND', message: 'Project not found' });
 
 // Every method takes the organization together with the project: a project of another organization
 // is "not found", so a member of one organization cannot reach the projects of another by guessing an id.

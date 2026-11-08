@@ -5,6 +5,7 @@ model Project {
   description String?
   createdAt   DateTime     @default(now())
   org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  tasks       Task[]
 
   @@index([orgId])
 }
