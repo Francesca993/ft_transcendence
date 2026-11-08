@@ -289,13 +289,13 @@ describe('Authentication E2E with PostgreSQL', () => {
 
   it('rejects /me without a JWT', async () => {
     await request(app.getHttpServer())
-      .get('/api/auth/me')
+      .get('/api/users/me')
       .expect(401);
   });
 
   it('rejects /me with a fake JWT', async () => {
     await request(app.getHttpServer())
-      .get('/api/auth/me')
+      .get('/api/users/me')
       .set('Authorization', 'Bearer fake-token')
       .expect(401);
   });
@@ -304,7 +304,7 @@ describe('Authentication E2E with PostgreSQL', () => {
     const user = await registerAndLogin('wrong-scheme');
 
     await request(app.getHttpServer())
-      .get('/api/auth/me')
+      .get('/api/users/me')
       .set('Authorization', `Basic ${user.accessToken}`)
       .expect(401);
   });
@@ -318,7 +318,7 @@ describe('Authentication E2E with PostgreSQL', () => {
     );
 
     await request(app.getHttpServer())
-      .get('/api/auth/me')
+      .get('/api/users/me')
       .set('Authorization', `Bearer ${expiredToken}`)
       .expect(401);
   });
@@ -331,7 +331,7 @@ describe('Authentication E2E with PostgreSQL', () => {
     const user = await registerAndLogin('profile');
 
     const response = await request(app.getHttpServer())
-      .get('/api/auth/me')
+      .get('/api/users/me')
       .set('Authorization', `Bearer ${user.accessToken}`)
       .expect(200);
 
@@ -382,7 +382,7 @@ describe('Authentication E2E with PostgreSQL', () => {
     createdOrgIds.push(guestOrg.id);
 
     const response = await request(app.getHttpServer())
-      .get('/api/auth/me')
+      .get('/api/users/me')
       .set('Authorization', `Bearer ${user.accessToken}`)
       .expect(200);
 
@@ -426,7 +426,7 @@ describe('Authentication E2E with PostgreSQL', () => {
     createdOrgIds.push(organization.id);
 
     const response = await request(app.getHttpServer())
-      .get('/api/auth/me')
+      .get('/api/users/me')
       .set('Authorization', `Bearer ${secondUser.accessToken}`)
       .expect(200);
 

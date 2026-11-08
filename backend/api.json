@@ -63,9 +63,9 @@
         ]
       }
     },
-    "/api/auth/me": {
+    "/api/users/me": {
       "get": {
-        "operationId": "AuthController_me",
+        "operationId": "UsersController_me",
         "parameters": [],
         "responses": {
           "200": {
@@ -91,7 +91,7 @@
           }
         ],
         "tags": [
-          "Auth"
+          "Users"
         ]
       }
     },
