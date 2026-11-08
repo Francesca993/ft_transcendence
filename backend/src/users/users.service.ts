@@ -1,6 +1,7 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { UpdateProfileDto } from './dto/update-profile.dto.js';
 
 @Injectable()
 export class UsersService {
@@ -44,7 +45,7 @@ export class UsersService {
 
     return user;
   }
-  
+
   async findByIdForProfile(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: {
@@ -61,5 +62,47 @@ export class UsersService {
       },
     });
     return user;
+  }
+
+
+  async updateProfile(userId: string, input: UpdateProfileDto) {
+    const { displayName, preferredLanguage } = input;
+
+    if (
+      displayName === undefined &&
+      preferredLanguage === undefined
+    ) {
+      throw new BadRequestException('No fields to update');
+    }
+
+    try {
+      return await this.prisma.user.update({
+        where: {
+          id: userId,
+        },
+        data: {
+          ...(displayName !== undefined ? { displayName } : {}),
+          ...(preferredLanguage !== undefined ? { preferredLanguage } : {}),
+        },
+        select: {
+          id: true,
+          email: true,
+          displayName: true,
+          avatarUrl: true,
+          systemRole: true,
+          preferredLanguage: true,
+          createdAt: true,
+        },
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        throw new NotFoundException('User not found');
+      }
+
+      throw error;
+    }
   }
 }

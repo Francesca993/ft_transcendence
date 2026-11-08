@@ -1,10 +1,11 @@
-import {Controller, Get, NotFoundException, Req, UnauthorizedException, UseGuards,} from '@nestjs/common';
-import {ApiBearerAuth, ApiNotFoundResponse, ApiOkResponse, ApiUnauthorizedResponse,} from '@nestjs/swagger';
+import { Controller, Get, Body, Patch, NotFoundException, Req, UnauthorizedException, UseGuards, } from '@nestjs/common';
+import { ApiBearerAuth, ApiNotFoundResponse, ApiOkResponse, ApiUnauthorizedResponse, } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { MeResponseDto } from './dto/me-response.dto.js';
 import type { AuthenticatedRequest } from '../auth/types/authenticated-request.type.js';
 import { OrganizationsService } from '../organizations/organizations.service.js';
 import { UsersService } from './users.service.js';
+import { UpdateProfileDto } from './dto/update-profile.dto.js';
 
 @Controller('users')
 export class UsersController {
@@ -46,4 +47,20 @@ export class UsersController {
             organizations,
         };
     }
+
+    @Patch('me')
+    @UseGuards(JwtAuthGuard)
+    async updateProfile(
+        @Req() request: AuthenticatedRequest,
+        @Body() input: UpdateProfileDto,
+    ) {
+        const userId = request.user?.userId;
+
+        if (!userId) {
+            throw new UnauthorizedException();
+        }
+
+        return this.users.updateProfile(userId, input);
+    }
+
 }
