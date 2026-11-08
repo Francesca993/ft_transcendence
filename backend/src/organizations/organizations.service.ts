@@ -101,6 +101,7 @@ export class OrganizationsService {
       const current = await this.findMembership(tx, orgId, userId);
       if (current.role === 'MODERATOR') await this.assertAnotherModerator(tx, orgId);
       await tx.membership.delete({ where: { userId_orgId: { userId, orgId } } });
+      await tx.task.updateMany({ where: { assigneeId: userId, project: { orgId } }, data: { assigneeId: null, version: { increment: 1 } } });
     });
     this.events.emit('member.removed', { actorId, orgId, userId });
   }
