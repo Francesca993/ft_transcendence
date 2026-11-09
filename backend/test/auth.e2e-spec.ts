@@ -433,4 +433,22 @@ describe('Authentication E2E with PostgreSQL', () => {
     expect(response.body.id).toBe(secondUser.userId);
     expect(response.body.organizations).toEqual([]);
   });
+  
+  it('updates the authenticated user display name', async () => {
+    const user = await registerAndLogin('update-name');
+    
+    const response = await request(app.getHttpServer())
+    .patch('/api/users/me')
+    .set('Authorization', `Bearer ${user.accessToken}`)
+    .send({ displayName: 'Nuovo Nome' })
+    .expect(200);
+    
+    expect(response.body.displayName).toBe('Nuovo Nome');
+    
+    const saved = await prisma.user.findUniqueOrThrow({
+      where: { id: user.userId },
+    });
+    
+    expect(saved.displayName).toBe('Nuovo Nome');
+  });
 });

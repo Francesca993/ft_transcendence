@@ -93,6 +93,28 @@
         "tags": [
           "Users"
         ]
+      },
+      "patch": {
+        "operationId": "UsersController_updateProfile",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Users"
+        ]
       }
     },
     "/api/organizations": {
@@ -1298,6 +1320,24 @@
           "createdAt",
           "organizations"
         ]
+      },
+      "UpdateProfileDto": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "preferredLanguage": {
+            "type": "string",
+            "enum": [
+              "it",
+              "en",
+              "es"
+            ]
+          }
+        }
       },
       "OrganizationInputDto": {
         "type": "object",

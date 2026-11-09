@@ -66,7 +66,7 @@ export class UsersService {
 
 
   async updateProfile(userId: string, input: UpdateProfileDto) {
-    const { displayName, preferredLanguage } = input;
+    const { displayName, preferredLanguage} = input;
 
     if (
       displayName === undefined &&
