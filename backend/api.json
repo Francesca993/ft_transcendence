@@ -117,6 +117,20 @@
         ]
       }
     },
+    "/api/users/me/avatar": {
+      "post": {
+        "operationId": "UsersController_uploadAvatar",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Users"
+        ]
+      }
+    },
     "/api/organizations": {
       "post": {
         "operationId": "OrganizationsController_create",
