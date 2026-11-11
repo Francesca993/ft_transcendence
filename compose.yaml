@@ -28,6 +28,19 @@ services:
       timeout: 3s
       retries: 10
 
+  avatar-init:
+    image: alpine:3.21
+    restart: "no"
+    user: "0:0"
+    volumes:
+      - avatar-data:/avatars
+    command:
+      - sh
+      - -c
+      - |
+        mkdir -p /avatars
+        chown -R 1000:1000 /avatars
+        chmod 750 /avatars
 
   backend:
     build: ./backend
@@ -37,16 +50,21 @@ services:
       PORT: 3000
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
+      AVATAR_UPLOAD_DIR: /app/uploads/avatars
     depends_on:
       db:
         condition: service_healthy
       migrate:
+        condition: service_completed_successfully
+      avatar-init:
         condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
       interval: 5s
       timeout: 3s
       retries: 10
+    volumes:
+      - avatar-data:/app/uploads/avatars
 
   gateway:
     build:
@@ -68,3 +86,4 @@ services:
 
 volumes:
   db-data:
+  avatar-data:

@@ -4,6 +4,7 @@ import { OrganizationsModule } from '../organizations/organizations.module.js';
 import { JwtSecurityModule } from '../auth/jwt-security.module.js';
 import { UsersController } from './users.controller.js';
 import { UsersService } from './users.service.js';
+import { AvatarService } from './avatar.service.js';
 
 @Module({
   imports: [
@@ -12,7 +13,7 @@ import { UsersService } from './users.service.js';
     JwtSecurityModule,
   ],
   controllers: [UsersController],
-  providers: [UsersService],
+  providers: [UsersService, AvatarService],
   exports: [UsersService],
 })
 export class UsersModule {}
