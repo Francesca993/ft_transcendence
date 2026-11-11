@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { OrganizationSummaryDto } from './organization-summary.dto.js';
+import { OrganizationSummaryDto } from '../../auth/dto/organization-summary.dto.js';
 
 export class MeResponseDto {
   @ApiProperty({ format: 'uuid' })

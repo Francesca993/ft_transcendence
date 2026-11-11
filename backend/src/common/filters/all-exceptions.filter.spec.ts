@@ -9,6 +9,7 @@ function run(exception: unknown) {
 }
 
 describe('AllExceptionsFilter', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
   it('keeps the code of a domain error', () => {
     const { status, body } = run(new NotFoundException({ code: 'TASK_NOT_FOUND', message: 'Task not found' }));
     expect(status).toBe(404);

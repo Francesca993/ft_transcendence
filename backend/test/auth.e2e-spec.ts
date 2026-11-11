@@ -19,7 +19,7 @@ describe('Authentication E2E with PostgreSQL', () => {
   const createdOrgIds: string[] = [];
 
   const input = (suffix: string) => ({
-    email: `${prefix}-${suffix}@example.com`,
+    email: `${prefix}-${suffix.slice(0, 16)}@example.com`,
     password,
     displayName: 'Test User',
   });
@@ -289,13 +289,13 @@ describe('Authentication E2E with PostgreSQL', () => {
 
   it('rejects /me without a JWT', async () => {
     await request(app.getHttpServer())
-      .get('/api/auth/me')
+      .get('/api/users/me')
       .expect(401);
   });
 
   it('rejects /me with a fake JWT', async () => {
     await request(app.getHttpServer())
-      .get('/api/auth/me')
+      .get('/api/users/me')
       .set('Authorization', 'Bearer fake-token')
       .expect(401);
   });
@@ -304,7 +304,7 @@ describe('Authentication E2E with PostgreSQL', () => {
     const user = await registerAndLogin('wrong-scheme');
 
     await request(app.getHttpServer())
-      .get('/api/auth/me')
+      .get('/api/users/me')
       .set('Authorization', `Basic ${user.accessToken}`)
       .expect(401);
   });
@@ -318,7 +318,7 @@ describe('Authentication E2E with PostgreSQL', () => {
     );
 
     await request(app.getHttpServer())
-      .get('/api/auth/me')
+      .get('/api/users/me')
       .set('Authorization', `Bearer ${expiredToken}`)
       .expect(401);
   });
@@ -331,7 +331,7 @@ describe('Authentication E2E with PostgreSQL', () => {
     const user = await registerAndLogin('profile');
 
     const response = await request(app.getHttpServer())
-      .get('/api/auth/me')
+      .get('/api/users/me')
       .set('Authorization', `Bearer ${user.accessToken}`)
       .expect(200);
 
@@ -382,7 +382,7 @@ describe('Authentication E2E with PostgreSQL', () => {
     createdOrgIds.push(guestOrg.id);
 
     const response = await request(app.getHttpServer())
-      .get('/api/auth/me')
+      .get('/api/users/me')
       .set('Authorization', `Bearer ${user.accessToken}`)
       .expect(200);
 
@@ -426,11 +426,114 @@ describe('Authentication E2E with PostgreSQL', () => {
     createdOrgIds.push(organization.id);
 
     const response = await request(app.getHttpServer())
-      .get('/api/auth/me')
+      .get('/api/users/me')
       .set('Authorization', `Bearer ${secondUser.accessToken}`)
       .expect(200);
 
     expect(response.body.id).toBe(secondUser.userId);
     expect(response.body.organizations).toEqual([]);
   });
+  
+  it('updates the authenticated user display name', async () => {
+    const user = await registerAndLogin('update-name');
+    
+    const response = await request(app.getHttpServer())
+    .patch('/api/users/me')
+    .set('Authorization', `Bearer ${user.accessToken}`)
+    .send({ displayName: 'Nuovo Nome' })
+    .expect(200);
+    
+    expect(response.body.displayName).toBe('Nuovo Nome');
+    
+    const saved = await prisma.user.findUniqueOrThrow({
+      where: { id: user.userId },
+    });
+    
+    expect(saved.displayName).toBe('Nuovo Nome');
+  });
+
+  it.each([
+    { displayName: '  Nome aggiornato  ' },
+    { preferredLanguage: 'en' },
+    { preferredLanguage: 'es' },
+    { preferredLanguage: 'it' },
+    { displayName: 'Nome e lingua', preferredLanguage: 'es' },
+    { displayName: 'x'.repeat(80) },
+  ])('persists a partial profile update without changing other fields: %j', async (changes) => {
+    const user = await registerAndLogin(randomUUID());
+    const before = await prisma.user.findUniqueOrThrow({ where: { id: user.userId } });
+    const response = await request(app.getHttpServer())
+      .patch('/api/users/me')
+      .set('Authorization', `Bearer ${user.accessToken}`)
+      .send(changes).expect(200);
+    const expected = {
+      displayName: changes.displayName?.trim() ?? before.displayName,
+      preferredLanguage: changes.preferredLanguage ?? before.preferredLanguage,
+    };
+    expect(response.body).toMatchObject({ id: user.userId, email: before.email, ...expected });
+    expect(Object.keys(response.body).sort()).toEqual([
+      'id', 'email', 'displayName', 'avatarUrl', 'systemRole', 'preferredLanguage', 'createdAt',
+    ].sort());
+    const saved = await prisma.user.findUniqueOrThrow({ where: { id: user.userId } });
+    expect(saved).toMatchObject({
+      ...expected, email: before.email, passwordHash: before.passwordHash,
+      avatarUrl: before.avatarUrl, systemRole: before.systemRole, createdAt: before.createdAt,
+    });
+    const profile = await request(app.getHttpServer()).get('/api/users/me')
+      .set('Authorization', `Bearer ${user.accessToken}`).expect(200);
+    expect(profile.body).toMatchObject(expected);
+  });
+
+  it.each([
+    {}, { displayName: '' }, { displayName: '   ' }, { displayName: 'x'.repeat(81) },
+    { displayName: 42 }, { displayName: [] }, { displayName: {} },
+    { preferredLanguage: 'fr' }, { preferredLanguage: 'EN' }, { preferredLanguage: '' },
+    { preferredLanguage: 42 }, { preferredLanguage: [] }, { preferredLanguage: {} },
+    { systemRole: 'ADMIN' }, { passwordHash: 'injected' }, { email: 'other@example.com' },
+    { id: randomUUID(), displayName: 'Injected' },
+  ])('rejects invalid profile updates without persistence: %j', async (changes) => {
+    const user = await registerAndLogin(randomUUID());
+    const before = await prisma.user.findUniqueOrThrow({ where: { id: user.userId } });
+    await request(app.getHttpServer()).patch('/api/users/me')
+      .set('Authorization', `Bearer ${user.accessToken}`).send(changes).expect(400);
+    expect(await prisma.user.findUniqueOrThrow({ where: { id: user.userId } })).toEqual(before);
+  });
+
+  // Null is an invalid type for these non-nullable database columns. Keep this
+  // regression visible if @IsOptional lets it reach Prisma instead of returning 400.
+  it.each([{ displayName: null }, { preferredLanguage: null }])(
+    'rejects null profile values: %j', async (changes) => {
+      const user = await registerAndLogin(randomUUID());
+      const before = await prisma.user.findUniqueOrThrow({ where: { id: user.userId } });
+      await request(app.getHttpServer()).patch('/api/users/me')
+        .set('Authorization', `Bearer ${user.accessToken}`).send(changes).expect(400);
+      expect(await prisma.user.findUniqueOrThrow({ where: { id: user.userId } })).toEqual(before);
+    },
+  );
+
+  it('rejects profile updates without authentication', async () => {
+    await request(app.getHttpServer()).patch('/api/users/me').send({ displayName: 'Name' }).expect(401);
+  });
+
+  it('updates only the user identified by the token', async () => {
+    const first = await registerAndLogin(randomUUID());
+    const second = await registerAndLogin(randomUUID());
+    const before = await prisma.user.findUniqueOrThrow({ where: { id: second.userId } });
+    await request(app.getHttpServer()).patch('/api/users/me')
+      .set('Authorization', `Bearer ${first.accessToken}`)
+      .send({ userId: second.userId, displayName: 'Injected' }).expect(400);
+    await request(app.getHttpServer()).patch('/api/users/me')
+      .set('Authorization', `Bearer ${first.accessToken}`)
+      .send({ displayName: 'Only first' }).expect(200);
+    expect(await prisma.user.findUniqueOrThrow({ where: { id: second.userId } })).toEqual(before);
+  });
+
+  it('returns 404 for a valid token whose user no longer exists', async () => {
+    const token = await jwt.signAsync({ sub: randomUUID() });
+    await request(app.getHttpServer()).get('/api/users/me')
+      .set('Authorization', `Bearer ${token}`).expect(404);
+    await request(app.getHttpServer()).patch('/api/users/me')
+      .set('Authorization', `Bearer ${token}`).send({ displayName: 'Missing' }).expect(404);
+  });
+
 });
