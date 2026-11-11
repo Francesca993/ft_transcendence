@@ -4,6 +4,7 @@ import { EventBus } from './event-bus.js';
 const created = { actorId: 'u1', orgId: 'o1', entityId: 't1' };
 
 describe('EventBus', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
   let bus: EventBus;
   let logged: ReturnType<typeof vi.spyOn>;
 

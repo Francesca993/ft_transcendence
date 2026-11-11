@@ -101,4 +101,62 @@ describe('AvatarService', () => {
     expect(files).toEqual([result.avatarUrl]);
     expect(prisma.user.update).toHaveBeenCalledOnce();
   });
+
+  it('converts a rectangular JPEG to a 256x256 PNG', async () => {
+    const buffer = await sharp({ create: {
+      width: 80, height: 30, channels: 3, background: '#ff0000',
+    } }).jpeg().toBuffer();
+    const result = await service.saveAvatar('user-123', { buffer } as Express.Multer.File);
+    expect(await sharp(await readFile(join(uploadDir, result.avatarUrl))).metadata())
+      .toMatchObject({ format: 'png', width: 256, height: 256 });
+  });
+
+  it.each([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    Buffer.from([0xff, 0xd8, 0xff]),
+    Buffer.alloc(0),
+  ])('rejects corrupt or empty image bytes without writing: %j', async (buffer) => {
+    await expect(service.saveAvatar('user-123', { buffer } as Express.Multer.File))
+      .rejects.toBeInstanceOf(BadRequestException);
+    expect(prisma.user.update).not.toHaveBeenCalled();
+    expect(await readdir(uploadDir)).toEqual([]);
+  });
+
+  it('removes the new file and keeps the old avatar on database failure', async () => {
+    await writeFile(join(uploadDir, 'previous.png'), 'previous');
+    prisma.user.findUnique.mockResolvedValue({ avatarUrl: 'previous.png' });
+    const failure = new Error('database unavailable');
+    prisma.user.update.mockRejectedValue(failure);
+    await expect(service.saveAvatar('user-123', await createTestFile())).rejects.toBe(failure);
+    expect(await readdir(uploadDir)).toEqual(['previous.png']);
+    expect(await readFile(join(uploadDir, 'previous.png'), 'utf8')).toBe('previous');
+  });
+
+  it('cleans the file if the user does not exist and Prisma rejects the update', async () => {
+    prisma.user.findUnique.mockResolvedValue(null);
+    const failure = new Error('Record to update not found');
+    prisma.user.update.mockRejectedValue(failure);
+    await expect(service.saveAvatar('missing', await createTestFile())).rejects.toBe(failure);
+    expect(await readdir(uploadDir)).toEqual([]);
+  });
+
+  it('does not write files when looking up the old avatar fails', async () => {
+    const failure = new Error('lookup failed');
+    prisma.user.findUnique.mockRejectedValue(failure);
+    await expect(service.saveAvatar('user-123', await createTestFile())).rejects.toBe(failure);
+    expect(prisma.user.update).not.toHaveBeenCalled();
+    expect(await readdir(uploadDir)).toEqual([]);
+  });
+
+
+  it('rejects images exceeding the configured 16 million pixel limit', async () => {
+    const buffer = await sharp({ create: {
+      width: 4001, height: 4000, channels: 3, background: '#ffffff',
+    } }).png().toBuffer();
+    await expect(service.saveAvatar('user-123', { buffer } as Express.Multer.File))
+      .rejects.toBeInstanceOf(BadRequestException);
+    expect(prisma.user.update).not.toHaveBeenCalled();
+    expect(await readdir(uploadDir)).toEqual([]);
+  });
+
 });

@@ -1,9 +1,10 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import sharp from 'sharp';
 import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile, unlink } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { hasPrismaCode } from '../common/prisma-errors.js';
 
 @Injectable()
 export class AvatarService {
@@ -82,6 +83,10 @@ export class AvatarService {
                         ? cleanupError.stack
                         : String(cleanupError),
                 );
+            }
+
+            if (hasPrismaCode(error, 'P2025')) {
+                throw new NotFoundException('User not found');
             }
 
             throw error;
