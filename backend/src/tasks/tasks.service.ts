@@ -91,8 +91,10 @@ export class TasksService {
     version: number,
     target: { status: TaskStatus; position: number },
   ) {
-    const task = await this.prisma.$transaction(async (tx) => {
+    const { task, from } = await this.prisma.$transaction(async (tx) => {
       await this.lockProject(tx, orgId, projectId);
+      const current = await tx.task.findFirst({ where: inProject(orgId, projectId, taskId), select: { status: true } });
+      if (!current) throw taskNotFound();
       const others = await tx.task.findMany({
         where: { projectId, status: target.status, id: { not: taskId } },
         orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
@@ -104,9 +106,9 @@ export class TasksService {
         const expected = index < position ? index : index + 1;
         if (other.position !== expected) await tx.task.update({ where: { id: other.id }, data: { position: expected } });
       }
-      return moved;
+      return { task: moved, from: current.status };
     });
-    this.events.emit('task.updated', { actorId, orgId, entityId: taskId });
+    this.events.emit('task.moved', { actorId, orgId, entityId: taskId, from, to: task.status });
     return task;
   }
 

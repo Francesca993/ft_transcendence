@@ -51,4 +51,33 @@ describe('EventBus', () => {
 
     return vi.waitFor(() => expect(logged).toHaveBeenCalledTimes(1));
   });
+
+  it('delivers every event, with its name, to the subscribers of all of them', () => {
+    const all = vi.fn();
+    bus.onAny(all);
+
+    bus.emit('task.created', created);
+    bus.emit('member.added', { actorId: 'u1', orgId: 'o1', userId: 'u2' });
+
+    expect(all).toHaveBeenCalledTimes(2);
+    expect(all).toHaveBeenNthCalledWith(1, { name: 'task.created', payload: created });
+    expect(all).toHaveBeenNthCalledWith(2, { name: 'member.added', payload: { actorId: 'u1', orgId: 'o1', userId: 'u2' } });
+  });
+
+  it('keeps the subscribers of one event and of all of them apart, and logs a failing one of all of them', () => {
+    const specific = vi.fn();
+    const after = vi.fn();
+    const moved = { ...created, from: 'TODO', to: 'DONE' } as const;
+    bus.on('task.moved', specific);
+    bus.onAny(() => {
+      throw new Error('boom');
+    });
+    bus.onAny(after);
+
+    expect(() => bus.emit('task.moved', moved)).not.toThrow();
+
+    expect(specific).toHaveBeenCalledWith(moved);
+    expect(after).toHaveBeenCalledWith({ name: 'task.moved', payload: moved });
+    return vi.waitFor(() => expect(logged).toHaveBeenCalledTimes(1));
+  });
 });
