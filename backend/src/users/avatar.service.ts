@@ -91,7 +91,7 @@ export class AvatarService {
 
             throw error;
         }
-        if (oldAvatar) {
+        if (oldAvatar && oldAvatar !== 'default.png') {
             const oldFilePath = join(uploadDir, oldAvatar);
             try {
                 await unlink(oldFilePath);

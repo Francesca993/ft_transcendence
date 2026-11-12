@@ -34,6 +34,7 @@ ENV NODE_ENV=production
 COPY package.json ./
 COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
+COPY assets/avatars/default.png ./assets/avatars/default.png
 USER node
 EXPOSE 3000
 CMD ["node", "dist/main.js"]

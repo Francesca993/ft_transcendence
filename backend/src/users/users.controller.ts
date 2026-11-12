@@ -1,4 +1,4 @@
-import { Controller, Get, Post, UploadedFile, UseInterceptors, BadRequestException, Body, Patch, NotFoundException, Req, UnauthorizedException, UseGuards, } from '@nestjs/common';
+import { Controller, Param, Get, Post, UploadedFile, UseInterceptors, BadRequestException, Body, Patch, NotFoundException, Req, UnauthorizedException, UseGuards, } from '@nestjs/common';
 import { ApiBearerAuth, ApiNotFoundResponse, ApiOkResponse, ApiUnauthorizedResponse, } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { MeResponseDto } from './dto/me-response.dto.js';
@@ -93,5 +93,9 @@ export class UsersController {
         return this.avatarService.saveAvatar(userId, file);
     }
 
+    // @Get(':id/avatar')
+    // getAvatar(@Param('id') userId: string) {
+    //     return this.usersService.getAvatar(userId);
+    // }
 
 }
