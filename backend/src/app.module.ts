@@ -5,11 +5,12 @@ import { createValidationPipe } from './common/pipes/validation.pipe.js';
 import { HealthModule } from './health/health.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { AnalyticsModule } from './analytics/analytics.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { TasksModule } from './tasks/tasks.module.js';
 
 @Module({
-  imports: [HealthModule, PrismaModule, AuthModule, ProjectsModule, TasksModule],
+  imports: [HealthModule, PrismaModule, AuthModule, ProjectsModule, TasksModule, AnalyticsModule],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
     { provide: APP_PIPE, useFactory: createValidationPipe },

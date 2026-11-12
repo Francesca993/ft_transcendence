@@ -1,0 +1,16 @@
+// `orgId` has no relation on purpose: rows must outlive the organization (its deletion is logged too).
+// `userId` is cleared when the user is deleted.
+model ActivityLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  orgId      String?
+  action     String
+  entityType String
+  entityId   String
+  details    Json?
+  createdAt  DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([orgId, createdAt])
+}

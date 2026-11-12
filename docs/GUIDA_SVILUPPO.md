@@ -110,7 +110,7 @@ Versionare insieme le modifiche allo schema e le nuove migrazioni. Non modificar
 |---|---|---|
 | POST | `/api/auth/register` | Registrazione utente |
 | POST | `/api/auth/login` | Login e generazione access token JWT |
-| GET | `/api/auth/me` | Profilo autenticato e organizzazioni dell'utente |
+| GET | `/api/users/me` | Profilo autenticato e organizzazioni dell'utente |
 
 Attualmente il login restituisce un access token JWT nel corpo della risposta.
 
@@ -146,7 +146,7 @@ Il tipo condiviso della richiesta si trova in:
 backend/src/auth/types/authenticated-request.type.ts
 ```
 
-**Importante:** `JwtAuthGuard` verifica l'identità dell'utente, non i suoi permessi sulle risorse. Per organizzazioni, progetti e task è necessario verificare separatamente le Membership e i ruoli.
+**Importante:** `JwtAuthGuard` verifica l'identità dell'utente, non i suoi permessi sulle risorse. Per le risorse di un'organizzazione (organizzazioni, progetti, task) i permessi si applicano con `@OrgPermission`: vedi la sezione 8.
 
 Sessioni persistenti, refresh token, cookie HttpOnly e logout non fanno ancora parte di questo flusso implementato.
 
@@ -300,3 +300,38 @@ Lo script di progetto:
 Richiede GitHub CLI (`gh`) installata e autenticata.
 
 **Non eseguire il merge senza aver verificato modifiche, test e documentazione.**
+
+## 8. Permessi nelle route di un'organizzazione
+
+Le risorse di un'organizzazione stanno sotto `/api/organizations/:orgId/...`. Dopo `JwtAuthGuard`, il guard `OrgPermissionGuard` cerca il ruolo dell'utente in quell'organizzazione e lo confronta con la matrice (`backend/src/permissions/permissions.matrix.ts`):
+
+- chi non è membro riceve `404` (`ORGANIZATION_NOT_FOUND`), così non si scopre se un'organizzazione esiste;
+- chi è membro ma ha un ruolo che non basta riceve `403` (`INSUFFICIENT_ROLE`).
+
+Si applica con un decorator per route:
+
+```typescript
+@Controller('organizations/:orgId/projects')
+@UseGuards(JwtAuthGuard)
+export class ProjectsController {
+  @Delete(':projectId')
+  @OrgPermission('project:delete')
+  remove(@CurrentUser() userId: string, @Param('orgId') orgId: string, @Param('projectId') projectId: string) {
+    return this.projects.remove(userId, orgId, projectId);
+  }
+}
+```
+
+- Il modulo del controller deve importare `JwtSecurityModule` e `PrismaModule`.
+- Una route che usa il guard senza `@OrgPermission(...)` risponde `500`: è un errore di configurazione, non un permesso mancante.
+- `@CurrentUser()` (in `backend/src/auth/decorators/`) restituisce l'id dell'utente autenticato.
+- Il servizio non decide chi può fare cosa: cerca sempre la risorsa insieme alla sua organizzazione (`where: { id, orgId }`), quindi una risorsa di un'altra organizzazione risulta "non trovata".
+
+## 9. Eventi di dominio e registro delle attività
+
+I servizi che modificano dati emettono un evento **dopo** la scrittura riuscita, con `EventBus.emit(nome, payload)` (`backend/src/events/`). Il catalogo è in `domain-events.ts`: un evento nuovo si aggiunge lì, con il suo payload tipizzato.
+
+- Chi vuole un solo evento usa `bus.on('task.moved', ...)`; chi li vuole tutti usa `bus.onAny(...)`.
+- Un handler che fallisce viene scritto nel log e non fa fallire la richiesta. Gli eventi sono in memoria e non vengono ripetuti: se il processo si ferma subito dopo la scrittura, l'evento si perde.
+- Il modulo `analytics` scrive una riga di `ActivityLog` per ogni evento: chi (`userId`), dove (`orgId`), che azione su che tipo di entità (`action`, `entityType`, `entityId`) e i dati extra dell'evento in `details` (per esempio la colonna di partenza e di arrivo di un `task.moved`). Un evento nuovo entra nel registro senza modifiche.
+- Il registro non ha vincoli verso l'organizzazione (le righe restano dopo che è stata eliminata) e perde solo il riferimento all'utente se l'utente viene eliminato.
