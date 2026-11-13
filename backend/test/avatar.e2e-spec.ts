@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, copyFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { INestApplication } from '@nestjs/common';
@@ -11,13 +11,17 @@ import sharp from 'sharp';
 import { AppModule } from '../src/app.module.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
-describe('avatar HTTP uploads with PostgreSQL', () => {
+describe('avatar HTTP uploads and downloads with PostgreSQL', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   let uploadDir: string;
   let userId: string;
   let token: string;
-  let previousUploadDir: string | undefined;
+  const previousUploadDir = process.env.AVATAR_UPLOAD_DIR;
+  const previousDefaultPath = process.env.DEFAULT_AVATAR_PATH;
+  const previousDatabaseUrl = process.env.DATABASE_URL;
+  let fixtureDir: string;
+  let defaultBytes: Buffer;
   const prefix = `avatar-${randomUUID()}`;
 
   beforeAll(async () => {
@@ -26,9 +30,13 @@ describe('avatar HTTP uploads with PostgreSQL', () => {
       throw new Error('TEST_DATABASE_URL must point to a dedicated database whose name ends in _test');
     }
     process.env.DATABASE_URL = url;
-    previousUploadDir = process.env.AVATAR_UPLOAD_DIR;
     uploadDir = await mkdtemp(join(tmpdir(), 'avatar-http-'));
     process.env.AVATAR_UPLOAD_DIR = uploadDir;
+    fixtureDir = await mkdtemp(join(tmpdir(), 'avatar-default-http-'));
+    const defaultPath = join(fixtureDir, 'default.png');
+    await copyFile(new URL('../assets/avatars/default.png', import.meta.url), defaultPath);
+    defaultBytes = await readFile(defaultPath);
+    process.env.DEFAULT_AVATAR_PATH = defaultPath;
     const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = module.createNestApplication();
     app.setGlobalPrefix('api');
@@ -52,6 +60,11 @@ describe('avatar HTTP uploads with PostgreSQL', () => {
       try { if (app) await app.close(); }
       finally {
         if (uploadDir) await rm(uploadDir, { recursive: true, force: true });
+        if (fixtureDir) await rm(fixtureDir, { recursive: true, force: true });
+        if (previousDefaultPath === undefined) delete process.env.DEFAULT_AVATAR_PATH;
+        else process.env.DEFAULT_AVATAR_PATH = previousDefaultPath;
+        if (previousDatabaseUrl === undefined) delete process.env.DATABASE_URL;
+        else process.env.DATABASE_URL = previousDatabaseUrl;
         if (previousUploadDir === undefined) delete process.env.AVATAR_UPLOAD_DIR;
         else process.env.AVATAR_UPLOAD_DIR = previousUploadDir;
       }
@@ -97,7 +110,7 @@ describe('avatar HTTP uploads with PostgreSQL', () => {
   it('rejects files larger than 2 MiB before processing', async () => {
     await upload(Buffer.alloc(2 * 1024 * 1024 + 1)).expect(413);
     expect(await readdir(uploadDir)).toEqual([]);
-    expect(await prisma.user.findUniqueOrThrow({ where: { id: userId } })).toMatchObject({ avatarUrl: null });
+    expect(await prisma.user.findUniqueOrThrow({ where: { id: userId } })).toMatchObject({ avatarUrl: 'default.png' });
   });
 
   it('requires a file', async () => {
@@ -110,7 +123,7 @@ describe('avatar HTTP uploads with PostgreSQL', () => {
     await request(app.getHttpServer()).post('/api/users/me/avatar')
       .attach('file', await image('png'), 'avatar.png').expect(401);
     expect(await readdir(uploadDir)).toEqual([]);
-    expect(await prisma.user.findUniqueOrThrow({ where: { id: userId } })).toMatchObject({ avatarUrl: null });
+    expect(await prisma.user.findUniqueOrThrow({ where: { id: userId } })).toMatchObject({ avatarUrl: 'default.png' });
   });
 
   it('does not leave a new file behind when a valid JWT names a missing user', async () => {
@@ -122,4 +135,60 @@ describe('avatar HTTP uploads with PostgreSQL', () => {
       expect(await readdir(uploadDir)).toEqual([]);
     }
   });
+  it('creates users with default.png and streams the default PNG without JWT', async () => {
+    expect(await prisma.user.findUniqueOrThrow({ where: { id: userId } }))
+      .toMatchObject({ avatarUrl: 'default.png' });
+    const response = await request(app.getHttpServer())
+      .get(`/api/users/${userId}/avatar`).buffer(true)
+      .expect('Content-Type', /image\/png/).expect(200);
+    expect(Buffer.isBuffer(response.body)).toBe(true);
+    expect(response.body).toEqual(defaultBytes);
+    expect(await sharp(response.body).metadata()).toMatchObject({ format: 'png' });
+  });
+
+  it('streams the generated 256x256 PNG after JPEG upload without JWT', async () => {
+    const uploaded = await upload(await image('jpeg'), 'avatar.jpg').expect(201);
+    const response = await request(app.getHttpServer())
+      .get(`/api/users/${userId}/avatar`).buffer(true)
+      .expect('Content-Type', /image\/png/).expect(200);
+    expect(Buffer.isBuffer(response.body)).toBe(true);
+    expect(response.body).toEqual(await readFile(join(uploadDir, uploaded.body.avatarUrl)));
+    expect(await sharp(response.body).metadata())
+      .toMatchObject({ format: 'png', width: 256, height: 256 });
+    expect(await readFile(process.env.DEFAULT_AVATAR_PATH!)).toEqual(defaultBytes);
+  });
+
+  it('returns 404 for a missing user without JWT', async () => {
+    await request(app.getHttpServer()).get(`/api/users/${randomUUID()}/avatar`)
+      .expect(404).expect(({ body }) => expect(body.message).toBe('User not found'));
+  });
+
+  it('rejects a filename in the database that attempts to read outside uploads', async () => {
+    await prisma.user.update({ where: { id: userId }, data: {
+      avatarUrl: `../${fixtureDir.split('/').pop()}/default.png`,
+    } });
+    await request(app.getHttpServer()).get(`/api/users/${userId}/avatar`)
+      .expect(400).expect(({ body }) => expect(body.message).toBe('Invalid avatar filename'));
+    expect(await readFile(process.env.DEFAULT_AVATAR_PATH!)).toEqual(defaultBytes);
+  });
+
+  it('returns 404 when the uploaded custom avatar file disappears', async () => {
+    const uploaded = await upload(await image('jpeg'), 'avatar.jpg').expect(201);
+    await rm(join(uploadDir, uploaded.body.avatarUrl));
+    await request(app.getHttpServer()).get(`/api/users/${userId}/avatar`)
+      .expect(404).expect(({ body }) => expect(body.message).toBe('Avatar file not found'));
+    expect(await prisma.user.findUniqueOrThrow({ where: { id: userId } }))
+      .toMatchObject({ avatarUrl: uploaded.body.avatarUrl });
+  });
+
+  it('keeps the default avatar after an invalid first upload', async () => {
+    await upload(Buffer.from('not an image')).expect(400);
+    expect(await prisma.user.findUniqueOrThrow({ where: { id: userId } }))
+      .toMatchObject({ avatarUrl: 'default.png' });
+    expect(await readdir(uploadDir)).toEqual([]);
+    const response = await request(app.getHttpServer())
+      .get(`/api/users/${userId}/avatar`).buffer(true).expect(200);
+    expect(response.body).toEqual(defaultBytes);
+  });
+
 });

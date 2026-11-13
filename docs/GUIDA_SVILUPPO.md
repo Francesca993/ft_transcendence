@@ -160,7 +160,7 @@ bash scripts/test-registration.sh
 
 Avvia un database PostgreSQL temporaneo, applica le migrazioni ed esegue i test HTTP E2E tramite Vitest e Supertest.
 
-I test attuali verificano registrazione, login, JWT, profilo autenticato, Membership e isolamento delle organizzazioni.
+I test attuali verificano registrazione, login, JWT, profilo autenticato, Membership, isolamento delle organizzazioni e upload/download degli avatar.
 
 Al termine vengono rimossi i container e i dati di test. Il database di sviluppo non viene utilizzato.
 
@@ -211,6 +211,69 @@ npm test
 ```
 
 Esegue i test `*.spec.ts`, senza includere quelli E2E `*.e2e-spec.ts`.
+
+### Avatar: contratto e copertura (13 novembre 2026)
+
+`User.avatarUrl` è obbligatorio e ha default `default.png`. La migrazione
+`20261113092518_default_user_avatar` aggiorna i precedenti valori null prima di
+imporre il vincolo. Il valore è un filename, non un URL completo.
+
+`POST /api/users/me/avatar` richiede JWT; accetta PNG/JPEG fino a 2 MiB e salva
+un PNG 256 × 256 con nome UUID v4. Un upload non valido conserva il riferimento
+e i file precedenti. Se l'aggiornamento del database fallisce, il nuovo file
+viene rimosso; il default condiviso resta intatto. La sostituzione riuscita
+rimuove il precedente avatar personalizzato.
+
+`GET /api/users/:id/avatar` è pubblica, senza JWT. `UsersService` trova il
+filename nel database e `AvatarService` apre lo stream: il default proviene da
+`DEFAULT_AVATAR_PATH` (fallback `./assets/avatars/default.png`), i personalizzati
+da `AVATAR_UPLOAD_DIR` (fallback `./uploads/avatars`). Sono ammessi soltanto
+`default.png` o UUID v4 con estensione `.png`. Risposte: 200 `image/png`, 400
+per filename non conforme, 404 per utente o file assente.
+
+La suite `backend/test/avatar.e2e-spec.ts` usa PostgreSQL dedicato con nome
+terminante in `_test`, utenti con prefisso casuale e due directory temporanee:
+una per gli upload e una con una copia del PNG predefinito del repository.
+Ripristina le variabili d'ambiente e rimuove solo le proprie risorse.
+I test confrontano l'intero corpo binario HTTP con il file atteso e controllano
+con Sharp formato e dimensioni del PNG convertito da JPEG. Coprono anche GET
+senza JWT, filename con traversal, file mancante e rifiuto dell'upload iniziale.
+I test unitari verificano inoltre la conservazione del default sia dopo upload
+riuscito sia dopo errore del database e il rifiuto di filename non conformi.
+Le aspettative di registrazione e profilo sono aggiornate al default non nullo.
+
+Verifica locale dalla cartella `backend`:
+
+```bash
+npm test -- test/avatar.service.spec.ts
+npm test
+npx tsc --noEmit -p tsconfig.json
+```
+
+Per gli E2E usare il runner Docker sopra; in alternativa occorrono
+`TEST_DATABASE_URL` verso un database dedicato già migrato e
+`JWT_ACCESS_SECRET` configurato. Non eseguire reset sul database di sviluppo.
+
+Esito del 13 novembre 2026:
+
+- `npm test -- test/avatar.service.spec.ts`: 24/24 test superati.
+- `npm test`: 107/107 test unitari superati (10 file).
+- `bash scripts/test-registration.sh` dalla radice: 107/107 E2E superati
+  (5 file, inclusi 15 test avatar). Applicate tutte le sette migrazioni soltanto
+  al PostgreSQL temporaneo `registration_test`; container e rete rimossi.
+- Lint sui tre file di test modificati (`npx oxlint --type-aware test/avatar.service.spec.ts test/avatar.e2e-spec.ts test/auth.e2e-spec.ts`): superato.
+- `git diff --check`: superato.
+- `npx tsc --noEmit -p tsconfig.json`: superato dopo rigenerazione del client
+  Prisma locale. Il primo tentativo segnalava `activityLog` e
+  `ActivityLogUncheckedCreateInput` assenti dal client generato non aggiornato.
+  Eseguito `DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder" npx prisma generate`,
+  che genera codice senza connettersi al database.
+
+Nessun test fallito, nessun bug applicativo rilevato e nessun controllo richiesto
+rimasto bloccato. L'intervento modifica test e documentazione, senza nuove
+dipendenze, modifiche applicative, allo schema, alle credenziali o a Compose.
+La modifica locale preesistente ad `avatar.service.ts` (rimozione di un import
+inutilizzato) è stata preservata. Non sono stati eseguiti commit o push.
 
 ## 6. OpenAPI
 

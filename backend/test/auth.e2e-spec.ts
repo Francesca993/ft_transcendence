@@ -110,7 +110,7 @@ describe('Authentication E2E with PostgreSQL', () => {
       displayName: 'Test User',
       systemRole: 'USER',
       preferredLanguage: 'it',
-      avatarUrl: null,
+      avatarUrl: 'default.png',
     });
 
     expect(response.body.id).toEqual(expect.any(String));
@@ -339,7 +339,7 @@ describe('Authentication E2E with PostgreSQL', () => {
       id: user.userId,
       email: user.email,
       displayName: 'Test User',
-      avatarUrl: null,
+      avatarUrl: 'default.png',
       systemRole: 'USER',
       preferredLanguage: 'it',
       organizations: [],

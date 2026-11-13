@@ -6,7 +6,6 @@ import { resolve, join } from 'node:path';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { hasPrismaCode } from '../common/prisma-errors.js';
 import { isUUID } from 'class-validator';
-import { createReadStream } from 'node:fs';
 
 @Injectable()
 export class AvatarService {

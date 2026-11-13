@@ -9,6 +9,7 @@ Success returns HTTP 201 and the user's id, email, display name, avatar URL,
 system role, preferred language and creation date. Passwords and hashes are
 never returned. Duplicate email returns 409 with `EMAIL_ALREADY_EXISTS`;
 invalid input returns 400 with the existing `VALIDATION_ERROR` format.
+New users receive `avatarUrl: "default.png"` (a non-null filename).
 Registration creates a USER account; it does not log the user in or set cookies.
 
 Passwords use Node's asynchronous scrypt with a random 16-byte salt and
