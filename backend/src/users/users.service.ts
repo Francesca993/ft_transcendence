@@ -66,7 +66,7 @@ export class UsersService {
 
 
   async updateProfile(userId: string, input: UpdateProfileDto) {
-    const { displayName, preferredLanguage} = input;
+    const { displayName, preferredLanguage } = input;
 
     if (
       displayName === undefined &&
@@ -104,5 +104,24 @@ export class UsersService {
 
       throw error;
     }
+  }
+
+  async getAvatar(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { avatarUrl: true },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    let filename: string;
+
+    if (!user.avatarUrl) {
+      filename = 'default.png';
+    } else {
+      filename = user.avatarUrl;
+    }
+    return filename;
   }
 }

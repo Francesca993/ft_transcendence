@@ -1,10 +1,11 @@
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException, StreamableFile } from '@nestjs/common';
 import sharp from 'sharp';
 import { randomUUID } from 'node:crypto';
-import { mkdir, writeFile, unlink } from 'node:fs/promises';
+import { mkdir, writeFile, unlink, open } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { hasPrismaCode } from '../common/prisma-errors.js';
+import { isUUID } from 'class-validator';
 
 @Injectable()
 export class AvatarService {
@@ -91,7 +92,7 @@ export class AvatarService {
 
             throw error;
         }
-        if (oldAvatar) {
+        if (oldAvatar && oldAvatar !== 'default.png') {
             const oldFilePath = join(uploadDir, oldAvatar);
             try {
                 await unlink(oldFilePath);
@@ -103,6 +104,42 @@ export class AvatarService {
         return {
             avatarUrl: filename,
         };
+    }
+
+    async getAvatarFile(filename: string): Promise<StreamableFile> {
+        const uploadDir = resolve(
+            process.env.AVATAR_UPLOAD_DIR ?? './uploads/avatars',
+        );
+
+        const defaultAvatarPath = resolve(
+            process.env.DEFAULT_AVATAR_PATH ?? './assets/avatars/default.png',
+        );
+
+        let filePath: string;
+
+        if (filename === 'default.png') {
+            filePath = defaultAvatarPath;
+        } else {
+            const isPng = filename.endsWith('.png');
+            const uuid = filename.slice(0, -4);
+
+            if (!isPng || !isUUID(uuid, '4')) {
+                throw new BadRequestException('Invalid avatar filename');
+            }
+            filePath = join(uploadDir, filename);
+        }
+
+        let fileHandle;
+        try {
+            fileHandle = await open(filePath, 'r');
+        } catch (error) {
+            throw new NotFoundException('Avatar file not found');
+        }
+
+        const fileStream = fileHandle.createReadStream();
+        return new StreamableFile(fileStream, {
+            type: 'image/png',
+        });
     }
 
 

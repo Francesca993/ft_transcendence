@@ -131,6 +131,29 @@
         ]
       }
     },
+    "/api/users/{id}/avatar": {
+      "get": {
+        "operationId": "UsersController_getAvatar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Users"
+        ]
+      }
+    },
     "/api/organizations": {
       "post": {
         "operationId": "OrganizationsController_create",

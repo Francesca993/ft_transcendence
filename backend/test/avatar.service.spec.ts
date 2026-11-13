@@ -3,7 +3,7 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { AvatarService } from '../src/users/avatar.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
@@ -24,7 +24,7 @@ describe('AvatarService', () => {
     uploadDir = await mkdtemp(join(tmpdir(), 'avatar-test-'));
     vi.stubEnv('AVATAR_UPLOAD_DIR', uploadDir);
 
-    prisma.user.findUnique.mockResolvedValue({ avatarUrl: null });
+    prisma.user.findUnique.mockResolvedValue({ avatarUrl: 'default.png' });
     prisma.user.update.mockResolvedValue({});
 
     service = new AvatarService(prisma as unknown as PrismaService);
@@ -157,6 +157,61 @@ describe('AvatarService', () => {
       .rejects.toBeInstanceOf(BadRequestException);
     expect(prisma.user.update).not.toHaveBeenCalled();
     expect(await readdir(uploadDir)).toEqual([]);
+  });
+
+  it.each([false, true])('preserves default.png when database failure is %s', async (fails) => {
+    const defaultBytes = Buffer.from('shared default avatar');
+    await writeFile(join(uploadDir, 'default.png'), defaultBytes);
+    const failure = new Error('database unavailable');
+    if (fails) prisma.user.update.mockRejectedValue(failure);
+    const operation = service.saveAvatar('user-123', await createTestFile());
+    if (fails) await expect(operation).rejects.toBe(failure);
+    else await operation;
+    expect(await readFile(join(uploadDir, 'default.png'))).toEqual(defaultBytes);
+    expect((await readdir(uploadDir)).length).toBe(fails ? 1 : 2);
+  });
+
+  it.each(['default.png', 'previous.png'])('keeps %s after invalid upload', async (avatarUrl) => {
+    prisma.user.findUnique.mockResolvedValue({ avatarUrl });
+    await writeFile(join(uploadDir, avatarUrl), 'previous bytes');
+    await expect(service.saveAvatar('user-123', {
+      buffer: Buffer.from([0xff, 0xd8, 0xff]),
+    } as Express.Multer.File)).rejects.toBeInstanceOf(BadRequestException);
+    expect(prisma.user.update).not.toHaveBeenCalled();
+    expect(await readdir(uploadDir)).toEqual([avatarUrl]);
+    expect(await readFile(join(uploadDir, avatarUrl), 'utf8')).toBe('previous bytes');
+  });
+
+  describe('getAvatarFile', () => {
+    it('reads the complete default PNG stream from DEFAULT_AVATAR_PATH', async () => {
+      const bytes = (await createTestFile()).buffer;
+      const path = join(uploadDir, 'fixture.png');
+      await writeFile(path, bytes);
+      vi.stubEnv('DEFAULT_AVATAR_PATH', path);
+      const result = await service.getAvatarFile('default.png');
+      expect(result.getHeaders().type).toBe('image/png');
+      const chunks: Buffer[] = [];
+      for await (const chunk of result.getStream()) chunks.push(Buffer.from(chunk));
+      expect(Buffer.concat(chunks)).toEqual(bytes);
+    });
+
+    it.each([
+      '../private.png', '/tmp/private.png', 'private.png',
+      '00000000-0000-1000-8000-000000000000.png',
+      '00000000-0000-4000-8000-000000000000.jpg',
+      '00000000-0000-4000-8000-000000000000.png/../private.png',
+      '',
+    ])('rejects invalid filename %j before filesystem access', async (filename) => {
+      // An existing readable target must still be rejected; a missing target
+      // would produce NotFoundException if validation were bypassed.
+      await writeFile(join(uploadDir, 'private.png'), 'private content');
+      await expect(service.getAvatarFile(filename)).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('returns 404 for a valid filename whose file is missing', async () => {
+      await expect(service.getAvatarFile('00000000-0000-4000-8000-000000000000.png'))
+        .rejects.toBeInstanceOf(NotFoundException);
+    });
   });
 
 });
