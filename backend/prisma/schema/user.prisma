@@ -15,4 +15,5 @@ model User {
   updatedAt         DateTime   @updatedAt
   memberships       Membership[]
   assignedTasks     Task[]
+  activityLogs      ActivityLog[]
 }

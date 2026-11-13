@@ -68,20 +68,21 @@ File in radice:
     - `config/` — Caricamento e validazione delle variabili d'ambiente.
     - `prisma/` — `PrismaService`: connessione al database e ciclo di vita del client.
     - `common/` — Elementi condivisi.
-      - `decorators/` — Decorator personalizzati (es. utente corrente).
+      - `decorators/` — Decorator personalizzati non legati a un solo modulo (per ora nessuno).
       - `dto/` — DTO condivisi (paginazione, formato di errore).
       - `filters/` — Exception filter: mappano le eccezioni in risposte con `code` stabile.
       - `interceptors/` — Interceptor trasversali (logging, serializzazione).
       - `pipes/` — Pipe di validazione e trasformazione.
-    - `events/` — Catalogo tipizzato degli eventi di dominio e bus interno. I servizi emettono dopo il commit; notifiche, realtime e analytics li consumano.
+      - `domain-errors.ts`, `prisma-errors.ts`, `transforms.ts` — Errori usati da più moduli, riconoscimento dei codici di errore Prisma, trasformazioni dei DTO.
+    - `events/` — Catalogo tipizzato degli eventi di dominio e bus interno. I servizi emettono dopo il commit; notifiche, realtime e analytics li consumano. Analytics li riceve tutti con `onAny`.
     - `health/` — Endpoint `/api/health` (liveness e ping al DB) per l'healthcheck Docker.
   - Moduli di dominio:
-    - `auth/` — Registrazione, login, sessione via cookie JWT, refresh con rotazione, OAuth 2.0.
+    - `auth/` — Registrazione, login, sessione via cookie JWT, refresh con rotazione, OAuth 2.0; `JwtAuthGuard` (con `JwtSecurityModule`) e decorator `@CurrentUser()` (id dell'utente autenticato).
     - `users/` — Profilo, avatar, profilo pubblico, preferenze (lingua).
     - `friends/` — Relazioni di amicizia (richiesta, accettazione, rimozione).
     - `admin/` — CRUD utenti e ruolo di sistema; riservato agli ADMIN.
     - `organizations/` — CRUD organizzazioni, membri, inviti.
-    - `permissions/` — Matrice ruolo / azioni, guard e decorator, risoluzione dell'organizzazione proprietaria della risorsa.
+    - `permissions/` — Matrice ruolo / azioni, `OrgPermissionGuard` e decorator `@OrgPermission(azione)`: il ruolo si cerca nell'organizzazione indicata da `:orgId` nel percorso.
     - `projects/` — CRUD progetti.
     - `tasks/` — CRUD task, assegnazione, stato, ordinamento (`position`) e `version` per l'optimistic locking.
     - `comments/` — Commenti sui task.
@@ -89,7 +90,7 @@ File in radice:
     - `search/` — Ricerca avanzata con filtri, ordinamento e paginazione.
     - `notifications/` — Persistenza e consegna delle notifiche a partire dagli eventi di dominio.
     - `realtime/` — Gateway Socket.IO: autenticazione dell'handshake da cookie, stanze (`project:<id>`, `user:<id>`), broadcast, presenza online.
-    - `analytics/` — ActivityLog e statistiche aggregate.
+    - `analytics/` — ActivityLog (registro delle azioni, scritto a ogni evento di dominio) e statistiche aggregate.
     - `data-tools/` — Export JSON/CSV e import validato con operazioni bulk.
 - `test/` — Test end-to-end dell'API.
 
@@ -100,6 +101,7 @@ File in radice:
 - `backend/api.json` è l'unica fonte del contratto tra frontend e backend: generato da NestJS (Swagger) con uno script del backend e versionato. Ogni modifica agli endpoint cambia questo file nella stessa PR, così la variazione del contratto è una diff.
 - Il frontend ne genera i tipi in `src/app/core/api/` a ogni build. Sono file generati: non si modificano a mano e non si versionano (il percorso va aggiunto al `.gitignore`).
 - La corrispondenza tra `api.json` e il codice è verificata in automatico (controllo da definire).
+- Le risorse di un'organizzazione stanno sotto `/api/organizations/:orgId/...` (membri, progetti, task e, dentro i task, i commenti). Così il guard conosce l'organizzazione dal percorso e ogni query può filtrare per essa (controllo di appartenenza). Non si usano percorsi come `/api/tasks/:id`, che non dicono a quale organizzazione appartiene la risorsa. Dove il PDF di architettura dice altro, vale questa regola (vedi `SCOSTAMENTI_DAL_PDF.md`).
 
 ### Dipendenze tra cartelle
 

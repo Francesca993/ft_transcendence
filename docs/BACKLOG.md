@@ -47,16 +47,16 @@ Area: FE = Frontend, BE = Backend, INFRA = Infrastruttura.
 
 | ID | Storia | Area | Prio |
 |---|---|---|---|
-| E2-1 | Come utente voglio creare un'organizzazione (diventandone admin) | BE/FE | P1 |
-| E2-2 | Come admin dell'organizzazione voglio modificarla ed eliminarla | BE/FE | P1 |
-| E2-3 | Come admin voglio aggiungere persone all'organizzazione e toglierle | BE/FE | P1 |
-| E2-4 | Come admin voglio cambiare il ruolo di un membro (admin, moderatore, membro, ospite) | BE/FE | P1 |
-| E2-5 | Uno stesso utente può essere admin in un'organizzazione e ospite in un'altra. | BE | P1 |
+| E2-1 | Come utente voglio creare un'organizzazione (diventandone moderatore, cioè l'amministratore) | BE/FE | P1 |
+| E2-2 | Come moderatore voglio modificare ed eliminare la mia organizzazione | BE/FE | P1 |
+| E2-3 | Come moderatore voglio aggiungere persone all'organizzazione e toglierle | BE/FE | P1 |
+| E2-4 | Come moderatore voglio cambiare il ruolo di un membro (moderatore, membro, ospite) | BE/FE | P1 |
+| E2-5 | Uno stesso utente può essere moderatore in un'organizzazione e ospite in un'altra. | BE | P1 |
 | E2-6 | Ogni query filtra per le organizzazioni dell'utente (non si vedono dati di altre organizzazioni) | BE | P1 |
 | E2-7 | Pulsanti e voci di menu nascosti in base al ruolo  | FE | P1 |
 | E2-8 | Come admin di sistema voglio vedere, modificare ed eliminare gli utenti | BE/FE | P1 |
 | E2-9 | Inviti all'organizzazione | BE/FE | P3 |
-| E2-10| Definire i ruoli e le azioni che possono compiere : admin, moderatori, membri, ospiti | BE | P1 |
+| E2-10| Definire i ruoli e le azioni che possono compiere : moderatori, membri, ospiti (più il ruolo di sistema ADMIN o USER sull'utente) | BE | P1 |
 
 ## E3 - Progetti e task 
 
