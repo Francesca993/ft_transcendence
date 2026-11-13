@@ -8,7 +8,7 @@ model User {
   email             String     @unique
   passwordHash      String?
   displayName       String
-  avatarUrl         String?
+  avatarUrl String @default("default.png")
   systemRole        SystemRole @default(USER)
   preferredLanguage String     @default("it")
   createdAt         DateTime   @default(now())
