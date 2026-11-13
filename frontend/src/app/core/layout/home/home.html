@@ -1,1 +1,24 @@
-<p>home works!</p>
+<section class="hero">
+  <h1>{{ 'home.title' | transloco }}</h1>
+  <p class="subtitle">{{ 'home.subtitle' | transloco }}</p>
+  <div class="actions">
+    <a mat-flat-button routerLink="/register">{{ 'home.register' | transloco }}</a>
+    <a mat-stroked-button routerLink="/login">{{ 'home.login' | transloco }}</a>
+  </div>
+</section>
+
+<section class="features" [attr.aria-label]="'home.featuresLabel' | transloco">
+  @for (feature of features; track feature.key) {
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-icon matCardAvatar aria-hidden="true">{{ feature.icon }}</mat-icon>
+        <mat-card-title>
+          <h2>{{ 'home.features.' + feature.key + '.title' | transloco }}</h2>
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p>{{ 'home.features.' + feature.key + '.text' | transloco }}</p>
+      </mat-card-content>
+    </mat-card>
+  }
+</section>
