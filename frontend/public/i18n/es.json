@@ -7,8 +7,19 @@
     "terms": "Términos del servicio"
   },
   "language": { "change": "Cambiar idioma", "it": "Italiano", "en": "English", "es": "Español" },
-  "home": { "title": "Bienvenido" },
+  "home": { 
+    "title": "Bienvenido", 
+    "subtitle": "Organiza el trabajo de tu equipo: proyectos, tareas y un tablero compartido que se actualiza en tiempo real",
+    "register": "Regístrate",
+    "login": "Iniciar sesión",
+    "featuresLabel": "Funciones principales",
+    "features": {
+      "organizations": { "title": "Organizaciones", "text": "Crea espacios de trabajo, invita a personas y asigna los roles de moderador, miembro o invitado" },
+      "board": { "title": "Tablero kanban", "text": "Mueve las tareas entre columnas con arrastrar y soltar y controla fechas límite y responsables " },
+      "realtime": { "title": "Tiempo real", "text": "Los cambios de tus compañeros aparecen al instante, sin recargar la pagina" }
+      }
+   },
   "privacy": { "title": "Política de privacidad" },
   "terms": { "title": "Términos del servicio" },
-  "notFound": { "title": "Página no encontrada", "back": "Volver al inicio" }
+  "notFound": { "title": "Página no encontrada", "text": "La pagina que buscas no existe o ha sido movida", "back": "Volver al inicio" }
 }

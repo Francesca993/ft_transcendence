@@ -1,10 +1,21 @@
 {
   "app": { "name": "ft_transcendence" },
-  "nav": { "home": "Home", "main": "Navigazione Principale", "skip": "Vai al contenuto" },
-  "footer": { "nav": "Link Legali", "privacy": "Privacy Policy", "terms": "Termini di Servizio" },
+  "nav": { "home": "Home", "main": "Navigazione principale", "skip": "Vai al contenuto" },
+  "footer": { "nav": "Link legali", "privacy": "Privacy Policy", "terms": "Termini di Servizio" },
   "language": { "change": "Cambia lingua", "it": "Italiano", "en": "English", "es": "Español" },
-  "home": { "title": "Benvenuto" },
+  "home": { 
+    "title": "Benvenuto", 
+    "subtitle": "Organizza il lavoro del tuo team: progetti, task e una board condivisa che si aggiorna in tempo reale",
+    "register": "Registrati",
+    "login": "Accedi",
+    "featuresLabel": "Funzionalità principali",
+    "features": {
+      "organizations": { "title": "Organizzazioni", "text": "Crea spazi di lavoro, invita persone e assegna i ruoli di moderatore, membro o ospite" },
+      "board": { "title": "Board kanban", "text": "Sposta i task tra le colonne con il drag & drop e tieni d'occhio scadenze e assegnatari" },
+      "realtime": { "title": "Tempo reale", "text": "Le modifiche dei colleghi compaiono subito, senza ricaricare la pagina" }
+      }
+   },
   "privacy": { "title": "Privacy Policy" },
   "terms": { "title": "Termini di servizio" },
-  "notFound": { "title": "Pagina non trovata", "back": "Torna alla home" }
+  "notFound": { "title": "Pagina non trovata", "text": "La Pagina che cerchi non esiste o è stata spostata", "back": "Torna alla home" }
 }

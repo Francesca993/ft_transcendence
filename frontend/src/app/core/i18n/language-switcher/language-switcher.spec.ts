@@ -26,7 +26,9 @@ describe('LanguageSwitcher', () => {
     expect(component).toBeTruthy();
   });
 
-  afterEach(() => { vi.restoreAllMocks(); });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
 
   it('opens the language menu and switches to each supported language', async () => {
     const stored = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => undefined);
@@ -36,8 +38,8 @@ describe('LanguageSwitcher', () => {
       trigger.click();
       await fixture.whenStable();
       const options = Array.from(document.querySelectorAll<HTMLButtonElement>('button[lang]'));
-      expect(options.map(option => option.lang)).toEqual(['it', 'en', 'es']);
-      options.find(candidate => candidate.lang === language)!.click();
+      expect(options.map((option) => option.lang)).toEqual(['it', 'en', 'es']);
+      options.find((candidate) => candidate.lang === language)!.click();
       await fixture.whenStable();
       expect(transloco.getActiveLang()).toBe(language);
       expect(stored).toHaveBeenLastCalledWith('lang', language);
@@ -45,12 +47,13 @@ describe('LanguageSwitcher', () => {
   });
 
   it('still switches language when browser storage is unavailable', async () => {
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('storage denied'); });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('storage denied');
+    });
     (fixture.nativeElement.querySelector('button') as HTMLButtonElement).click();
     await fixture.whenStable();
     document.querySelector<HTMLButtonElement>('button[lang="es"]')!.click();
     await fixture.whenStable();
     expect(TestBed.inject(TranslocoService).getActiveLang()).toBe('es');
   });
-
 });

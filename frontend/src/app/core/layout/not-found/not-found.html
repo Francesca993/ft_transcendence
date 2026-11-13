@@ -1,1 +1,6 @@
-<p>not-found works!</p>
+<section class="not-found">
+  <mat-icon class="icon" aria-hidden="true">search_off</mat-icon>
+  <h1>{{ 'notFound.title' | transloco }}</h1>
+  <p>{{ 'notFound.text' | transloco }}</p>
+  <a mat-flat-button routerLink="/">{{ 'notFound.back' | transloco }}</a>
+</section>
