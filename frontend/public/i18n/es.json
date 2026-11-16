@@ -7,19 +7,63 @@
     "terms": "Términos del servicio"
   },
   "language": { "change": "Cambiar idioma", "it": "Italiano", "en": "English", "es": "Español" },
-  "home": { 
-    "title": "Bienvenido", 
+  "home": {
+    "title": "Bienvenido",
     "subtitle": "Organiza el trabajo de tu equipo: proyectos, tareas y un tablero compartido que se actualiza en tiempo real",
     "register": "Regístrate",
     "login": "Iniciar sesión",
     "featuresLabel": "Funciones principales",
     "features": {
-      "organizations": { "title": "Organizaciones", "text": "Crea espacios de trabajo, invita a personas y asigna los roles de moderador, miembro o invitado" },
-      "board": { "title": "Tablero kanban", "text": "Mueve las tareas entre columnas con arrastrar y soltar y controla fechas límite y responsables " },
-      "realtime": { "title": "Tiempo real", "text": "Los cambios de tus compañeros aparecen al instante, sin recargar la pagina" }
+      "organizations": {
+        "title": "Organizaciones",
+        "text": "Crea espacios de trabajo, invita a personas y asigna los roles de moderador, miembro o invitado"
+      },
+      "board": {
+        "title": "Tablero kanban",
+        "text": "Mueve las tareas entre columnas con arrastrar y soltar y controla fechas límite y responsables "
+      },
+      "realtime": {
+        "title": "Tiempo real",
+        "text": "Los cambios de tus compañeros aparecen al instante, sin recargar la pagina"
       }
-   },
+    }
+  },
   "privacy": { "title": "Política de privacidad" },
   "terms": { "title": "Términos del servicio" },
-  "notFound": { "title": "Página no encontrada", "text": "La pagina que buscas no existe o ha sido movida", "back": "Volver al inicio" }
+  "notFound": {
+    "title": "Página no encontrada",
+    "text": "La pagina que buscas no existe o ha sido movida",
+    "back": "Volver al inicio"
+  },
+  "auth": {
+    "fields": {
+      "displayName": "Nombre visible",
+      "email": "Correo electrónico",
+      "password": "Contraseña"
+    },
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "register": {
+      "title": "Crear una cuenta",
+      "submit": "Regístrate",
+      "passwordHint": "Al menos 15 caracteres",
+      "haveAccount": "¿Ya tienes una cuenta?",
+      "toLogin": "Iniciar sesión"
+    }
+  },
+  "validation": {
+    "required": "Campo obligatorio",
+    "email": "Introduce un correo electrónico válido",
+    "minLength": "Introduce al menos {{min}} caracteres",
+    "maxLength": "Máximo {{max}} caracteres"
+  },
+  "errors": {
+    "NETWORK": "No se puede contactar con el servidor",
+    "UNKNOWN": "Se ha producido un error inesperado",
+    "VALIDATION_ERROR": "Algunos datos no son válidos",
+    "EMAIL_ALREADY_EXISTS": "Este correo ya está registrado",
+    "PASSWORD_TOO_WEAK": "Contraseña demasiado predecible, elige otra",
+    "UNAUTHORIZED": "Correo o contraseña incorrectos",
+    "INTERNAL_SERVER_ERROR": "Error del servidor, inténtalo más tarde"
+  }
 }
