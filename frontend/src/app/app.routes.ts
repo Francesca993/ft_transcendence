@@ -5,6 +5,10 @@ import { NotFound } from './core/layout/not-found/not-found';
 export const routes: Routes = [
   { path: '', component: Home },
   {
+    path: 'register',
+    loadComponent: () => import('./features/auth/register/register').then((m) => m.Register),
+  },
+  {
     path: 'privacy',
     loadComponent: () => import('./features/legal/privacy/privacy').then((m) => m.Privacy),
   },

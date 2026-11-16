@@ -3,19 +3,59 @@
   "nav": { "home": "Home", "main": "Navigazione principale", "skip": "Vai al contenuto" },
   "footer": { "nav": "Link legali", "privacy": "Privacy Policy", "terms": "Termini di Servizio" },
   "language": { "change": "Cambia lingua", "it": "Italiano", "en": "English", "es": "Español" },
-  "home": { 
-    "title": "Benvenuto", 
+  "home": {
+    "title": "Benvenuto",
     "subtitle": "Organizza il lavoro del tuo team: progetti, task e una board condivisa che si aggiorna in tempo reale",
     "register": "Registrati",
     "login": "Accedi",
     "featuresLabel": "Funzionalità principali",
     "features": {
-      "organizations": { "title": "Organizzazioni", "text": "Crea spazi di lavoro, invita persone e assegna i ruoli di moderatore, membro o ospite" },
-      "board": { "title": "Board kanban", "text": "Sposta i task tra le colonne con il drag & drop e tieni d'occhio scadenze e assegnatari" },
-      "realtime": { "title": "Tempo reale", "text": "Le modifiche dei colleghi compaiono subito, senza ricaricare la pagina" }
+      "organizations": {
+        "title": "Organizzazioni",
+        "text": "Crea spazi di lavoro, invita persone e assegna i ruoli di moderatore, membro o ospite"
+      },
+      "board": {
+        "title": "Board kanban",
+        "text": "Sposta i task tra le colonne con il drag & drop e tieni d'occhio scadenze e assegnatari"
+      },
+      "realtime": {
+        "title": "Tempo reale",
+        "text": "Le modifiche dei colleghi compaiono subito, senza ricaricare la pagina"
       }
-   },
+    }
+  },
   "privacy": { "title": "Privacy Policy" },
   "terms": { "title": "Termini di servizio" },
-  "notFound": { "title": "Pagina non trovata", "text": "La Pagina che cerchi non esiste o è stata spostata", "back": "Torna alla home" }
+  "notFound": {
+    "title": "Pagina non trovata",
+    "text": "La Pagina che cerchi non esiste o è stata spostata",
+    "back": "Torna alla home"
+  },
+  "auth": {
+    "fields": { "displayName": "Nome visualizzato", "email": "Email", "password": "Password" },
+    "showPassword": "Mostra password",
+    "hidePassword": "Nascondi password",
+    "register": {
+      "title": "Crea un account",
+      "submit": "Registrati",
+      "passwordHint": "Almeno 15 caratteri",
+      "haveAccount": "Hai già un account?",
+      "toLogin": "Accedi"
+    }
+  },
+  "validation": {
+    "required": "Campo obbligatorio",
+    "email": "Inserisci un indirizzo email valido",
+    "minLength": "Inserisci almeno {{min}} caratteri",
+    "maxLength": "Massimo {{max}} caratteri"
+  },
+  "errors": {
+    "NETWORK": "Impossibile contattare il server",
+    "UNKNOWN": "Si è verificato un errore imprevisto",
+    "VALIDATION_ERROR": "Alcuni dati non sono validi",
+    "EMAIL_ALREADY_EXISTS": "Questa email è già registrata",
+    "PASSWORD_TOO_WEAK": "Password troppo prevedibile, scegline un'altra",
+    "UNAUTHORIZED": "Email o password non corretti",
+    "INTERNAL_SERVER_ERROR": "Errore del server, riprova più tardi"
+  }
 }

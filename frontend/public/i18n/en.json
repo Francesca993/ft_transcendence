@@ -3,19 +3,59 @@
   "nav": { "home": "Home", "main": "Main navigation", "skip": "Skip to content" },
   "footer": { "nav": "Legal links", "privacy": "Privacy Policy", "terms": "Terms of Service" },
   "language": { "change": "Change language", "it": "Italiano", "en": "English", "es": "Español" },
-  "home": { 
-    "title": "Welcome", 
+  "home": {
+    "title": "Welcome",
     "subtitle": "Organize your team's work: projects, tasks and a shared board that updates in real time",
     "register": "Sign up",
     "login": "Log in",
     "featuresLabel": "Main features",
     "features": {
-      "organizations": { "title": "Organizations", "text": "Create workspaces, invite people and assign moderator, member or guest roles" },
-      "board": { "title": "Kanban board", "text": "Move tasks between columns with drag & drop and keep track of due dates and assignees" },
-      "realtime": { "title": "Real time", "text": "Your teammates' changes show up instantly, without reloading the page" }
+      "organizations": {
+        "title": "Organizations",
+        "text": "Create workspaces, invite people and assign moderator, member or guest roles"
+      },
+      "board": {
+        "title": "Kanban board",
+        "text": "Move tasks between columns with drag & drop and keep track of due dates and assignees"
+      },
+      "realtime": {
+        "title": "Real time",
+        "text": "Your teammates' changes show up instantly, without reloading the page"
       }
-   },
+    }
+  },
   "privacy": { "title": "Privacy Policy" },
   "terms": { "title": "Terms of Service" },
-  "notFound": { "title": "Page not found", "text": "The page you are looking for does not exist or has been moved", "back": "Back to home" }
+  "notFound": {
+    "title": "Page not found",
+    "text": "The page you are looking for does not exist or has been moved",
+    "back": "Back to home"
+  },
+  "auth": {
+    "fields": { "displayName": "Display name", "email": "Email", "password": "Password" },
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "register": {
+      "title": "Create an account",
+      "submit": "Sign up",
+      "passwordHint": "At least 15 characters",
+      "haveAccount": "Already have an account?",
+      "toLogin": "Log in"
+    }
+  },
+  "validation": {
+    "required": "This field is required",
+    "email": "Enter a valid email address",
+    "minLength": "Enter at least {{min}} characters",
+    "maxLength": "Maximum {{max}} characters"
+  },
+  "errors": {
+    "NETWORK": "Unable to reach the server",
+    "UNKNOWN": "An unexpected error occurred",
+    "VALIDATION_ERROR": "Some data is not valid",
+    "EMAIL_ALREADY_EXISTS": "This email is already registered",
+    "PASSWORD_TOO_WEAK": "Password too predictable, choose another one",
+    "UNAUTHORIZED": "Wrong email or password",
+    "INTERNAL_SERVER_ERROR": "Server error, please try again later"
+  }
 }
