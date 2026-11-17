@@ -1,4 +1,4 @@
-import { Controller, StreamableFile, Param, Get, Post, UploadedFile, UseInterceptors, BadRequestException, Body, Patch, NotFoundException, Req, UnauthorizedException, UseGuards, } from '@nestjs/common';
+import { Controller, StreamableFile, Param, Get, Post, UploadedFile, UseInterceptors, BadRequestException, Body, Patch, NotFoundException, Req, UnauthorizedException, UseGuards, Delete, HttpCode, HttpStatus } from '@nestjs/common';
 import { ApiBearerAuth, ApiNotFoundResponse, ApiOkResponse, ApiUnauthorizedResponse, } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { MeResponseDto } from './dto/me-response.dto.js';
@@ -98,6 +98,18 @@ export class UsersController {
         const filename = await this.users.getAvatar(userId);
 
         return this.avatarService.getAvatarFile(filename);
+    }
+
+    @Delete('me')
+    @UseGuards(JwtAuthGuard)
+    @HttpCode(HttpStatus.NO_CONTENT)
+    async deleteMe(
+        @Req() request: AuthenticatedRequest): Promise<void> {
+        const userId = request.user?.userId;
+        if (!userId) {
+            throw new UnauthorizedException();
+        }
+        await this.users.deleteUser(userId);
     }
 
 }
