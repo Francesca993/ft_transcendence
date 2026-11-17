@@ -18,18 +18,18 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 
 | Area | Stato delle funzionalità | Contributori del lavoro presente | Responsabilità futura esplicita |
 |---|---|---|---|
-| Infrastruttura e database | Parziale; avvio pulito e verifiche complessive da verificare | Antonio Pintauro; Francesca993 per Prisma e avatar | Antonio: Swagger/OpenAPI; resto non assegnato nelle fonti |
+| Infrastruttura e database | Parziale; avvio pulito e verifiche complessive da verificare | Antonio; Francesca993 per Prisma e avatar | Antonio: Swagger/OpenAPI; resto non assegnato nelle fonti |
 | Autenticazione e utenti | API parziali; sessioni, amici e OAuth da fare; registrazione FE presente su GitHub | Francesca993; luys93 per registrazione FE | Francesca: Auth/Users nel perimetro Issue #6 |
 | Interfaccia e navigazione | Shell e lingue parziali; pagine legali da fare nei contenuti | luys/luys93; Antonio per bootstrap? | Non individuata |
-| Organizzazioni e permessi | API parziali; interfaccia e gestione admin da fare | Antonio Pintauro | Antonio: organizzazioni, Membership e permessi |
-| Progetti e task | API parziali; board e commenti da fare | Antonio Pintauro | Antonio: progetti, task e commenti |
-| Collaborazione in tempo reale | Base eventi parziale; trasporto e collaborazione da fare | Antonio Pintauro per bus eventi | Non individuata |
+| Organizzazioni e permessi | API parziali; interfaccia e gestione admin da fare | Antonio  | Antonio: organizzazioni, Membership e permessi |
+| Progetti e task | API parziali; board e commenti da fare | Antonio | Antonio: progetti, task e commenti |
+| Collaborazione in tempo reale | Base eventi parziale; trasporto e collaborazione da fare | Antonio per bus eventi | Non individuata |
 | Notifiche | Da fare; disponibile soltanto la base eventi condivisa | Nessun autore di un sistema notifiche individuato | Non individuata |
 | Ricerca avanzata | Da fare | Nessun contributo specifico individuato | Non individuata |
 | File allegati | Avatar parziale; allegati ai task da fare | Francesca993 per avatar | Non individuata per allegati |
-| Analytics | Registro attività parziale; dashboard da fare | Antonio Pintauro | Non individuata |
+| Analytics | Registro attività parziale; dashboard da fare | Antonio | Non individuata |
 | Importazione ed esportazione | Da fare | Nessun contributo specifico individuato | Non individuata |
-| Documentazione e valutazione | Documenti interni presenti; README da fare; ruoli/team da verificare | Francesca993, Antonio Pintauro, luys | Non individuata per il completamento documentale |
+| Documentazione e valutazione | Documenti interni presenti; README da fare; ruoli/team da verificare | Francesca993, Antonio, luys | Non individuata per il completamento documentale |
 
 ## Infrastruttura e database
 
