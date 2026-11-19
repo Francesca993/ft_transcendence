@@ -16,4 +16,5 @@ model User {
   memberships       Membership[]
   assignedTasks     Task[]
   activityLogs      ActivityLog[]
+  oauthAccounts     OAuthAccount[]
 }
