@@ -3,8 +3,9 @@ import { OAuthService } from './oauth.service.js';
 import type { Request, Response } from 'express';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard.js';
 import { FortyTwoOAuthService } from './providers/fortytwo-oauth.service.js';
-import { randomBytes } from 'node:crypto';
 import { timingSafeEqual } from 'node:crypto';
+import { OAuthStateService } from './oauth-state.service.js';
+import { OAuthOperation } from '../../generated/prisma/client.js';
 
 
 @Controller('auth/oauth')
@@ -12,11 +13,12 @@ export class OAuthController {
     constructor(
         private readonly fortyTwo: FortyTwoOAuthService,
         private readonly oauth: OAuthService,
+        private readonly oauthState: OAuthStateService,
     ) { }
 
     @Get('42')
-    startFortyTwoLogin(@Res() res: Response): void {
-        const state = randomBytes(32).toString('hex');
+    async startFortyTwoLogin(@Res() res: Response): Promise<void> {
+        const state = await this.oauthState.create({ operation: OAuthOperation.LOGIN });
 
         res.cookie('oauth_state', state, {
             httpOnly: true,
@@ -30,6 +32,7 @@ export class OAuthController {
 
         res.redirect(302, authorizationUrl);
     }
+
 
     @Get('42/callback')
     async fortyTwoCallback(
@@ -52,7 +55,7 @@ export class OAuthController {
             path: '/api/auth/oauth/42/callback',
         });
 
-        if (!code || typeof code !== 'string' || !state || typeof state !== 'string') {
+        if (typeof code !== 'string' || !code || typeof state !== 'string' || !state) {
             throw new BadRequestException('Missing OAuth parameters');
         }
 
@@ -64,11 +67,18 @@ export class OAuthController {
             throw new UnauthorizedException('Invalid OAuth state');
         }
 
+        const oauthRequest = await this.oauthState.consume(state);
+
+        if (oauthRequest.operation !== OAuthOperation.LOGIN) {
+            throw new BadRequestException('OAuth linking is not implemented yet');
+        }
+
         const accessToken42 = await this.fortyTwo.exchangeCodeForToken(code);
         const identity = await this.fortyTwo.getUserProfile(accessToken42);
 
         return this.oauth.authenticateOAuthUser(identity);
     }
+
 
     @Post('42/link')
     startFortyTwoLink() {

@@ -11,6 +11,7 @@ import { PasswordPolicyService } from './password-policy.service.js';
 import { JwtSecurityModule } from './jwt-security.module.js';
 import { OAuthController } from './oauth/oauth.controller.js';
 import { FortyTwoOAuthService } from './oauth/providers/fortytwo-oauth.service.js';
+import { OAuthStateService } from './oauth/oauth-state.service.js';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { FortyTwoOAuthService } from './oauth/providers/fortytwo-oauth.service.j
   providers: [
     AuthService,
     OAuthService,
+    OAuthStateService,
     FortyTwoOAuthService,
     PasswordService,
     PasswordPolicyService,
