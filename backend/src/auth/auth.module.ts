@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-
 import { UsersModule } from '../users/users.module.js';
 import { OrganizationsModule } from '../organizations/organizations.module.js';
 import { PrismaModule } from '../prisma/prisma.module.js';
@@ -12,6 +11,7 @@ import { JwtSecurityModule } from './jwt-security.module.js';
 import { OAuthController } from './oauth/oauth.controller.js';
 import { FortyTwoOAuthService } from './oauth/providers/fortytwo-oauth.service.js';
 import { OAuthStateService } from './oauth/oauth-state.service.js';
+import { OAuthLoginCodeService } from './oauth/oauth-login-code.service.js';
 
 @Module({
   imports: [
@@ -28,6 +28,7 @@ import { OAuthStateService } from './oauth/oauth-state.service.js';
     AuthService,
     OAuthService,
     OAuthStateService,
+    OAuthLoginCodeService,
     FortyTwoOAuthService,
     PasswordService,
     PasswordPolicyService,

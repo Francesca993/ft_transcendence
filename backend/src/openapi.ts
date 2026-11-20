@@ -16,6 +16,8 @@ const config = new DocumentBuilder()
   .setTitle('ft_transcendence')
   .setVersion('1.0')
   .addBearerAuth()
+  .addCookieAuth('oauth_state')
+  .addCookieAuth('oauth_login_browser')
   .build();
 
 const document = SwaggerModule.createDocument(app, config);

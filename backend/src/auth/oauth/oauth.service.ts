@@ -1,6 +1,6 @@
-import { Injectable, BadRequestException, ConflictException} from '@nestjs/common';
+import { Injectable, BadRequestException, ConflictException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import {OAuthProvider, Prisma} from '../../generated/prisma/client.js';
+import { OAuthProvider, Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 
 export type VerifiedOAuthIdentity = {
@@ -16,8 +16,9 @@ export class OAuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
-  ) {}
+  ) { }
 
+  // Cerca un account OAuth già collegato a un utente interno.
   async findOAuthAccount(
     provider: OAuthProvider,
     providerId: string,
@@ -35,7 +36,8 @@ export class OAuthService {
     });
   }
 
-  private async issueAccessToken(
+  // Genera il JWT della nostra applicazione.
+  async issueAccessToken(
     userId: string,
   ): Promise<{ accessToken: string }> {
     const accessToken = await this.jwt.signAsync({
@@ -45,24 +47,26 @@ export class OAuthService {
     return { accessToken };
   }
 
-  async authenticateOAuthUser(
+  // Identifica o crea l'utente OAuth e restituisce solo il suo ID.
+  // Non genera il JWT.
+  async resolveOAuthUserId(
     identity: VerifiedOAuthIdentity,
-  ): Promise<{ accessToken: string }> {
+  ): Promise<string> {
     if (!identity.providerId.trim()) {
       throw new BadRequestException('Missing provider identity');
     }
 
-    // 1. Check whether this external identity is already linked.
+    // 1. Controlla se l'identità OAuth è già collegata.
     const existingAccount = await this.findOAuthAccount(
       identity.provider,
       identity.providerId,
     );
 
     if (existingAccount) {
-      return this.issueAccessToken(existingAccount.userId);
+      return existingAccount.userId;
     }
 
-    // 2. A new local user requires a trustworthy email.
+    // 2. Per creare un nuovo utente è richiesta un'email attendibile.
     if (!identity.email || !identity.emailVerified) {
       throw new BadRequestException({
         code: 'VERIFIED_EMAIL_REQUIRED',
@@ -78,7 +82,7 @@ export class OAuthService {
       );
     }
 
-    // 3. Do not automatically link accounts by matching emails.
+    // 3. Non collega automaticamente account con la stessa email.
     const existingUser = await this.prisma.user.findUnique({
       where: { email },
       select: { id: true },
@@ -91,7 +95,7 @@ export class OAuthService {
       });
     }
 
-    // 4. Create User and OAuthAccount atomically.
+    // 4. Crea User e OAuthAccount in un'unica operazione.
     try {
       const user = await this.prisma.user.create({
         data: {
@@ -110,20 +114,20 @@ export class OAuthService {
         },
       });
 
-      return this.issueAccessToken(user.id);
+      return user.id;
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002'
       ) {
-        // Another request may have created this link concurrently.
+        // Un'altra richiesta potrebbe aver creato il collegamento.
         const linkedAccount = await this.findOAuthAccount(
           identity.provider,
           identity.providerId,
         );
 
         if (linkedAccount) {
-          return this.issueAccessToken(linkedAccount.userId);
+          return linkedAccount.userId;
         }
 
         throw new ConflictException({
@@ -136,12 +140,22 @@ export class OAuthService {
     }
   }
 
+  // Mantiene compatibile il precedente metodo di autenticazione.
+  async authenticateOAuthUser(
+    identity: VerifiedOAuthIdentity,
+  ): Promise<{ accessToken: string }> {
+    const userId = await this.resolveOAuthUserId(identity);
+
+    return this.issueAccessToken(userId);
+  }
+
+  // Collega un account OAuth a un utente già autenticato.
   async linkOAuthAccount(
     userId: string,
     identity: VerifiedOAuthIdentity,
   ): Promise<void> {
-    // This method must only be called after independently
-    // authenticating the local user and verifying the provider.
+    // L'utente locale deve essere già autenticato
+    // e l'identità del provider deve essere stata verificata.
     if (!identity.providerId.trim()) {
       throw new BadRequestException('Missing provider identity');
     }
@@ -202,5 +216,3 @@ export class OAuthService {
     }
   }
 }
-
-

@@ -63,6 +63,173 @@
         ]
       }
     },
+    "/api/auth/oauth/42": {
+      "get": {
+        "description": "Genera lo state OAuth e reindirizza il browser a 42.",
+        "operationId": "OAuthController_startFortyTwoLogin",
+        "parameters": [],
+        "responses": {
+          "302": {
+            "description": "Redirect verso la pagina di autorizzazione 42."
+          }
+        },
+        "summary": "Avvia il login con 42",
+        "tags": [
+          "OAuth"
+        ]
+      }
+    },
+    "/api/auth/oauth/42/link": {
+      "post": {
+        "description": "Richiede un JWT Bearer e restituisce l’URL di autorizzazione 42.",
+        "operationId": "OAuthController_startFortyTwoLink",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "URL per avviare il collegamento dell’account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "authorizationUrl"
+                  ],
+                  "properties": {
+                    "authorizationUrl": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT mancante, scaduto o non valido."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Collega un account 42 all’utente autenticato",
+        "tags": [
+          "OAuth"
+        ]
+      }
+    },
+    "/api/auth/oauth/42/callback": {
+      "get": {
+        "description": "Verifica code e state. Per LOGIN genera un codice temporaneo e reindirizza ad Angular. Per LINK completa il collegamento dell’account.",
+        "operationId": "OAuthController_fortyTwoCallback",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "query",
+            "description": "Codice di autorizzazione restituito da 42.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "required": true,
+            "in": "query",
+            "description": "State OAuth da verificare.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Redirect al frontend dopo il completamento."
+          },
+          "400": {
+            "description": "Parametri OAuth mancanti o non validi."
+          },
+          "401": {
+            "description": "State non valido, scaduto o già utilizzato."
+          },
+          "409": {
+            "description": "Conflitto durante la creazione o il collegamento dell’account."
+          },
+          "502": {
+            "description": "Errore nella comunicazione con 42."
+          }
+        },
+        "security": [
+          {
+            "oauth_state": []
+          }
+        ],
+        "summary": "Gestisce il ritorno da OAuth 42",
+        "tags": [
+          "OAuth"
+        ]
+      }
+    },
+    "/api/auth/oauth/exchange": {
+      "post": {
+        "description": "Verifica il codice temporaneo e il cookie del browser. Il codice può essere utilizzato una sola volta.",
+        "operationId": "OAuthController_exchangeOAuthCode",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "code"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "description": "Codice temporaneo ricevuto dal frontend.",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login completato. Restituisce il JWT dell’applicazione.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "accessToken"
+                  ],
+                  "properties": {
+                    "accessToken": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Codice o cookie non valido, scaduto o già utilizzato."
+          }
+        },
+        "security": [
+          {
+            "oauth_login_browser": []
+          }
+        ],
+        "summary": "Scambia il codice temporaneo OAuth con un JWT",
+        "tags": [
+          "OAuth"
+        ]
+      }
+    },
     "/api/users/me": {
       "get": {
         "operationId": "UsersController_me",
@@ -1245,6 +1412,11 @@
         "scheme": "bearer",
         "bearerFormat": "JWT",
         "type": "http"
+      },
+      "cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "oauth_login_browser"
       }
     },
     "schemas": {
