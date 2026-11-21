@@ -1,5 +1,5 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { projectNotFound } from '../common/domain-errors.js';
+import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import { projectNotFound, taskNotFound } from '../common/domain-errors.js';
 import { hasPrismaCode } from '../common/prisma-errors.js';
 import { EventBus } from '../events/event-bus.js';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -17,7 +17,6 @@ export interface CreateTaskInput extends TaskInput {
   status?: TaskStatus;
 }
 
-const taskNotFound = () => new NotFoundException({ code: 'TASK_NOT_FOUND', message: 'Task not found' });
 const versionConflict = () =>
   new ConflictException({ code: 'TASK_VERSION_CONFLICT', message: 'The task was changed by someone else' });
 

@@ -389,6 +389,7 @@ export class ProjectsController {
 - Una route che usa il guard senza `@OrgPermission(...)` risponde `500`: è un errore di configurazione, non un permesso mancante.
 - `@CurrentUser()` (in `backend/src/auth/decorators/`) restituisce l'id dell'utente autenticato.
 - Il servizio non decide chi può fare cosa: cerca sempre la risorsa insieme alla sua organizzazione (`where: { id, orgId }`), quindi una risorsa di un'altra organizzazione risulta "non trovata".
+- Unica regola che dipende dalla risorsa: eliminare un commento. La rotta usa `comment:delete-own` (moderatori e membri) e poi `CommentsService.remove` lascia passare solo l'autore del commento o chi ha `comment:delete` (i moderatori).
 
 ## 9. Eventi di dominio e registro delle attività
 
