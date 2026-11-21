@@ -8,9 +8,10 @@ import { AuthModule } from './auth/auth.module.js';
 import { AnalyticsModule } from './analytics/analytics.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { TasksModule } from './tasks/tasks.module.js';
+import { CommentsModule } from './comments/comments.module.js';
 
 @Module({
-  imports: [HealthModule, PrismaModule, AuthModule, ProjectsModule, TasksModule, AnalyticsModule],
+  imports: [HealthModule, PrismaModule, AuthModule, ProjectsModule, TasksModule, CommentsModule, AnalyticsModule],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
     { provide: APP_PIPE, useFactory: createValidationPipe },
