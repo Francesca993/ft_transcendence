@@ -6,6 +6,16 @@ Questa guida raccoglie i comandi utilizzati per configurare, avviare, verificare
 
 ## 1. Preparazione dell'ambiente
 
+### Primo avvio con un solo comando
+
+```bash
+bash scripts/start.sh -d
+```
+
+Da un clone pulito crea `.env` se manca (con `scripts/gen-env.sh`), costruisce le immagini e avvia lo stack in background. Senza `-d` resta in primo piano e mostra i log. Gli argomenti in più vanno a `docker compose up`.
+
+Servono Docker con Compose e `openssl`. Applicazione: `https://localhost` (certificato locale autofirmato). Gli stessi passaggi, uno alla volta, sono nelle sezioni seguenti.
+
 ### Generare il file `.env`
 
 ```bash
