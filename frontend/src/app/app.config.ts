@@ -13,6 +13,7 @@ import { provideTransloco } from '@jsverse/transloco';
 import { DEFAULT_LANG, LANGS, Language } from './core/i18n/language';
 import { MatIconRegistry } from '@angular/material/icon';
 import { authInterceptor } from './core/auth/auth-interceptor';
+import { Session } from './core/auth/session';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -33,6 +34,7 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => {
       inject(MatIconRegistry).setDefaultFontSetClass('material-symbols-outlined');
       inject(Language).init();
+      return inject(Session).restore();
     }),
   ],
 };

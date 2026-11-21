@@ -14,5 +14,20 @@
     </nav>
     <span class="spacer"></span>
     <app-language-switcher />
+    @if (session.isLoggedIn()) {
+      <button mat-button class="user-menu" [matMenuTriggerFor]="userMenu">
+        <mat-icon aria-hidden="true">account_circle</mat-icon>
+        {{ session.user()?.displayName ?? ('nav.account' | transloco) }}
+      </button>
+      <mat-menu #userMenu="matMenu">
+        <button mat-menu-item class="logout" (click)="logout()">
+          <mat-icon aria-hidden="true">logout</mat-icon>
+          <span>{{ 'nav.logout' | transloco }}</span>
+        </button>
+      </mat-menu>
+    } @else {
+      <a mat-button routerLink="/login">{{ 'nav.login' | transloco }}</a>
+      <a mat-flat-button routerLink="/register">{{ 'nav.register' | transloco }}</a>
+    }
   </mat-toolbar>
 </header>
