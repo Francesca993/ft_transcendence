@@ -41,7 +41,9 @@
       "passwordHint": "Almeno 15 caratteri",
       "haveAccount": "Hai già un account?",
       "toLogin": "Accedi"
-    }
+    },
+    "login": { "title": "Accedi", "submit": "Accedi", "noAccount": "Non hai un account?", 
+      "toRegister": "Registrati", "registered": "Registrazione completata: ora puoi accedere" }
   },
   "validation": {
     "required": "Campo obbligatorio",

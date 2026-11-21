@@ -8,6 +8,15 @@ export interface RegisterRequest {
   displayName: string;
 }
 
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface LoginResponse {
+  accessToken: string;
+}
+
 export interface User {
   id: string;
   email: string;
@@ -18,11 +27,30 @@ export interface User {
   createdAt: string;
 }
 
+export interface OrganizationSummary {
+  id: string;
+  name: string;
+  createdAt: string;
+  role: 'MODERATOR' | 'MEMBER' | 'GUEST';
+}
+
+export interface Me extends User {
+  organizations: OrganizationSummary[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthApi {
   private readonly http = inject(HttpClient);
 
   register(body: RegisterRequest): Observable<User> {
     return this.http.post<User>('/api/auth/register', body);
+  }
+
+  login(body: LoginRequest): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>('/api/auth/login', body);
+  }
+
+  me(): Observable<Me> {
+    return this.http.get<Me>('/api/users/me');
   }
 }

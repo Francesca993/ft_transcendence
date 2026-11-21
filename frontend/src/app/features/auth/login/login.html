@@ -1,0 +1,70 @@
+<mat-card appearance="outlined" class="auth-card">
+  <mat-card-header>
+    <mat-card-title>
+      <h1>{{ 'auth.login.title' | transloco }}</h1>
+    </mat-card-title>
+  </mat-card-header>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <mat-card-content>
+    @if (justRegistered) {
+      <p class="form-success" role="status">{{ 'auth.login.registered' | transloco }}</p>
+    }
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'auth.fields.email' | transloco }}</mat-label>
+        <input matInput type="email" formControlName="email" autocomplete="email" required />
+        @if (form.controls.email.hasError('required')) {
+          <mat-error>{{ 'validation.required' | transloco }}</mat-error>
+        } @else if (form.controls.email.hasError('maxlength')) {
+          <mat-error>{{ 'validation.maxLength' | transloco: { max: 254 } }}</mat-error>
+        } @else {
+          <mat-error>{{ 'validation.email' | transloco }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'auth.fields.password' | transloco }}</mat-label>
+        <input
+          matInput
+          [type]="hidePassword() ? 'password' : 'text'"
+          formControlName="password"
+          autocomplete="current-password"
+          required
+        />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="hidePassword.set(!hidePassword())"
+          [attr.aria-label]="
+            (hidePassword() ? 'auth.showPassword' : 'auth.hidePassword') | transloco
+          "
+          [attr.aria-pressed]="!hidePassword()"
+        >
+          <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+        </button>
+        @if (form.controls.password.hasError('required')) {
+          <mat-error>{{ 'validation.required' | transloco }}</mat-error>
+        } @else {
+          <mat-error>{{ 'validation.maxLength' | transloco: { max: 128 } }}</mat-error>
+        }
+      </mat-form-field>
+
+      @if (errorKey(); as key) {
+        <p class="form-error" role="alert">{{ key | transloco }}</p>
+      }
+
+      <button mat-flat-button type="submit" [disabled]="loading()">
+        {{ 'auth.login.submit' | transloco }}
+      </button>
+    </form>
+  </mat-card-content>
+
+  <mat-card-actions class="switch">
+    <span>{{ 'auth.login.noAccount' | transloco }}</span>
+    <a mat-button routerLink="/register">{{ 'auth.login.toRegister' | transloco }}</a>
+  </mat-card-actions>
+</mat-card>
