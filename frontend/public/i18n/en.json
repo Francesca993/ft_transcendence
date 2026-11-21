@@ -1,6 +1,8 @@
 {
   "app": { "name": "ft_transcendence" },
-  "nav": { "home": "Home", "main": "Main navigation", "skip": "Skip to content" },
+  "nav": { "home": "Home", "main": "Main navigation", "skip": "Skip to content",
+          "login": "Log in", "register": "Sign up", "logout": "Log out",
+          "account": "Account" },
   "footer": { "nav": "Legal links", "privacy": "Privacy Policy", "terms": "Terms of Service" },
   "language": { "change": "Change language", "it": "Italiano", "en": "English", "es": "Español" },
   "home": {

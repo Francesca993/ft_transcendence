@@ -1,5 +1,6 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { Observable, switchMap, tap } from 'rxjs';
+import { catchError, of, Observable, switchMap, tap } from 'rxjs';
 import { AuthApi, LoginRequest, Me } from './auth-api';
 
 const TOKEN_KEY = 'accessToken';
@@ -24,6 +25,20 @@ export class Session {
 
   loadUser(): Observable<Me> {
     return this.api.me().pipe(tap((user) => this.userSignal.set(user)));
+  }
+
+  restore(): Observable<Me | null> {
+    if (!this.tokenSignal()) {
+      return of(null);
+    }
+    return this.loadUser().pipe(
+      catchError((error: unknown) => {
+        if (error instanceof HttpErrorResponse && error.status === 401) {
+          this.logout();
+        }
+        return of(null);
+      }),
+    );
   }
 
   logout(): void {
