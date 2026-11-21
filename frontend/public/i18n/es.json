@@ -49,7 +49,9 @@
       "passwordHint": "Al menos 15 caracteres",
       "haveAccount": "¿Ya tienes una cuenta?",
       "toLogin": "Iniciar sesión"
-    }
+    },
+    "login":  { "title": "Iniciar sesión", "submit": "Iniciar sesión", "noAccount": "¿No tienes una cuenta?", 
+      "toRegister": "Regístrate", "registered": "Registro completado: ya puedes iniciar sesión" }
   },
   "validation": {
     "required": "Campo obligatorio",

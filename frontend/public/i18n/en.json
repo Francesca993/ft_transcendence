@@ -41,7 +41,9 @@
       "passwordHint": "At least 15 characters",
       "haveAccount": "Already have an account?",
       "toLogin": "Log in"
-    }
+    },
+    "login": { "title": "Sign in", "submit": "Sign in", "noAccount": "Don't have an account?", 
+      "toRegister": "Sign up", "registered": "Registration complete: you can now sign in" }
   },
   "validation": {
     "required": "This field is required",
