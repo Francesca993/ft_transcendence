@@ -25,7 +25,7 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 | Progetti e task | API parziali; board e commenti da fare | Antonio | Antonio: progetti, task e commenti |
 | Collaborazione in tempo reale | Base eventi parziale; trasporto e collaborazione da fare | Antonio per bus eventi | Non individuata |
 | Notifiche | Da fare; disponibile soltanto la base eventi condivisa | Nessun autore di un sistema notifiche individuato | Non individuata |
-| Ricerca avanzata | Da fare | Nessun contributo specifico individuato | Non individuata |
+| Ricerca avanzata | Parziale; API di ricerca per organizzazione presente, pagina da fare | Antonio | Non individuata |
 | File allegati | Avatar parziale; allegati ai task da fare | Francesca993 per avatar | Non individuata per allegati |
 | Analytics | Registro attività parziale; dashboard da fare | Antonio | Non individuata |
 | Importazione ed esportazione | Da fare | Nessun contributo specifico individuato | Non individuata |
@@ -128,7 +128,7 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 
 **Previsto e requisito:** testo, filtri, ordinamento e paginazione (**Minor ricerca**); filtri su stato, assegnatario, progetto e scadenza, parametri condivisibili nell'URL secondo backlog.
 
-**Stato — da fare:** non risultano endpoint o pagina dedicati; DTO generico di paginazione e ordinamento della lista task non bastano a soddisfare il modulo. **Contributori specifici e responsabile futuro:** non individuati.
+**Già svolto — parziale:** `GET /api/organizations/:orgId/search/tasks` cerca i task di una organizzazione per parole nel titolo o nella descrizione, con filtri su stato, assegnatario, progetto e intervallo di scadenza, ordinamento (creazione, scadenza, titolo) e paginazione. La ricerca è per organizzazione, non su tutte quelle dell'utente. **Da fare:** la pagina di ricerca con i parametri nell'URL. **Contributore:** Antonio.
 
 - [ ] Concludere ricerca API e pagina con i filtri previsti, ordinamento, paginazione e stato nell'URL, entro le organizzazioni accessibili.
 
@@ -193,7 +193,7 @@ Nomi riportati dal subject v21.2, ricomponendo le sole interruzioni di riga. Maj
 | Use an ORM for the database. | Minor | 1 | Prisma utilizzato da servizi, schema e migrazioni. **Da verificare** con migrazione e lettura/scrittura sul riferimento consegnato; implementazione riscontrata. |
 | A complete notification system for all creation, update, and deletion actions. | Minor | 1 | Copertura completa delle azioni CRUD tramite sistema notifiche. **Da fare**; cronologia, badge e letto/non letto sono il completamento concordato. |
 | Real-time collaborative features (shared workspaces, live editing, collaborative drawing, etc.). | Minor | 1 | Lavoro condiviso concretamente sincronizzato sulla board. **Da fare**, base eventi parziale. |
-| Implement advanced search functionality with filters, sorting, and pagination. | Minor | 1 | Ricerca con filtri, ordinamento e paginazione. **Da fare**. |
+| Implement advanced search functionality with filters, sorting, and pagination. | Minor | 1 | Ricerca con filtri, ordinamento e paginazione. **Parziale**: API per organizzazione presente, pagina da fare. |
 | File upload and management system. | Minor | 1 | Più tipi, validazione FE/BE, storage protetto, anteprime, avanzamento e cancellazione. **Parziale**: solo backend avatar, allegati assenti. |
 | Support for multiple languages (at least 3 languages). | Minor | 1 | Sistema i18n, tre traduzioni complete, selettore e tutti i testi traducibili. **Parziale**: it/en/es configurati; copertura finale non dimostrata. |
 | Standard user management and authentication. | Major | 2 | Profilo modificabile e pagina profilo, upload/default avatar, amici e stato online. **Parziale**: API profilo/avatar e auth presenti; UI utenti e amici/presenza mancanti. |
