@@ -10,6 +10,7 @@ ENV_FILE="$ROOT/.env"
 
 [ -f "$EXAMPLE" ] || { echo ".env.example not found" >&2; exit 1; }
 [ ! -e "$ENV_FILE" ] || { echo ".env already exists, leaving it untouched"; exit 0; }
+command -v openssl >/dev/null || { echo "openssl is required to generate the secrets" >&2; exit 1; }
 
 umask 077
 while IFS= read -r line; do
