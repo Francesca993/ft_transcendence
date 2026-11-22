@@ -20,6 +20,7 @@ const GRID: Record<OrgAction, [boolean, boolean, boolean]> = {
   'comment:create': [true, true, false],
   'comment:delete-own': [true, true, false],
   'comment:delete': [true, false, false],
+  'analytics:read': [true, true, false],
 };
 
 describe('organization permissions', () => {

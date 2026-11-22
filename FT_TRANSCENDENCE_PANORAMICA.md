@@ -27,7 +27,7 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 | Notifiche | Da fare; disponibile soltanto la base eventi condivisa | Nessun autore di un sistema notifiche individuato | Non individuata |
 | Ricerca avanzata | Parziale; API di ricerca per organizzazione presente, pagina da fare | Antonio | Non individuata |
 | File allegati | Avatar parziale; allegati ai task da fare | Francesca993 per avatar | Non individuata per allegati |
-| Analytics | Registro attività parziale; dashboard da fare | Antonio | Non individuata |
+| Analytics | Registro attività e API dei dati aggregati presenti; dashboard da fare | Antonio | Non individuata |
 | Importazione ed esportazione | Da fare | Nessun contributo specifico individuato | Non individuata |
 | Documentazione e valutazione | Documenti interni presenti; README da fare; ruoli/team da verificare | Francesca993, Antonio, luys | Non individuata per il completamento documentale |
 
@@ -151,7 +151,7 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 
 **Previsto e requisito:** attività utente e dashboard di approfondimento (**Minor User activity analytics and insights dashboard**); aggregati per giorno, utente e organizzazione e grafici task creati/chiusi nel tempo/per persona secondo backlog. Non è selezionato il Major Advanced analytics dashboard.
 
-**Già svolto — parziale:** modello ActivityLog, migrazione e consumer degli eventi di dominio; conserva anche gli eventi di eliminazione organizzazione e rende nullo l'autore cancellato. Il catalogo non dimostra una registrazione di ogni azione utenti/auth. Mancano API aggregate e dashboard. La registrazione avviene dopo l'azione: va verificata la copertura e la coerenza dei dati, anche in caso di errore del consumer.
+**Già svolto — parziale:** modello ActivityLog, migrazione e consumer degli eventi di dominio; conserva anche gli eventi di eliminazione organizzazione e rende nullo l'autore cancellato. Il catalogo non dimostra una registrazione di ogni azione utenti/auth. `GET /api/organizations/:orgId/analytics/activity` restituisce, per un periodo e un fuso orario, i totali, i conteggi per giorno (anche i giorni senza attività) e per persona di azioni, task creati, task chiusi (passaggi a DONE da un'altra colonna) e commenti; è per moderatori e membri. Manca la dashboard. La registrazione avviene dopo l'azione: va verificata la copertura e la coerenza dei dati, anche in caso di errore del consumer.
 
 **Contributore:** Antonio (`3edbe39`). **Futuro:** nessuna assegnazione esplicita trovata.
 
@@ -200,7 +200,7 @@ Nomi riportati dal subject v21.2, ricomponendo le sole interruzioni di riga. Maj
 | Implement remote authentication with OAuth 2.0 (Google, GitHub, 42, etc.). | Minor | 1 | Accesso OAuth remoto funzionante. **Da fare**; provider da confermare, collegamento account concordato nel backlog. |
 | Advanced permissions system: | Major | 2 | Visualizzare/modificare/eliminare utenti, gestione ruoli, viste e azioni secondo ruolo. **Parziale**: guard e matrice organizzativi presenti; gestione admin e viste FE mancanti. |
 | An organization system: | Major | 2 | CRUD organizzazioni, aggiunta/rimozione utenti, visualizzazione e azioni interne almeno create/read/update. **Parziale**: backend presente, FE e dimostrazione completa mancanti. |
-| User activity analytics and insights dashboard. | Minor | 1 | Analisi attività utente e dashboard. **Parziale**: registro presente; aggregati e dashboard assenti. |
+| User activity analytics and insights dashboard. | Minor | 1 | Analisi attività utente e dashboard. **Parziale**: registro e API aggregate presenti; dashboard assente. |
 | Data export and import functionality. | Minor | 1 | Export in più formati, import validato, operazioni bulk. **Da fare**. |
 
 **Punteggio pianificato:** immagine originale `docs/general/moduli_selezionati.jpeg`: 4 Major + 9 Minor = **17**. `docs/MODULES.md`: 5 Major + 9 Minor = **19**, includendo il Major tempo reale. Entrambe le fonti sono riportate senza adottarne una autonomamente.
