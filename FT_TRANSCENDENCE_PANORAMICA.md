@@ -37,9 +37,9 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 
 **Già svolto — parziale:** Compose configura PostgreSQL, backend e gateway Nginx, con job di migrazione e inizializzazione del volume avatar. Nginx serve la build Angular e termina TLS; non c'è un container frontend separato a runtime. Presenti schema Prisma suddiviso per dominio, migrazioni, healthcheck, `.env.example`, regole Git per i segreti, workflow CI e generazione/controllo di `backend/api.json`.
 
-- [ ] Verificare il primo avvio da ambiente pulito con il comando documentato e migrazioni applicate, senza preparazioni manuali non dichiarate.
-- [ ] Verificare persistenza, isolamento dei dati e azioni simultanee di più utenti, includendo le scritture concorrenti.
-- [ ] Verificare HTTPS su tutti gli ingressi esterni e la configurazione effettiva dei segreti; registrare l'esito dei controlli CI sul riferimento consegnato.
+- [x] Verificare il primo avvio da ambiente pulito con il comando documentato e migrazioni applicate, senza preparazioni manuali non dichiarate. Verificato il 22 novembre con `scripts/start.sh` da un clone pulito: migrazioni applicate, HTTPS attivo e funzioni provate attraverso il gateway.
+- [x] Verificare persistenza, isolamento dei dati e azioni simultanee di più utenti, includendo le scritture concorrenti. Verificato il 22 novembre: i dati restano dopo il riavvio dello stack e del database (prova manuale); l'isolamento di ogni route del contratto e il lavoro simultaneo di sei utenti sono nei test `backend/test/isolation.e2e-spec.ts` e `backend/test/concurrency.e2e-spec.ts`.
+- [ ] Verificare HTTPS su tutti gli ingressi esterni e la configurazione effettiva dei segreti; registrare l'esito dei controlli CI sul riferimento consegnato. Verificati il 22 novembre: solo la 443 è pubblicata, il TLS ammette la 1.2 e la 1.3, nessun file `.env` è tracciato o nelle immagini e nello storico non ci sono valori di segreti. Resta da registrare la CI sul riferimento consegnato.
 
 **Conclusa quando:** da clone e database vuoti il comando documentato avvia l'app via HTTPS, i dati persistono e due utenti lavorano senza perdita o accesso improprio ai dati.
 
@@ -81,7 +81,7 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 
 - [ ] Concludere le schermate per organizzazioni, membri e cambio ruoli, applicando le stesse restrizioni delle API.
 - [ ] Concludere gestione admin per vedere, modificare ed eliminare utenti e verificare viste/azioni per ruolo.
-- [ ] Verificare con utenti di organizzazioni diverse accessi negati, ruoli diversi per la stessa persona e protezione dell'ultimo moderatore.
+- [x] Verificare con utenti di organizzazioni diverse accessi negati, ruoli diversi per la stessa persona e protezione dell'ultimo moderatore. Verificato il 22 novembre nei test: ogni route sotto un'organizzazione nega a un moderatore di un'altra, una persona con ruoli diversi in due organizzazioni è trattata per ciascuna e due moderatori che si tolgono o si declassano insieme lasciano sempre un moderatore.
 - [ ] Tenere gli inviti come extra del backlog, separati dai criteri necessari dei due Major.
 
 **Conclusa quando:** ogni ruolo svolge dal browser soltanto le azioni consentite; un admin gestisce gli utenti e nessun utente accede ai dati di organizzazioni estranee.
