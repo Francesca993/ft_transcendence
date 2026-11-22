@@ -1581,6 +1581,83 @@
           "Search"
         ]
       }
+    },
+    "/api/organizations/{orgId}/analytics/activity": {
+      "get": {
+        "operationId": "AnalyticsController_activity",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Start of the period (ISO 8601), included. 30 days before `to` if missing.",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "End of the period (ISO 8601), excluded. Now if missing. The period cannot be longer than 366 days.",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "timeZone",
+            "required": false,
+            "in": "query",
+            "description": "IANA time zone name, for example Europe/Rome: it decides where each day starts. UTC if missing.",
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityReportDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or repeated parameter (VALIDATION_ERROR), period reversed or too long (INVALID_RANGE), unknown time zone (INVALID_TIME_ZONE)"
+          },
+          "401": {
+            "description": "Missing, invalid or expired access token"
+          },
+          "403": {
+            "description": "The role of the user in the organization does not allow this action"
+          },
+          "404": {
+            "description": "Organization not found, or the user is not a member of it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Analytics"
+        ]
+      }
     }
   },
   "info": {
@@ -2169,6 +2246,128 @@
           "page",
           "pageSize",
           "total"
+        ]
+      },
+      "ActivityCountsDto": {
+        "type": "object",
+        "properties": {
+          "activities": {
+            "type": "number"
+          },
+          "tasksCreated": {
+            "type": "number"
+          },
+          "tasksCompleted": {
+            "type": "number"
+          },
+          "commentsCreated": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "activities",
+          "tasksCreated",
+          "tasksCompleted",
+          "commentsCreated"
+        ]
+      },
+      "DailyActivityDto": {
+        "type": "object",
+        "properties": {
+          "activities": {
+            "type": "number"
+          },
+          "tasksCreated": {
+            "type": "number"
+          },
+          "tasksCompleted": {
+            "type": "number"
+          },
+          "commentsCreated": {
+            "type": "number"
+          },
+          "date": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "activities",
+          "tasksCreated",
+          "tasksCompleted",
+          "commentsCreated",
+          "date"
+        ]
+      },
+      "UserActivityDto": {
+        "type": "object",
+        "properties": {
+          "activities": {
+            "type": "number"
+          },
+          "tasksCreated": {
+            "type": "number"
+          },
+          "tasksCompleted": {
+            "type": "number"
+          },
+          "commentsCreated": {
+            "type": "number"
+          },
+          "userId": {
+            "type": "string",
+            "nullable": true
+          },
+          "displayName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "activities",
+          "tasksCreated",
+          "tasksCompleted",
+          "commentsCreated",
+          "userId",
+          "displayName"
+        ]
+      },
+      "ActivityReportDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "to": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/ActivityCountsDto"
+          },
+          "byDay": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailyActivityDto"
+            }
+          },
+          "byUser": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserActivityDto"
+            }
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "timeZone",
+          "totals",
+          "byDay",
+          "byUser"
         ]
       }
     }

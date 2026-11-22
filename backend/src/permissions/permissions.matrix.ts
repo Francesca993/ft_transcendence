@@ -26,6 +26,7 @@ const ORG_MATRIX = {
   'comment:create': WORKERS,
   'comment:delete-own': WORKERS, // what the delete route lets through: the comments service then accepts only the author, or a role that can 'comment:delete'
   'comment:delete': MODERATOR_ONLY, // other people's comments
+  'analytics:read': WORKERS, // numbers per person: for who works in the organization, not for guests
 } as const satisfies Record<string, readonly OrgRole[]>;
 
 // Who can manage the users of the whole app. Own profile and public profiles are not role-based.
