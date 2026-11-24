@@ -8,12 +8,18 @@ const validate = (value: object) =>
 describe('validation pipe with PaginationQueryDto', () => {
   it('applies the defaults', async () => {
     const dto = await validate({});
-    expect(dto).toMatchObject({ page: 1, pageSize: 20, skip: 0 });
+    expect(dto).toMatchObject({ page: 1, pageSize: 20 });
+    expect(dto.skip()).toBe(0);
   });
 
   it('converts query strings to numbers and computes skip', async () => {
     const dto = await validate({ page: '3', pageSize: '10' });
-    expect(dto).toMatchObject({ page: 3, pageSize: 10, skip: 20 });
+    expect(dto).toMatchObject({ page: 3, pageSize: 10 });
+    expect(dto.skip()).toBe(20);
+  });
+
+  it('ignores skip: the offset is computed from page and pageSize', async () => {
+    expect((await validate({ skip: '5' })).skip()).toBe(0);
   });
 
   it('rejects a page size above the limit with a stable code and details', async () => {

@@ -25,9 +25,9 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 | Progetti e task | API parziali; board e commenti da fare | Antonio | Antonio: progetti, task e commenti |
 | Collaborazione in tempo reale | Base eventi parziale; trasporto e collaborazione da fare | Antonio per bus eventi | Non individuata |
 | Notifiche | Da fare; disponibile soltanto la base eventi condivisa | Nessun autore di un sistema notifiche individuato | Non individuata |
-| Ricerca avanzata | Da fare | Nessun contributo specifico individuato | Non individuata |
+| Ricerca avanzata | Parziale; API di ricerca per organizzazione presente, pagina da fare | Antonio | Non individuata |
 | File allegati | Avatar parziale; allegati ai task da fare | Francesca993 per avatar | Non individuata per allegati |
-| Analytics | Registro attività parziale; dashboard da fare | Antonio | Non individuata |
+| Analytics | Registro attività e API dei dati aggregati presenti; dashboard da fare | Antonio | Non individuata |
 | Importazione ed esportazione | Da fare | Nessun contributo specifico individuato | Non individuata |
 | Documentazione e valutazione | Documenti interni presenti; README da fare; ruoli/team da verificare | Francesca993, Antonio, luys | Non individuata per il completamento documentale |
 
@@ -37,9 +37,9 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 
 **Già svolto — parziale:** Compose configura PostgreSQL, backend e gateway Nginx, con job di migrazione e inizializzazione del volume avatar. Nginx serve la build Angular e termina TLS; non c'è un container frontend separato a runtime. Presenti schema Prisma suddiviso per dominio, migrazioni, healthcheck, `.env.example`, regole Git per i segreti, workflow CI e generazione/controllo di `backend/api.json`.
 
-- [ ] Verificare il primo avvio da ambiente pulito con il comando documentato e migrazioni applicate, senza preparazioni manuali non dichiarate.
-- [ ] Verificare persistenza, isolamento dei dati e azioni simultanee di più utenti, includendo le scritture concorrenti.
-- [ ] Verificare HTTPS su tutti gli ingressi esterni e la configurazione effettiva dei segreti; registrare l'esito dei controlli CI sul riferimento consegnato.
+- [x] Verificare il primo avvio da ambiente pulito con il comando documentato e migrazioni applicate, senza preparazioni manuali non dichiarate. Verificato il 22 novembre con `scripts/start.sh` da un clone pulito: migrazioni applicate, HTTPS attivo e funzioni provate attraverso il gateway.
+- [x] Verificare persistenza, isolamento dei dati e azioni simultanee di più utenti, includendo le scritture concorrenti. Verificato il 22 novembre: i dati restano dopo il riavvio dello stack e del database (prova manuale); l'isolamento di ogni route del contratto e il lavoro simultaneo di sei utenti sono nei test `backend/test/isolation.e2e-spec.ts` e `backend/test/concurrency.e2e-spec.ts`.
+- [ ] Verificare HTTPS su tutti gli ingressi esterni e la configurazione effettiva dei segreti; registrare l'esito dei controlli CI sul riferimento consegnato. Verificati il 22 novembre: solo la 443 è pubblicata, il TLS ammette la 1.2 e la 1.3, nessun file `.env` è tracciato o nelle immagini e nello storico non ci sono valori di segreti. Resta da registrare la CI sul riferimento consegnato.
 
 **Conclusa quando:** da clone e database vuoti il comando documentato avvia l'app via HTTPS, i dati persistono e due utenti lavorano senza perdita o accesso improprio ai dati.
 
@@ -81,7 +81,7 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 
 - [ ] Concludere le schermate per organizzazioni, membri e cambio ruoli, applicando le stesse restrizioni delle API.
 - [ ] Concludere gestione admin per vedere, modificare ed eliminare utenti e verificare viste/azioni per ruolo.
-- [ ] Verificare con utenti di organizzazioni diverse accessi negati, ruoli diversi per la stessa persona e protezione dell'ultimo moderatore.
+- [x] Verificare con utenti di organizzazioni diverse accessi negati, ruoli diversi per la stessa persona e protezione dell'ultimo moderatore. Verificato il 22 novembre nei test: ogni route sotto un'organizzazione nega a un moderatore di un'altra, una persona con ruoli diversi in due organizzazioni è trattata per ciascuna e due moderatori che si tolgono o si declassano insieme lasciano sempre un moderatore.
 - [ ] Tenere gli inviti come extra del backlog, separati dai criteri necessari dei due Major.
 
 **Conclusa quando:** ogni ruolo svolge dal browser soltanto le azioni consentite; un admin gestisce gli utenti e nessun utente accede ai dati di organizzazioni estranee.
@@ -128,7 +128,7 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 
 **Previsto e requisito:** testo, filtri, ordinamento e paginazione (**Minor ricerca**); filtri su stato, assegnatario, progetto e scadenza, parametri condivisibili nell'URL secondo backlog.
 
-**Stato — da fare:** non risultano endpoint o pagina dedicati; DTO generico di paginazione e ordinamento della lista task non bastano a soddisfare il modulo. **Contributori specifici e responsabile futuro:** non individuati.
+**Già svolto — parziale:** `GET /api/organizations/:orgId/search/tasks` cerca i task di una organizzazione per parole nel titolo o nella descrizione, con filtri su stato, assegnatario, progetto e intervallo di scadenza, ordinamento (creazione, scadenza, titolo) e paginazione. La ricerca è per organizzazione, non su tutte quelle dell'utente. **Da fare:** la pagina di ricerca con i parametri nell'URL. **Contributore:** Antonio.
 
 - [ ] Concludere ricerca API e pagina con i filtri previsti, ordinamento, paginazione e stato nell'URL, entro le organizzazioni accessibili.
 
@@ -151,7 +151,7 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 
 **Previsto e requisito:** attività utente e dashboard di approfondimento (**Minor User activity analytics and insights dashboard**); aggregati per giorno, utente e organizzazione e grafici task creati/chiusi nel tempo/per persona secondo backlog. Non è selezionato il Major Advanced analytics dashboard.
 
-**Già svolto — parziale:** modello ActivityLog, migrazione e consumer degli eventi di dominio; conserva anche gli eventi di eliminazione organizzazione e rende nullo l'autore cancellato. Il catalogo non dimostra una registrazione di ogni azione utenti/auth. Mancano API aggregate e dashboard. La registrazione avviene dopo l'azione: va verificata la copertura e la coerenza dei dati, anche in caso di errore del consumer.
+**Già svolto — parziale:** modello ActivityLog, migrazione e consumer degli eventi di dominio; conserva anche gli eventi di eliminazione organizzazione e rende nullo l'autore cancellato. Il catalogo non dimostra una registrazione di ogni azione utenti/auth. `GET /api/organizations/:orgId/analytics/activity` restituisce, per un periodo e un fuso orario, i totali, i conteggi per giorno (anche i giorni senza attività) e per persona di azioni, task creati, task chiusi (passaggi a DONE da un'altra colonna) e commenti; è per moderatori e membri. Manca la dashboard. La registrazione avviene dopo l'azione: va verificata la copertura e la coerenza dei dati, anche in caso di errore del consumer.
 
 **Contributore:** Antonio (`3edbe39`). **Futuro:** nessuna assegnazione esplicita trovata.
 
@@ -193,14 +193,14 @@ Nomi riportati dal subject v21.2, ricomponendo le sole interruzioni di riga. Maj
 | Use an ORM for the database. | Minor | 1 | Prisma utilizzato da servizi, schema e migrazioni. **Da verificare** con migrazione e lettura/scrittura sul riferimento consegnato; implementazione riscontrata. |
 | A complete notification system for all creation, update, and deletion actions. | Minor | 1 | Copertura completa delle azioni CRUD tramite sistema notifiche. **Da fare**; cronologia, badge e letto/non letto sono il completamento concordato. |
 | Real-time collaborative features (shared workspaces, live editing, collaborative drawing, etc.). | Minor | 1 | Lavoro condiviso concretamente sincronizzato sulla board. **Da fare**, base eventi parziale. |
-| Implement advanced search functionality with filters, sorting, and pagination. | Minor | 1 | Ricerca con filtri, ordinamento e paginazione. **Da fare**. |
+| Implement advanced search functionality with filters, sorting, and pagination. | Minor | 1 | Ricerca con filtri, ordinamento e paginazione. **Parziale**: API per organizzazione presente, pagina da fare. |
 | File upload and management system. | Minor | 1 | Più tipi, validazione FE/BE, storage protetto, anteprime, avanzamento e cancellazione. **Parziale**: solo backend avatar, allegati assenti. |
 | Support for multiple languages (at least 3 languages). | Minor | 1 | Sistema i18n, tre traduzioni complete, selettore e tutti i testi traducibili. **Parziale**: it/en/es configurati; copertura finale non dimostrata. |
 | Standard user management and authentication. | Major | 2 | Profilo modificabile e pagina profilo, upload/default avatar, amici e stato online. **Parziale**: API profilo/avatar e auth presenti; UI utenti e amici/presenza mancanti. |
 | Implement remote authentication with OAuth 2.0 (Google, GitHub, 42, etc.). | Minor | 1 | Accesso OAuth remoto funzionante. **Da fare**; provider da confermare, collegamento account concordato nel backlog. |
 | Advanced permissions system: | Major | 2 | Visualizzare/modificare/eliminare utenti, gestione ruoli, viste e azioni secondo ruolo. **Parziale**: guard e matrice organizzativi presenti; gestione admin e viste FE mancanti. |
 | An organization system: | Major | 2 | CRUD organizzazioni, aggiunta/rimozione utenti, visualizzazione e azioni interne almeno create/read/update. **Parziale**: backend presente, FE e dimostrazione completa mancanti. |
-| User activity analytics and insights dashboard. | Minor | 1 | Analisi attività utente e dashboard. **Parziale**: registro presente; aggregati e dashboard assenti. |
+| User activity analytics and insights dashboard. | Minor | 1 | Analisi attività utente e dashboard. **Parziale**: registro e API aggregate presenti; dashboard assente. |
 | Data export and import functionality. | Minor | 1 | Export in più formati, import validato, operazioni bulk. **Da fare**. |
 
 **Punteggio pianificato:** immagine originale `docs/general/moduli_selezionati.jpeg`: 4 Major + 9 Minor = **17**. `docs/MODULES.md`: 5 Major + 9 Minor = **19**, includendo il Major tempo reale. Entrambe le fonti sono riportate senza adottarne una autonomamente.

@@ -15,6 +15,7 @@ model User {
   updatedAt         DateTime   @updatedAt
   memberships       Membership[]
   assignedTasks     Task[]
+  comments          Comment[]
   activityLogs      ActivityLog[]
   oauthAccounts     OAuthAccount[]
 }

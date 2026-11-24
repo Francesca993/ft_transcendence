@@ -1,0 +1,13 @@
+// Comments are removed with their task. When their author's account is deleted they stay, with no author
+model Comment {
+  id        String   @id @default(uuid())
+  taskId    String
+  authorId  String?
+  text      String
+  createdAt DateTime @default(now())
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author    User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([taskId, createdAt])
+  @@index([authorId])
+}

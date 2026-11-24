@@ -1,6 +1,8 @@
 {
   "app": { "name": "ft_transcendence" },
-  "nav": { "home": "Home", "main": "Navigazione principale", "skip": "Vai al contenuto" },
+  "nav": { "home": "Home", "main": "Navigazione principale", "skip": "Vai al contenuto",
+          "login": "Accedi", "register": "Registrati", "logout": "Esci",
+          "account": "Account" },
   "footer": { "nav": "Link legali", "privacy": "Privacy Policy", "terms": "Termini di Servizio" },
   "language": { "change": "Cambia lingua", "it": "Italiano", "en": "English", "es": "Español" },
   "home": {
@@ -41,7 +43,9 @@
       "passwordHint": "Almeno 15 caratteri",
       "haveAccount": "Hai già un account?",
       "toLogin": "Accedi"
-    }
+    },
+    "login": { "title": "Accedi", "submit": "Accedi", "noAccount": "Non hai un account?", 
+      "toRegister": "Registrati", "registered": "Registrazione completata: ora puoi accedere" }
   },
   "validation": {
     "required": "Campo obbligatorio",

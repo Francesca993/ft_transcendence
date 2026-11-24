@@ -6,6 +6,16 @@ Questa guida raccoglie i comandi utilizzati per configurare, avviare, verificare
 
 ## 1. Preparazione dell'ambiente
 
+### Primo avvio con un solo comando
+
+```bash
+bash scripts/start.sh -d
+```
+
+Da un clone pulito crea `.env` se manca (con `scripts/gen-env.sh`), costruisce le immagini e avvia lo stack in background. Senza `-d` resta in primo piano e mostra i log. Gli argomenti in più vanno a `docker compose up`.
+
+Servono Docker con Compose e `openssl`. Applicazione: `https://localhost` (certificato locale autofirmato). Gli stessi passaggi, uno alla volta, sono nelle sezioni seguenti.
+
 ### Generare il file `.env`
 
 ```bash
@@ -389,6 +399,7 @@ export class ProjectsController {
 - Una route che usa il guard senza `@OrgPermission(...)` risponde `500`: è un errore di configurazione, non un permesso mancante.
 - `@CurrentUser()` (in `backend/src/auth/decorators/`) restituisce l'id dell'utente autenticato.
 - Il servizio non decide chi può fare cosa: cerca sempre la risorsa insieme alla sua organizzazione (`where: { id, orgId }`), quindi una risorsa di un'altra organizzazione risulta "non trovata".
+- Unica regola che dipende dalla risorsa: eliminare un commento. La rotta usa `comment:delete-own` (moderatori e membri) e poi `CommentsService.remove` lascia passare solo l'autore del commento o chi ha `comment:delete` (i moderatori).
 
 ## 9. Eventi di dominio e registro delle attività
 
@@ -396,5 +407,5 @@ I servizi che modificano dati emettono un evento **dopo** la scrittura riuscita,
 
 - Chi vuole un solo evento usa `bus.on('task.moved', ...)`; chi li vuole tutti usa `bus.onAny(...)`.
 - Un handler che fallisce viene scritto nel log e non fa fallire la richiesta. Gli eventi sono in memoria e non vengono ripetuti: se il processo si ferma subito dopo la scrittura, l'evento si perde.
-- Il modulo `analytics` scrive una riga di `ActivityLog` per ogni evento: chi (`userId`), dove (`orgId`), che azione su che tipo di entità (`action`, `entityType`, `entityId`) e i dati extra dell'evento in `details` (per esempio la colonna di partenza e di arrivo di un `task.moved`). Un evento nuovo entra nel registro senza modifiche.
+- Il modulo `analytics` scrive una riga di `ActivityLog` per ogni evento: chi (`userId`), dove (`orgId`), che azione su che tipo di entità (`action`, `entityType`, `entityId`) e i dati extra dell'evento in `details` (per esempio la colonna di partenza e di arrivo di un `task.moved`). Un evento nuovo entra nel registro senza modifiche. Le statistiche si leggono con `GET /api/organizations/:orgId/analytics/activity` (periodo `from` incluso e `to` escluso, fuso orario `timeZone`), contano le righe del registro, quindi un nuovo tipo di conteggio va aggiunto in `analytics.service.ts`.
 - Il registro non ha vincoli verso l'organizzazione (le righe restano dopo che è stata eliminata) e perde solo il riferimento all'utente se l'utente viene eliminato.
