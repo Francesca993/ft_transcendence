@@ -2,12 +2,13 @@ import { Controller, Get, HttpCode, HttpStatus, Post, Query, Res, Req, UseGuards
 import { timingSafeEqual } from 'node:crypto';
 import type { Request, Response } from 'express';
 import { OAuthLoginCodeService } from './oauth-login-code.service.js';
-import { OAuthOperation } from '../../generated/prisma/client.js';
+import { OAuthOperation, OAuthProvider } from '../../generated/prisma/client.js';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard.js';
 import type { AuthenticatedRequest } from '../types/authenticated-request.type.js';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiQuery, ApiBearerAuth, ApiCookieAuth } from '@nestjs/swagger';
 import { OAuthService } from './oauth.service.js';
 import { OAuthStateService } from './oauth-state.service.js';
+import { GoogleOAuthService } from './providers/google-oauth.service.js';
 import { FortyTwoOAuthService } from './providers/fortytwo-oauth.service.js';
 
 @ApiTags('OAuth')
@@ -15,27 +16,28 @@ import { FortyTwoOAuthService } from './providers/fortytwo-oauth.service.js';
 export class OAuthController {
   constructor(
     private readonly fortyTwo: FortyTwoOAuthService,
+    private readonly google: GoogleOAuthService,
     private readonly oauth: OAuthService,
     private readonly oauthState: OAuthStateService,
     private readonly oauthLoginCode: OAuthLoginCodeService,
   ) { }
 
-  private setStateCookie(res: Response, state: string): void {
+  private setStateCookie(res: Response, state: string, provider = '42'): void {
     res.cookie('oauth_state', state, {
       httpOnly: true,
       secure: true,
       sameSite: 'lax',
       maxAge: 5 * 60 * 1000,
-      path: '/api/auth/oauth/42/callback',
+      path: `/api/auth/oauth/${provider}/callback`,
     });
   }
 
-  private clearStateCookie(res: Response): void {
+  private clearStateCookie(res: Response, provider = '42'): void {
     res.clearCookie('oauth_state', {
       httpOnly: true,
       secure: true,
       sameSite: 'lax',
-      path: '/api/auth/oauth/42/callback',
+      path: `/api/auth/oauth/${provider}/callback`,
     });
   }
 
@@ -74,6 +76,61 @@ export class OAuthController {
 
 
 
+  @Get('google')
+  @ApiOperation({ summary: 'Avvia il login Google con OpenID Connect' })
+  @ApiResponse({ status: 302, description: 'Redirect a Google con scope openid email profile.' })
+  async startGoogleLogin(@Res() res: Response): Promise<void> {
+    this.google.ensureConfigured();
+    const state = await this.oauthState.create({
+      provider: OAuthProvider.GOOGLE,
+      operation: OAuthOperation.LOGIN,
+    });
+    this.setStateCookie(res, state, 'google');
+    res.setHeader('Cache-Control', 'no-store');
+    res.redirect(302, this.google.getAuthorizationUrl(state));
+  }
+
+  @Get('google/callback')
+  @ApiOperation({ summary: 'Verifica Google e reindirizza ad Angular con un ticket monouso' })
+  @ApiQuery({ name: 'code', required: false, type: String })
+  @ApiQuery({ name: 'state', required: true, type: String })
+  @ApiQuery({ name: 'error', required: false, type: String })
+  @ApiCookieAuth('oauth_state')
+  @ApiResponse({ status: 303, description: 'Redirect a /auth/callback?code=…; ticket valido 60 secondi.' })
+  @ApiResponse({ status: 400, description: 'Parametri mancanti, autorizzazione negata o email non verificata.' })
+  @ApiResponse({ status: 401, description: 'State o ID token non valido, scaduto o nonce errato.' })
+  @ApiResponse({ status: 409, description: 'ACCOUNT_LINK_REQUIRED: email già presente, collegamento esplicito richiesto.' })
+  @ApiResponse({ status: 502, description: 'Errore nello scambio del codice con Google.' })
+  async googleCallback(
+    @Query('code') code: unknown,
+    @Query('state') state: unknown,
+    @Query('error') error: unknown,
+    @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<void> {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    const savedState = this.readCookie(req, 'oauth_state');
+    this.clearStateCookie(res, 'google');
+    if (typeof state !== 'string' || !/^[0-9a-f]{64}$/.test(state) ||
+        !savedState || !/^[0-9a-f]{64}$/.test(savedState) ||
+        !timingSafeEqual(Buffer.from(state, 'hex'), Buffer.from(savedState, 'hex'))) {
+      throw new UnauthorizedException('Invalid OAuth state');
+    }
+    const request = await this.oauthState.consume(state, OAuthProvider.GOOGLE);
+    if (request.operation !== OAuthOperation.LOGIN || request.userId) {
+      throw new UnauthorizedException('Invalid Google OAuth operation');
+    }
+    if (error !== undefined || typeof code !== 'string' || !code) {
+      throw new BadRequestException('Google authorization denied or missing code');
+    }
+    const identity = await this.google.verifyAuthorizationCode(code, state);
+    const userId = await this.oauth.resolveOAuthUserId(identity);
+    const ticket = await this.oauthLoginCode.create(userId);
+    this.setLoginCookie(res, ticket.browserSecret);
+    res.redirect(303, `/auth/callback?code=${encodeURIComponent(ticket.code)}`);
+  }
+
   @ApiOperation({
     summary: 'Avvia il login con 42',
     description: 'Genera lo state OAuth e reindirizza il browser a 42.',
@@ -85,6 +142,7 @@ export class OAuthController {
   @Get('42')
   async startFortyTwoLogin(@Res() res: Response): Promise<void> {
     const state = await this.oauthState.create({
+      provider: OAuthProvider.FORTYTWO,
       operation: OAuthOperation.LOGIN,
     });
 
@@ -131,6 +189,7 @@ export class OAuthController {
     }
 
     const state = await this.oauthState.create({
+      provider: OAuthProvider.FORTYTWO,
       operation: OAuthOperation.LINK,
       userId,
     });
@@ -220,7 +279,7 @@ export class OAuthController {
       throw new UnauthorizedException('Invalid OAuth state');
     }
 
-    const oauthRequest = await this.oauthState.consume(state);
+    const oauthRequest = await this.oauthState.consume(state, OAuthProvider.FORTYTWO);
 
     const accessToken42 = await this.fortyTwo.exchangeCodeForToken(code);
 

@@ -10,6 +10,12 @@ process.env['DATABASE_URL'] ??= 'postgresql://unused:unused@localhost:5432/unuse
 // Placeholder used only while generating the OpenAPI specification.
 process.env['JWT_ACCESS_SECRET'] ??= 'openapi-generation-only-placeholder-secret-32bytes';
 
+for (const provider of ['FORTYTWO', 'GOOGLE']) {
+  process.env[`${provider}_CLIENT_ID`] ??= 'openapi-placeholder';
+  process.env[`${provider}_CLIENT_SECRET`] ??= 'openapi-placeholder';
+  process.env[`${provider}_REDIRECT_URI`] ??= 'https://localhost/unused';
+}
+
 const app = await NestFactory.create(AppModule, { logger: false });
 configureApp(app);
 const config = new DocumentBuilder()

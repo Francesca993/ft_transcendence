@@ -63,6 +63,78 @@
         ]
       }
     },
+    "/api/auth/oauth/google": {
+      "get": {
+        "operationId": "OAuthController_startGoogleLogin",
+        "parameters": [],
+        "responses": {
+          "302": {
+            "description": "Redirect a Google con scope openid email profile."
+          }
+        },
+        "summary": "Avvia il login Google con OpenID Connect",
+        "tags": [
+          "OAuth"
+        ]
+      }
+    },
+    "/api/auth/oauth/google/callback": {
+      "get": {
+        "operationId": "OAuthController_googleCallback",
+        "parameters": [
+          {
+            "name": "error",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "code",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Redirect a /auth/callback?code=…; ticket valido 60 secondi."
+          },
+          "400": {
+            "description": "Parametri mancanti, autorizzazione negata o email non verificata."
+          },
+          "401": {
+            "description": "State o ID token non valido, scaduto o nonce errato."
+          },
+          "409": {
+            "description": "ACCOUNT_LINK_REQUIRED: email già presente, collegamento esplicito richiesto."
+          },
+          "502": {
+            "description": "Errore nello scambio del codice con Google."
+          }
+        },
+        "security": [
+          {
+            "oauth_state": []
+          }
+        ],
+        "summary": "Verifica Google e reindirizza ad Angular con un ticket monouso",
+        "tags": [
+          "OAuth"
+        ]
+      }
+    },
     "/api/auth/oauth/42": {
       "get": {
         "description": "Genera lo state OAuth e reindirizza il browser a 42.",

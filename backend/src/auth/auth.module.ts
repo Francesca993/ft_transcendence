@@ -9,6 +9,7 @@ import { PasswordService } from './password.service.js';
 import { PasswordPolicyService } from './password-policy.service.js';
 import { JwtSecurityModule } from './jwt-security.module.js';
 import { OAuthController } from './oauth/oauth.controller.js';
+import { GoogleOAuthService } from './oauth/providers/google-oauth.service.js';
 import { FortyTwoOAuthService } from './oauth/providers/fortytwo-oauth.service.js';
 import { OAuthStateService } from './oauth/oauth-state.service.js';
 import { OAuthLoginCodeService } from './oauth/oauth-login-code.service.js';
@@ -30,6 +31,7 @@ import { OAuthLoginCodeService } from './oauth/oauth-login-code.service.js';
     OAuthStateService,
     OAuthLoginCodeService,
     FortyTwoOAuthService,
+    GoogleOAuthService,
     PasswordService,
     PasswordPolicyService,
   ],

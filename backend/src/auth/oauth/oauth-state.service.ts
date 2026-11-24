@@ -1,10 +1,11 @@
 
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { createHash, randomBytes } from 'node:crypto';
-import { OAuthOperation } from '../../generated/prisma/client.js';
+import { OAuthOperation, OAuthProvider } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 
 type OAuthStateData = {
+    provider: OAuthProvider;
     operation: OAuthOperation;
     userId?: string;
 };
@@ -20,8 +21,9 @@ export class OAuthStateService {
 
     constructor(private readonly prisma: PrismaService) { }
 
-    private hashState(state: string): string {
-        return createHash('sha256').update(state).digest('hex');
+    private hashState(state: string, provider: OAuthProvider): string {
+        // Provider binding without schema changes; pre-deployment states must restart login.
+        return createHash('sha256').update(`${provider}:${state}`).digest('hex');
     }
 
     async create(data: OAuthStateData): Promise<string> {
@@ -34,7 +36,7 @@ export class OAuthStateService {
         }
 
         const state = randomBytes(32).toString('hex');
-        const stateHash = this.hashState(state);
+        const stateHash = this.hashState(state, data.provider);
         const expiresAt = new Date(Date.now() + this.stateLifetimeMs);
 
         await this.prisma.oAuthState.create({
@@ -49,12 +51,12 @@ export class OAuthStateService {
         return state;
     }
 
-    async consume(state: string): Promise<ConsumedOAuthState> {
+    async consume(state: string, provider: OAuthProvider): Promise<ConsumedOAuthState> {
         if (!/^[0-9a-f]{64}$/.test(state)) {
             throw new UnauthorizedException('Invalid OAuth state');
         }
 
-        const stateHash = this.hashState(state);
+        const stateHash = this.hashState(state, provider);
 
         return this.prisma.$transaction(async tx => {
             const savedState = await tx.oAuthState.findUnique({
