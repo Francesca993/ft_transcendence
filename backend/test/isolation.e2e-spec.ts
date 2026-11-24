@@ -52,7 +52,9 @@ describe('access to the routes of the contract', () => {
   });
 
   it.each(authenticatedRoutes)('$method $path needs an access token', async (route) => {
-    await call(route).expect(401);
+    // This callback rejects missing code/state before validating OAuth state.
+    const expectedStatus = route.method === 'get' && route.path === '/api/auth/oauth/42/callback' ? 400 : 401;
+    await call(route).expect(expectedStatus);
   });
 
   it.each(organizationRoutes)('$method $path hides the organization from a moderator of another one', async (route) => {

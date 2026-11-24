@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException, ConflictException } from '@nestjs/common';
+import { Injectable, BadRequestException, ConflictException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { OAuthProvider, Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
@@ -40,6 +40,15 @@ export class OAuthService {
   async issueAccessToken(
     userId: string,
   ): Promise<{ accessToken: string }> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true },
+    });
+
+    if (!user) {
+      throw new UnauthorizedException('OAuth user no longer exists');
+    }
+
     const accessToken = await this.jwt.signAsync({
       sub: userId,
     });
