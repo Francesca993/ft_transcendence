@@ -1,0 +1,9 @@
+
+model OAuthLoginCode {
+  id          String   @id @default(uuid())
+  codeHash    String   @unique
+  browserHash String
+  userId      String
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+}

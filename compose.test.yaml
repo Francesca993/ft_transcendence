@@ -21,6 +21,10 @@ services:
       DATABASE_URL: postgresql://registration_test:registration_test@db-test:5432/registration_test
       TEST_DATABASE_URL: postgresql://registration_test:registration_test@db-test:5432/registration_test
       JWT_ACCESS_SECRET: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      # Dummy configuration required when Nest instantiates the 42 provider.
+      FORTYTWO_CLIENT_ID: test-42-client
+      FORTYTWO_CLIENT_SECRET: test-42-secret
+      FORTYTWO_REDIRECT_URI: https://app.example.test/api/auth/oauth/42/callback
     depends_on:
       db-test:
         condition: service_healthy

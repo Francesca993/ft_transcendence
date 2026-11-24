@@ -1,0 +1,14 @@
+
+enum OAuthOperation {
+  LOGIN
+  LINK
+}
+
+model OAuthState {
+  id        String         @id @default(uuid())
+  stateHash String         @unique
+  operation OAuthOperation
+  userId    String?
+  expiresAt DateTime
+  createdAt DateTime       @default(now())
+}

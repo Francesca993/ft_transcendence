@@ -17,4 +17,5 @@ model User {
   assignedTasks     Task[]
   comments          Comment[]
   activityLogs      ActivityLog[]
+  oauthAccounts     OAuthAccount[]
 }

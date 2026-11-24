@@ -1,0 +1,17 @@
+enum OAuthProvider {
+  GOOGLE
+  FORTYTWO
+}
+
+model OAuthAccount {
+    id          String @id @default(uuid())
+    userId      String
+    providerId  String
+    provider    OAuthProvider 
+    createdAt   DateTime     @default(now())
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@unique([provider, providerId])
+    @@unique([userId, provider])
+}
