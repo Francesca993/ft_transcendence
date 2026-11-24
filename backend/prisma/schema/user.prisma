@@ -6,6 +6,7 @@ enum SystemRole {
 model User {
   id                String     @id @default(uuid())
   email             String     @unique
+  emailVerifiedAt   DateTime?
   passwordHash      String?
   displayName       String
   avatarUrl String @default("default.png")
@@ -18,4 +19,5 @@ model User {
   comments          Comment[]
   activityLogs      ActivityLog[]
   oauthAccounts     OAuthAccount[]
+  emailVerificationToken EmailVerificationToken?
 }
