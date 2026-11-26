@@ -12,6 +12,9 @@
     @if (justRegistered) {
       <p class="form-success" role="status">{{ 'auth.login.registered' | transloco }}</p>
     }
+    @if (sessionExpired) {
+      <p class="form-warning" role="status">{{ 'auth.login.expired' | transloco }}</p>
+    }
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'auth.fields.email' | transloco }}</mat-label>

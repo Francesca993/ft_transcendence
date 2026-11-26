@@ -39,6 +39,8 @@ export class Login {
   });
 
   protected readonly justRegistered = this.route.snapshot.queryParamMap.has('registered');
+  protected readonly sessionExpired = this.route.snapshot.queryParamMap.has('expired');
+  private readonly returnUrl = safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
   protected readonly loading = signal(false);
   protected readonly errorKey = signal<string | null>(null);
   protected readonly hidePassword = signal(true);
@@ -54,7 +56,7 @@ export class Login {
     this.session.login(this.form.getRawValue()).subscribe({
       next: () => {
         this.loading.set(false);
-        void this.router.navigate(['/']);
+        void this.router.navigateByUrl(this.returnUrl);
       },
       error: (error: unknown) => {
         this.loading.set(false);
@@ -63,4 +65,11 @@ export class Login {
       },
     });
   }
+}
+
+function safeReturnUrl(url: string | null): string {
+  if (url && url.startsWith('/') && !url.startsWith('//')) {
+    return url;
+  }
+  return '/';
 }

@@ -58,7 +58,7 @@ describe('Login', () => {
   });
 
   it('logs in, loads the profile with the token and goes home', () => {
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     fill('mario@example.com', 'una-password-lunga-123');
     submit();
 
@@ -72,7 +72,7 @@ describe('Login', () => {
     expect(me.request.headers.get('Authorization')).toBe('Bearer abc');
     me.flush({ id: '1', organizations: [] });
 
-    expect(navigate).toHaveBeenCalledWith(['/']);
+    expect(navigate).toHaveBeenCalledWith('/');
   });
 
   it('shows the error when credentials are wrong', async () => {

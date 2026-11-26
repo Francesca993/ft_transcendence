@@ -1,10 +1,12 @@
 <section class="hero">
   <h1>{{ 'home.title' | transloco }}</h1>
   <p class="subtitle">{{ 'home.subtitle' | transloco }}</p>
+  @if (!session.isLoggedIn()) {
   <div class="actions">
     <a mat-flat-button routerLink="/register">{{ 'home.register' | transloco }}</a>
     <a mat-stroked-button routerLink="/login">{{ 'home.login' | transloco }}</a>
   </div>
+  }
 </section>
 
 <section class="features" [attr.aria-label]="'home.featuresLabel' | transloco">

@@ -45,7 +45,8 @@
       "toLogin": "Log in"
     },
     "login": { "title": "Sign in", "submit": "Sign in", "noAccount": "Don't have an account?", 
-      "toRegister": "Sign up", "registered": "Registration complete: you can now sign in" }
+      "toRegister": "Sign up", "registered": "Registration complete: you can now sign in",
+      "expired": "Your session has expired: please sign in again " }
   },
   "validation": {
     "required": "This field is required",
