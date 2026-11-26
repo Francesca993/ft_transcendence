@@ -28,7 +28,7 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 | Ricerca avanzata | Parziale; API di ricerca per organizzazione presente, pagina da fare | Antonio | Non individuata |
 | File allegati | Avatar parziale; allegati ai task da fare | Francesca993 per avatar | Non individuata per allegati |
 | Analytics | Registro attività e API dei dati aggregati presenti; dashboard da fare | Antonio | Non individuata |
-| Importazione ed esportazione | Da fare | Nessun contributo specifico individuato | Non individuata |
+| Importazione ed esportazione | Parziale; API di export e import presenti, schermata da fare | Antonio | Non individuata |
 | Documentazione e valutazione | Documenti interni presenti; README da fare; ruoli/team da verificare | Francesca993, Antonio, luys | Non individuata per il completamento documentale |
 
 ## Infrastruttura e database
@@ -164,7 +164,7 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 
 **Previsto e requisito:** esportazione in più formati, importazione validata e operazioni bulk (**Minor Data export and import functionality**). Per il progetto: progetti e task in JSON/CSV, anche da file, entro gli accessi dell'utente.
 
-**Stato — da fare:** nessuna implementazione API o FE individuata. **Contributori specifici e responsabile futuro:** non individuati.
+**Già svolto — parziale:** `GET /api/organizations/:orgId/export` scarica progetti e task in JSON o CSV; `POST /api/organizations/:orgId/import` li ricrea da un file, validando ogni riga come l'API, tutto o niente, fino a 100 progetti e 1000 task. Manca la schermata. **Contributore:** Antonio.
 
 - [ ] Concludere export JSON/CSV e import anche massivo con validazione, permessi e gestione chiara dei dati non validi.
 
@@ -201,7 +201,7 @@ Nomi riportati dal subject v21.2, ricomponendo le sole interruzioni di riga. Maj
 | Advanced permissions system: | Major | 2 | Visualizzare/modificare/eliminare utenti, gestione ruoli, viste e azioni secondo ruolo. **Parziale**: guard e matrice organizzativi presenti; gestione admin e viste FE mancanti. |
 | An organization system: | Major | 2 | CRUD organizzazioni, aggiunta/rimozione utenti, visualizzazione e azioni interne almeno create/read/update. **Parziale**: backend presente, FE e dimostrazione completa mancanti. |
 | User activity analytics and insights dashboard. | Minor | 1 | Analisi attività utente e dashboard. **Parziale**: registro e API aggregate presenti; dashboard assente. |
-| Data export and import functionality. | Minor | 1 | Export in più formati, import validato, operazioni bulk. **Da fare**. |
+| Data export and import functionality. | Minor | 1 | Export in più formati, import validato, operazioni bulk. **Parziale**: API presenti, schermata da fare. |
 
 **Punteggio pianificato:** immagine originale `docs/general/moduli_selezionati.jpeg`: 4 Major + 9 Minor = **17**. `docs/MODULES.md`: 5 Major + 9 Minor = **19**, includendo il Major tempo reale. Entrambe le fonti sono riportate senza adottarne una autonomamente.
 
