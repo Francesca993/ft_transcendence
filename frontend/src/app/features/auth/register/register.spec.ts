@@ -84,4 +84,12 @@ describe('Register', () => {
     const alert = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]');
     expect(alert?.textContent).toContain('errors.EMAIL_ALREADY_EXISTS');
   });
+
+  it('offers sign up with 42 and Google as full page links to the backend', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('a.oauth-42')?.getAttribute('href')).toBe('/api/auth/oauth/42');
+    expect(el.querySelector('a.oauth-google')?.getAttribute('href')).toBe(
+      '/api/auth/oauth/google',
+    );
+  });
 });
