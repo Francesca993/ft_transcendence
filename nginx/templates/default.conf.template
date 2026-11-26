@@ -7,6 +7,9 @@ server {
     ssl_certificate_key /etc/nginx/certs/server.key;
     ssl_protocols       TLSv1.2 TLSv1.3;
 
+    # Uploads go up to 2 MiB in the backend, plus the multipart wrapping
+    client_max_body_size 3m;
+
     root  /usr/share/nginx/html;
     index index.html;
 
