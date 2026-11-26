@@ -53,7 +53,8 @@
       "toLogin": "Iniciar sesión"
     },
     "login":  { "title": "Iniciar sesión", "submit": "Iniciar sesión", "noAccount": "¿No tienes una cuenta?", 
-      "toRegister": "Regístrate", "registered": "Registro completado: ya puedes iniciar sesión" }
+      "toRegister": "Regístrate", "registered": "Registro completado: ya puedes iniciar sesión",
+      "expired": "La sesión ha caducado: inicia sesión de nuevo" }
   },
   "validation": {
     "required": "Campo obligatorio",

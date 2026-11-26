@@ -45,7 +45,8 @@
       "toLogin": "Accedi"
     },
     "login": { "title": "Accedi", "submit": "Accedi", "noAccount": "Non hai un account?", 
-      "toRegister": "Registrati", "registered": "Registrazione completata: ora puoi accedere" }
+      "toRegister": "Registrati", "registered": "Registrazione completata: ora puoi accedere",
+      "expired": "La sessione è scaduta: accedi di nuovo"}
   },
   "validation": {
     "required": "Campo obbligatorio",
