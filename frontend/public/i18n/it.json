@@ -61,6 +61,34 @@
     "EMAIL_ALREADY_EXISTS": "Questa email è già registrata",
     "PASSWORD_TOO_WEAK": "Password troppo prevedibile, scegline un'altra",
     "UNAUTHORIZED": "Email o password non corretti",
-    "INTERNAL_SERVER_ERROR": "Errore del server, riprova più tardi"
+    "INTERNAL_SERVER_ERROR": "Errore del server, riprova più tardi",
+    "NOT_FOUND": "Elemento non trovato",
+    "CONFLICT": "Operazione in conflitto con lo stato attuale",
+    "INSUFFICIENT_ROLE": "Non hai i permessi per questa azione",
+    "ORGANIZATION_NOT_FOUND": "Organizzazione non trovata",
+    "PROJECT_NOT_FOUND": "Progetto non trovato",
+    "TASK_NOT_FOUND": "Task non trovato",
+    "COMMENT_NOT_FOUND": "Commento non trovato",
+    "USER_NOT_FOUND": "Utente non trovato",
+    "MEMBER_NOT_FOUND": "Membro non trovato",
+    "MEMBER_ALREADY_EXISTS": "Questa persona fa già parte dell'organizzazione",
+    "LAST_MODERATOR": "Serve almeno un moderatore nell'organizzazione",
+    "ASSIGNEE_NOT_MEMBER": "L'assegnatario deve essere membro dell'organizzazione",
+    "TASK_VERSION_CONFLICT": "Il task è stato modificato da un altro utente nel frattempo",
+    "INVALID_RANGE": "Intervallo di date non valido",
+    "INVALID_TIME_ZONE": "Fuso orario non valido",
+    "OAUTH_ACCOUNT_CONFLICT": "Esiste già un account con questa email",
+    "OAUTH_IDENTITY_ALREADY_LINKED": "Questo account esterno è già collegato a un altro utente",
+    "OAUTH_LINK_CONFLICT": "Impossibile collegare l'account esterno",
+    "OAUTH_PROVIDER_ALREADY_LINKED": "Hai già collegato un account di questo servizio",
+    "ACCOUNT_LINK_REQUIRED": "Accedi con email e password per collegare l'account esterno",
+    "VERIFIED_EMAIL_REQUIRED": "Il servizio esterno non ha un'email verificata",
+    "BAD_REQUEST": "Richiesta non valida",
+    "FORBIDDEN": "Accesso negato"
+  },
+  "common": {
+    "cancel": "Annulla", "confirm": "Conferma", "close": "Chiudi",
+    "save": "Salva", "delete": "Elimina", "edit": "Modifica", 
+    "create": "Crea", "back": "Indietro", "loading": "Caricamento..."
   }
 }

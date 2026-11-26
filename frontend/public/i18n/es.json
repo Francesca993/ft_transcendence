@@ -69,6 +69,35 @@
     "EMAIL_ALREADY_EXISTS": "Este correo ya está registrado",
     "PASSWORD_TOO_WEAK": "Contraseña demasiado predecible, elige otra",
     "UNAUTHORIZED": "Correo o contraseña incorrectos",
-    "INTERNAL_SERVER_ERROR": "Error del servidor, inténtalo más tarde"
+    "INTERNAL_SERVER_ERROR": "Error del servidor, inténtalo más tarde",
+    "NOT_FOUND": "Elemento no encontrado",
+    "CONFLICT": "La operación entra en conflicto con el estado actual",
+    "INSUFFICIENT_ROLE": "No tienes permisos para esta acción",
+    "ORGANIZATION_NOT_FOUND": "Organización no encontrada",
+    "PROJECT_NOT_FOUND": "Proyecto no encontrado",
+    "TASK_NOT_FOUND": "Tarea no encontrada",
+    "COMMENT_NOT_FOUND": "Comentario no encontrado",
+    "USER_NOT_FOUND": "Usuario no encontrado",
+    "MEMBER_NOT_FOUND": "Miembro no encontrado",
+    "MEMBER_ALREADY_EXISTS": "Esta persona ya forma parte de la organización",
+    "LAST_MODERATOR": "La organización necesita al menos un moderador",
+    "ASSIGNEE_NOT_MEMBER": "La persona asignada debe ser miembro de la organización",
+    "TASK_VERSION_CONFLICT": "Otro usuario ha modificado la tarea mientras tanto",
+    "INVALID_RANGE": "Intervalo de fechas no válido",
+    "INVALID_TIME_ZONE": "Zona horaria no válida",
+    "OAUTH_ACCOUNT_CONFLICT": "Ya existe una cuenta con este correo",
+    "OAUTH_IDENTITY_ALREADY_LINKED": "Esta cuenta externa ya está vinculada a otro usuario",
+    "OAUTH_LINK_CONFLICT": "No se puede vincular la cuenta externa",
+    "OAUTH_PROVIDER_ALREADY_LINKED": "Ya has vinculado una cuenta de este servicio",
+    "ACCOUNT_LINK_REQUIRED": "Inicia sesión con correo y contraseña para vincular la cuenta externa",
+    "VERIFIED_EMAIL_REQUIRED": "El servicio externo no tiene un correo verificado",
+    "BAD_REQUEST": "Solicitud no válida",
+    "FORBIDDEN": "Acceso denegado"
+  },
+  "common": {
+    "cancel": "Cancelar", "confirm": "Confirmar", "close": "Cerrar",
+    "save": "Guardar", "delete": "Eliminar", "edit": "Editar",
+    "create": "Crear", "back": "Volver", "loading": "Cargando..."
   }
 }
+

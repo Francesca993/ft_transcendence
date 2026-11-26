@@ -61,6 +61,34 @@
     "EMAIL_ALREADY_EXISTS": "This email is already registered",
     "PASSWORD_TOO_WEAK": "Password too predictable, choose another one",
     "UNAUTHORIZED": "Wrong email or password",
-    "INTERNAL_SERVER_ERROR": "Server error, please try again later"
+    "INTERNAL_SERVER_ERROR": "Server error, please try again later",
+    "NOT_FOUND": "Item not found",
+    "CONFLICT": "The operation conflicts with the current state",
+    "INSUFFICIENT_ROLE": "You are not allowed to do this",
+    "ORGANIZATION_NOT_FOUND": "Organization not found",
+    "PROJECT_NOT_FOUND": "Project not found",
+    "TASK_NOT_FOUND": "Task not found",
+    "COMMENT_NOT_FOUND": "Comment not found",
+    "USER_NOT_FOUND": "User not found",
+    "MEMBER_NOT_FOUND": "Member not found",
+    "MEMBER_ALREADY_EXISTS": "This person is already a member of the organization",
+    "LAST_MODERATOR": "The organization needs at least one moderator",
+    "ASSIGNEE_NOT_MEMBER": "The assignee must be a member of the organization",
+    "TASK_VERSION_CONFLICT": "The task was changed by another user in the meantime",
+    "INVALID_RANGE": "Invalid date range",
+    "INVALID_TIME_ZONE": "Invalid time zone",
+    "OAUTH_ACCOUNT_CONFLICT": "An account with this email already exists",
+    "OAUTH_IDENTITY_ALREADY_LINKED": "This external account is already linked to another user",
+    "OAUTH_LINK_CONFLICT": "Unable to link the external account",
+    "OAUTH_PROVIDER_ALREADY_LINKED": "You have already linked an account from this provider",
+    "ACCOUNT_LINK_REQUIRED": "Sign in with email and password to link the external account",
+    "VERIFIED_EMAIL_REQUIRED": "The external provider has no verified email",
+    "BAD_REQUEST": "Invalid request",
+    "FORBIDDEN": "Access denied"
+  },
+  "common": {
+    "cancel": "Cancel", "confirm": "Confirm", "close": "Close",
+    "save": "Save", "delete": "Delete", "edit": "Edit", 
+    "create": "Create", "back": "Back", "loading": "Loading..."
   }
 }
