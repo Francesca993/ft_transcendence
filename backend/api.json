@@ -1897,6 +1897,153 @@
           "Analytics"
         ]
       }
+    },
+    "/api/organizations/{orgId}/export": {
+      "get": {
+        "operationId": "DataToolsController_export",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "json",
+              "type": "string",
+              "enum": [
+                "json",
+                "csv"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The projects of the organization with their tasks, as a file to download",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportDto"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown format (VALIDATION_ERROR)"
+          },
+          "401": {
+            "description": "Missing, invalid or expired access token"
+          },
+          "403": {
+            "description": "The role of the user in the organization does not allow this action"
+          },
+          "404": {
+            "description": "Organization not found, or the user is not a member of it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "DataTools"
+        ]
+      }
+    },
+    "/api/organizations/{orgId}/import": {
+      "post": {
+        "operationId": "DataToolsController_import",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "json",
+              "type": "string",
+              "enum": [
+                "json",
+                "csv"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Nothing was imported (IMPORT_FILE_REQUIRED, IMPORT_UNREADABLE, IMPORT_TOO_LARGE, IMPORT_INVALID with one line per problem in details)"
+          },
+          "401": {
+            "description": "Missing, invalid or expired access token"
+          },
+          "403": {
+            "description": "The role of the user in the organization does not allow this action"
+          },
+          "404": {
+            "description": "Organization not found, or the user is not a member of it"
+          },
+          "413": {
+            "description": "The file is larger than 2 MiB"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "DataTools"
+        ]
+      }
     }
   },
   "info": {
@@ -2617,6 +2764,93 @@
           "totals",
           "byDay",
           "byUser"
+        ]
+      },
+      "ExportedTaskDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "TODO",
+              "IN_PROGRESS",
+              "DONE"
+            ]
+          },
+          "dueDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "assigneeId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "status",
+          "dueDate",
+          "assigneeId"
+        ]
+      },
+      "ExportedProjectDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExportedTaskDto"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "tasks"
+        ]
+      },
+      "ExportDto": {
+        "type": "object",
+        "properties": {
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExportedProjectDto"
+            }
+          }
+        },
+        "required": [
+          "projects"
+        ]
+      },
+      "ImportResultDto": {
+        "type": "object",
+        "properties": {
+          "projects": {
+            "type": "number"
+          },
+          "tasks": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "projects",
+          "tasks"
         ]
       }
     }
