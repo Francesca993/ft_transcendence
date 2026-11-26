@@ -1,10 +1,27 @@
 {
-  "app": { "name": "ft_transcendence" },
-  "nav": { "home": "Home", "main": "Main navigation", "skip": "Skip to content",
-          "login": "Log in", "register": "Sign up", "logout": "Log out",
-          "account": "Account" },
-  "footer": { "nav": "Legal links", "privacy": "Privacy Policy", "terms": "Terms of Service" },
-  "language": { "change": "Change language", "it": "Italiano", "en": "English", "es": "Español" },
+  "app": {
+    "name": "ft_transcendence"
+  },
+  "nav": {
+    "home": "Home",
+    "main": "Main navigation",
+    "skip": "Skip to content",
+    "login": "Log in",
+    "register": "Sign up",
+    "logout": "Log out",
+    "account": "Account"
+  },
+  "footer": {
+    "nav": "Legal links",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service"
+  },
+  "language": {
+    "change": "Change language",
+    "it": "Italiano",
+    "en": "English",
+    "es": "Español"
+  },
   "home": {
     "title": "Welcome",
     "subtitle": "Organize your team's work: projects, tasks and a shared board that updates in real time",
@@ -26,15 +43,23 @@
       }
     }
   },
-  "privacy": { "title": "Privacy Policy" },
-  "terms": { "title": "Terms of Service" },
+  "privacy": {
+    "title": "Privacy Policy"
+  },
+  "terms": {
+    "title": "Terms of Service"
+  },
   "notFound": {
     "title": "Page not found",
     "text": "The page you are looking for does not exist or has been moved",
     "back": "Back to home"
   },
   "auth": {
-    "fields": { "displayName": "Display name", "email": "Email", "password": "Password" },
+    "fields": {
+      "displayName": "Display name",
+      "email": "Email",
+      "password": "Password"
+    },
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "register": {
@@ -44,9 +69,26 @@
       "haveAccount": "Already have an account?",
       "toLogin": "Log in"
     },
-    "login": { "title": "Sign in", "submit": "Sign in", "noAccount": "Don't have an account?", 
-      "toRegister": "Sign up", "registered": "Registration complete: you can now sign in",
-      "expired": "Your session has expired: please sign in again " }
+    "login": {
+      "title": "Sign in",
+      "submit": "Sign in",
+      "noAccount": "Don't have an account?",
+      "toRegister": "Sign up",
+      "registered": "Registration complete: you can now sign in",
+      "expired": "Your session has expired: please sign in again "
+    },
+    "oauth": {
+      "or": "or",
+      "with42": "Sign in with 42",
+      "title": "Signing in",
+      "signingIn": "Completing your sign-in…",
+      "failed": "Sign-in failed or the link has expired: please try again",
+      "backToLogin": "Back to sign in",
+      "cancelled": "Sign-in cancelled: you did not authorize the app",
+      "withGoogle": "Sign in with Google",
+      "signUp42": "Sign up with 42",
+      "signUpGoogle": "Sign up with Google"
+    }
   },
   "validation": {
     "required": "This field is required",

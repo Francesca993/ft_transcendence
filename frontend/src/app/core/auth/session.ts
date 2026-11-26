@@ -23,6 +23,13 @@ export class Session {
     );
   }
 
+  loginWithOAuthCode(code: string): Observable<Me> {
+    return this.api.exchangeOAuthCode(code).pipe(
+      tap(({ accessToken }) => this.saveToken(accessToken)),
+      switchMap(() => this.loadUser()),
+    );
+  }
+
   loadUser(): Observable<Me> {
     return this.api.me().pipe(tap((user) => this.userSignal.set(user)));
   }

@@ -50,6 +50,10 @@ export class AuthApi {
     return this.http.post<LoginResponse>('/api/auth/login', body);
   }
 
+  exchangeOAuthCode(code: string): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>('/api/auth/oauth/exchange', { code });
+  }
+
   me(): Observable<Me> {
     return this.http.get<Me>('/api/users/me');
   }

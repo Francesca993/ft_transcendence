@@ -121,8 +121,12 @@ export class OAuthController {
     if (request.operation !== OAuthOperation.LOGIN || request.userId) {
       throw new UnauthorizedException('Invalid Google OAuth operation');
     }
-    if (error !== undefined || typeof code !== 'string' || !code) {
-      throw new BadRequestException('Google authorization denied or missing code');
+    if (error !== undefined) {
+      res.redirect(303, '/auth/callback?error=access_denied');
+      return;
+    }
+    if (typeof code !== 'string' || !code) {
+      throw new BadRequestException('Missing authorization code');
     }
     const identity = await this.google.verifyAuthorizationCode(code, state);
     const userId = await this.oauth.resolveOAuthUserId(identity);
@@ -243,6 +247,7 @@ export class OAuthController {
   async fortyTwoCallback(
     @Query('code') code: string,
     @Query('state') state: string,
+    @Query('error') error: unknown,
     @Req() req: Request,
     @Res() res: Response,
   ): Promise<void> {
@@ -253,11 +258,12 @@ export class OAuthController {
 
     this.clearStateCookie(res);
 
+    const denied = error !== undefined;
+
     if (
-      typeof code !== 'string' ||
-      !code ||
       typeof state !== 'string' ||
-      !state
+      !state ||
+      (!denied && (typeof code !== 'string' || !code))
     ) {
       throw new BadRequestException('Missing OAuth parameters');
     }
@@ -280,6 +286,11 @@ export class OAuthController {
     }
 
     const oauthRequest = await this.oauthState.consume(state, OAuthProvider.FORTYTWO);
+
+    if (denied) {
+      res.redirect(303, '/auth/callback?error=access_denied');
+      return;
+    }
 
     const accessToken42 = await this.fortyTwo.exchangeCodeForToken(code);
 
