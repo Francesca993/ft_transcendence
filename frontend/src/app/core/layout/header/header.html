@@ -11,6 +11,11 @@
       >
         {{ 'nav.home' | transloco }}
       </a>
+      @if (session.isLoggedIn()) {
+        <a mat-button routerLink="/data-tools" routerLinkActive="active" ariaCurrentWhenActive="page">
+          {{ 'nav.dataTools' | transloco }}
+        </a>
+      }
     </nav>
     <span class="spacer"></span>
     <app-language-switcher />

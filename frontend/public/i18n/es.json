@@ -9,7 +9,8 @@
     "login": "Iniciar sesión",
     "register": "Regístrate",
     "logout": "Cerrar sesión",
-    "account": "Cuenta"
+    "account": "Cuenta",
+    "dataTools": "Importar / exportar"
   },
   "footer": {
     "nav": "Enlaces legales",
@@ -125,6 +126,36 @@
       }
     }
   },
+  "dataTools": {
+    "title": "Importar y exportar",
+    "intro": "Exporta los proyectos de una organización con sus tareas, o impórtalos desde un archivo.",
+    "organization": "Organización",
+    "noOrganizations": "Todavía no perteneces a ninguna organización.",
+    "format": "Formato",
+    "formats": {
+      "json": "JSON",
+      "csv": "CSV"
+    },
+    "export": {
+      "title": "Exportar",
+      "text": "Descarga todos los proyectos de la organización con sus tareas.",
+      "submit": "Descargar"
+    },
+    "import": {
+      "title": "Importar",
+      "text": "Sube un archivo con uno o más proyectos y sus tareas (máximo {{max}} MB). Si una sola fila no es válida, no se importa nada.",
+      "choose": "Elegir archivo",
+      "noFile": "Ningún archivo seleccionado",
+      "submit": "Importar",
+      "progress": "Subiendo el archivo",
+      "fileRequired": "Elige un archivo para importar",
+      "wrongType": "El archivo debe estar en formato .{{format}}",
+      "empty": "El archivo está vacío",
+      "tooBig": "El archivo supera el límite de {{max}} MB",
+      "done": "Importación completada: {{projects}} proyectos y {{tasks}} tareas",
+      "guest": "Tu rol en esta organización solo permite exportar."
+    }
+  },
   "notFound": {
     "title": "Página no encontrada",
     "text": "La pagina que buscas no existe o ha sido movida",
@@ -202,7 +233,12 @@
     "ACCOUNT_LINK_REQUIRED": "Inicia sesión con correo y contraseña para vincular la cuenta externa",
     "VERIFIED_EMAIL_REQUIRED": "El servicio externo no tiene un correo verificado",
     "BAD_REQUEST": "Solicitud no válida",
-    "FORBIDDEN": "Acceso denegado"
+    "FORBIDDEN": "Acceso denegado",
+    "IMPORT_FILE_REQUIRED": "No se ha recibido ningún archivo",
+    "IMPORT_UNREADABLE": "El archivo no se puede leer o no está en el formato elegido",
+    "IMPORT_TOO_LARGE": "El archivo contiene demasiados proyectos o tareas",
+    "IMPORT_INVALID": "El archivo contiene errores, no se ha importado nada:",
+    "PAYLOAD_TOO_LARGE": "El archivo es demasiado grande"
   },
   "common": {
     "cancel": "Cancelar", "confirm": "Confirmar", "close": "Cerrar",

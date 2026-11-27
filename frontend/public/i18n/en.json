@@ -9,7 +9,8 @@
     "login": "Log in",
     "register": "Sign up",
     "logout": "Log out",
-    "account": "Account"
+    "account": "Account",
+    "dataTools": "Import / export"
   },
   "footer": {
     "nav": "Legal links",
@@ -125,6 +126,36 @@
       }
     }
   },
+  "dataTools": {
+    "title": "Import and export",
+    "intro": "Export an organization's projects with their tasks, or import them from a file.",
+    "organization": "Organization",
+    "noOrganizations": "You are not a member of any organization yet.",
+    "format": "Format",
+    "formats": {
+      "json": "JSON",
+      "csv": "CSV"
+    },
+    "export": {
+      "title": "Export",
+      "text": "Download all of the organization's projects with their tasks.",
+      "submit": "Download"
+    },
+    "import": {
+      "title": "Import",
+      "text": "Upload a file with one or more projects and their tasks (up to {{max}} MB). If even a single row is invalid, nothing is imported.",
+      "choose": "Choose file",
+      "noFile": "No file selected",
+      "submit": "Import",
+      "progress": "Uploading the file",
+      "fileRequired": "Choose a file to import",
+      "wrongType": "The file must be in .{{format}} format",
+      "empty": "The file is empty",
+      "tooBig": "The file exceeds the {{max}} MB limit",
+      "done": "Import completed: {{projects}} projects and {{tasks}} tasks",
+      "guest": "Your role in this organization only allows exporting."
+    }
+  },
   "notFound": {
     "title": "Page not found",
     "text": "The page you are looking for does not exist or has been moved",
@@ -202,7 +233,12 @@
     "ACCOUNT_LINK_REQUIRED": "Sign in with email and password to link the external account",
     "VERIFIED_EMAIL_REQUIRED": "The external provider has no verified email",
     "BAD_REQUEST": "Invalid request",
-    "FORBIDDEN": "Access denied"
+    "FORBIDDEN": "Access denied",
+    "IMPORT_FILE_REQUIRED": "No file received",
+    "IMPORT_UNREADABLE": "The file cannot be read or is not in the chosen format",
+    "IMPORT_TOO_LARGE": "The file contains too many projects or tasks",
+    "IMPORT_INVALID": "The file contains errors, nothing was imported:",
+    "PAYLOAD_TOO_LARGE": "The file is too large"
   },
   "common": {
     "cancel": "Cancel", "confirm": "Confirm", "close": "Close",

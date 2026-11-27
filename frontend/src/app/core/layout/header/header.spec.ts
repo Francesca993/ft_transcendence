@@ -37,6 +37,7 @@ describe('Header', () => {
     );
     expect(hrefs).toContain('/login');
     expect(hrefs).toContain('/register');
+    expect(hrefs).not.toContain('/data-tools');
   });
 
   it('shows the user menu and logs out', async () => {
@@ -46,6 +47,7 @@ describe('Header', () => {
     const el: HTMLElement = fixture.nativeElement;
 
     expect(el.querySelector('a[href="/login"]')).toBeNull();
+    expect(el.querySelector('a[href="/data-tools"]')).not.toBeNull();
 
     el.querySelector<HTMLButtonElement>('button.user-menu')!.click();
     await fixture.whenStable();

@@ -1,0 +1,143 @@
+<section class="data-tools">
+  <h1>{{ 'dataTools.title' | transloco }}</h1>
+  <p class="intro">{{ 'dataTools.intro' | transloco }}</p>
+
+  @if (organizations().length === 0) {
+    <p class="empty" role="status">{{ 'dataTools.noOrganizations' | transloco }}</p>
+  } @else {
+    <mat-form-field appearance="outline" class="org">
+      <mat-label>{{ 'dataTools.organization' | transloco }}</mat-label>
+      <select
+        matNativeControl
+        [value]="orgId()"
+        (change)="selectOrganization($any($event.target).value)"
+      >
+        @for (org of organizations(); track org.id) {
+          <option [value]="org.id" [selected]="org.id === orgId()">{{ org.name }}</option>
+        }
+      </select>
+    </mat-form-field>
+
+    <div class="cards">
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-icon matCardAvatar aria-hidden="true">download</mat-icon>
+          <mat-card-title>
+            <h2>{{ 'dataTools.export.title' | transloco }}</h2>
+          </mat-card-title>
+        </mat-card-header>
+        @if (exporting()) {
+          <mat-progress-bar mode="indeterminate" />
+        }
+        <mat-card-content>
+          <p>{{ 'dataTools.export.text' | transloco }}</p>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'dataTools.format' | transloco }}</mat-label>
+            <select
+              matNativeControl
+              [value]="exportFormat()"
+              (change)="exportFormat.set($any($event.target).value)"
+            >
+              @for (format of formats; track format) {
+                <option [value]="format">{{ 'dataTools.formats.' + format | transloco }}</option>
+              }
+            </select>
+          </mat-form-field>
+          @if (exportErrorKey(); as key) {
+            <p class="form-error" role="alert">{{ key | transloco }}</p>
+          }
+        </mat-card-content>
+        <mat-card-actions>
+          <button mat-flat-button type="button" (click)="exportFile()" [disabled]="exporting()">
+            <mat-icon aria-hidden="true">download</mat-icon>
+            {{ 'dataTools.export.submit' | transloco }}
+          </button>
+        </mat-card-actions>
+      </mat-card>
+
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-icon matCardAvatar aria-hidden="true">upload</mat-icon>
+          <mat-card-title>
+            <h2>{{ 'dataTools.import.title' | transloco }}</h2>
+          </mat-card-title>
+        </mat-card-header>
+        @if (importing()) {
+          <mat-progress-bar
+            mode="determinate"
+            [value]="progress()"
+            [attr.aria-label]="'dataTools.import.progress' | transloco"
+          />
+        }
+        <mat-card-content>
+          @if (canImport()) {
+            <p>{{ 'dataTools.import.text' | transloco: { max: maxMb } }}</p>
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'dataTools.format' | transloco }}</mat-label>
+              <select
+                matNativeControl
+                [value]="importFormat()"
+                (change)="selectImportFormat($any($event.target).value)"
+              >
+                @for (format of formats; track format) {
+                  <option [value]="format">{{ 'dataTools.formats.' + format | transloco }}</option>
+                }
+              </select>
+            </mat-form-field>
+
+            <input
+              #fileInput
+              class="file-input"
+              type="file"
+              [accept]="'.' + importFormat()"
+              (change)="pickFile(fileInput)"
+              [attr.aria-label]="'dataTools.import.choose' | transloco"
+            />
+            <div class="file-row">
+              <button mat-stroked-button type="button" (click)="fileInput.click()" [disabled]="importing()">
+                <mat-icon aria-hidden="true">attach_file</mat-icon>
+                {{ 'dataTools.import.choose' | transloco }}
+              </button>
+              <span class="file-name">{{ file()?.name ?? ('dataTools.import.noFile' | transloco) }}</span>
+            </div>
+
+            @if (fileErrorKey(); as key) {
+              <p class="form-error" role="alert">{{ key | transloco: { format: importFormat(), max: maxMb } }}</p>
+            }
+            @if (importErrorKey(); as key) {
+              <div class="form-error" role="alert">
+                <p>{{ key | transloco }}</p>
+                @if (problems().length > 0) {
+                  <ul class="problems">
+                    @for (problem of problems(); track $index) {
+                      <li>{{ problem }}</li>
+                    }
+                  </ul>
+                }
+              </div>
+            }
+            @if (result(); as done) {
+              <p class="form-success" role="status">
+                {{ 'dataTools.import.done' | transloco: { projects: done.projects, tasks: done.tasks } }}
+              </p>
+            }
+
+            <div class="submit">
+              <button
+                mat-flat-button
+                type="button"
+                (click)="importFile(fileInput)"
+                [disabled]="importing() || !file() || !!fileErrorKey()"
+              >
+                <mat-icon aria-hidden="true">upload</mat-icon>
+                {{ 'dataTools.import.submit' | transloco }}
+              </button>
+            </div>
+          } @else {
+            <p class="form-warning" role="status">{{ 'dataTools.import.guest' | transloco }}</p>
+          }
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</section>

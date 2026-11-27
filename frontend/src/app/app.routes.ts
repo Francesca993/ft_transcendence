@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { Home } from './core/layout/home/home';
 import { NotFound } from './core/layout/not-found/not-found';
 import { guestGuard } from './core/auth/guest.guard';
+import { authGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   { path: '', component: Home },
@@ -19,6 +20,11 @@ export const routes: Routes = [
     path: 'auth/callback',
     loadComponent: () =>
       import('./features/auth/oauth-callback/oauth-callback').then((m) => m.OAuthCallback),
+  },
+  {
+    path: 'data-tools',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/data-tools/data-tools').then((m) => m.DataTools),
   },
   {
     path: 'privacy',
