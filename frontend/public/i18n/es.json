@@ -44,10 +44,86 @@
     }
   },
   "privacy": {
-    "title": "Política de privacidad"
+    "title": "Política de privacidad",
+    "updated": "Última actualización: 27 de noviembre de 2026",
+    "intro": "La presente política, facilitada conforme a los artículos 13 y 14 del Reglamento (UE) 2016/679 (RGPD), describe cómo ft_transcendence (el \"Servicio\") trata los datos personales de sus usuarios (los \"Usuarios\").",
+    "sections": {
+      "controller": {
+        "title": "1. Responsable del tratamiento",
+        "text": "El responsable del tratamiento es el equipo de desarrollo de ft_transcendence (el \"Responsable\"), proyecto educativo sin fines comerciales realizado en el marco del currículo de 42. El Responsable determina los fines y los medios del tratamiento de los datos recogidos a través del Servicio."
+      },
+      "data": {
+        "title": "2. Categorías de datos tratados",
+        "text": "El Responsable trata: (a) datos de registro, es decir, dirección de email, nombre visible, contraseña, almacenada exclusivamente en forma de hash, idioma preferido e imagen de perfil, en su caso; (b) datos de autenticación mediante terceros: en caso de acceso con Google o 42, el identificador de la cuenta en el proveedor y la dirección de email verificada, excluida cualquier credencial; (c) contenido generado por el Usuario, como organizaciones, proyectos, tareas, comentarios, asignaciones y roles; (d) datos de uso, es decir, el registro de las operaciones de creación, modificación y eliminación, con indicación del autor y la fecha."
+      },
+      "purposes": {
+        "title": "3. Finalidades y base jurídica",
+        "text": "Los datos se tratan con el único fin de prestar el Servicio: gestión y protección de la cuenta, puesta a disposición del contenido a los miembros de la organización correspondiente, aplicación de los permisos asociados a los roles y elaboración de estadísticas de actividad. La base jurídica es la ejecución de la relación contractual con el Usuario (art. 6.1.b RGPD). Los datos no se utilizan con fines publicitarios ni de elaboración de perfiles y no se ceden a terceros."
+      },
+      "sharing": {
+        "title": "4. Destinatarios de los datos",
+        "text": "El nombre, la imagen de perfil, el contenido y la actividad del Usuario son visibles para los miembros de las organizaciones a las que pertenece. Los administradores del Servicio pueden acceder a las cuentas con fines de seguridad y mantenimiento. El Responsable no comunica los datos a terceros. La autenticación mediante Google o 42 está sujeta también a las políticas de privacidad de los respectivos proveedores."
+      },
+      "storage": {
+        "title": "5. Cookies y almacenamiento local",
+        "text": "El Servicio no utiliza cookies de perfilado ni herramientas de seguimiento. El token de acceso se conserva en el almacenamiento de sesión del navegador (sessionStorage), tiene una validez de 15 minutos y se elimina al cerrar la pestaña. La preferencia de idioma se conserva en el almacenamiento local del navegador (localStorage). Durante la autenticación mediante Google o 42 se emplean cookies técnicas temporales, estrictamente necesarias para completar el acceso de forma segura."
+      },
+      "security": {
+        "title": "6. Medidas de seguridad",
+        "text": "El Responsable aplica medidas técnicas y organizativas adecuadas para proteger los datos: todas las comunicaciones se cifran mediante HTTPS, las contraseñas se almacenan exclusivamente en forma de hash y cada petición está sujeta a la verificación en el servidor de los permisos del Usuario."
+      },
+      "retention": {
+        "title": "7. Plazo de conservación",
+        "text": "Los datos se conservan mientras exista la cuenta. En caso de supresión de la cuenta, se eliminan el perfil, la imagen de perfil, la pertenencia a organizaciones y las cuentas externas vinculadas. Las tareas y los comentarios creados por el Usuario permanecen a disposición de la organización sin referencia alguna al Usuario, y las entradas del registro de operaciones quedan desvinculadas del Usuario. El Usuario que sea el único moderador de una organización deberá transferir dicho rol antes de proceder a la supresión."
+      },
+      "rights": {
+        "title": "8. Derechos del interesado",
+        "text": "El Usuario puede consultar y actualizar sus datos desde su perfil y suprimir su cuenta en cualquier momento. Conforme a los artículos 15 a 22 del RGPD, el Usuario tiene además derecho a obtener del Responsable el acceso a los datos, su rectificación, supresión, la limitación del tratamiento y la portabilidad, así como a presentar una reclamación ante la autoridad de control competente."
+      },
+      "changes": {
+        "title": "9. Modificaciones de la política",
+        "text": "El Responsable se reserva el derecho de modificar la presente política. Las modificaciones se publicarán en esta página con indicación de la fecha de actualización."
+      }
+    }
   },
   "terms": {
-    "title": "Términos del servicio"
+    "title": "Términos del servicio",
+    "updated": "Última actualización: 27 de noviembre de 2026",
+    "intro": "Los presentes Términos del servicio (los \"Términos\") regulan el acceso y el uso de ft_transcendence (el \"Servicio\"). El uso del Servicio implica la aceptación íntegra de los Términos; el Usuario que no desee aceptarlos deberá abstenerse de utilizar el Servicio.",
+    "sections": {
+      "service": {
+        "title": "1. Objeto del Servicio",
+        "text": "El Servicio permite a los equipos organizar su trabajo en organizaciones, proyectos y tareas. El Servicio es un proyecto educativo, prestado de forma gratuita y \"tal cual\", sin garantía de disponibilidad continua, ausencia de errores o conservación de los datos. Se recomienda al Usuario exportar periódicamente la información relevante y conservar una copia."
+      },
+      "account": {
+        "title": "2. Registro y cuenta",
+        "text": "El registro requiere una dirección de email válida y un nombre visible. El Usuario debe custodiar con diligencia sus credenciales y es responsable de toda actividad realizada a través de su cuenta. El acceso mediante Google o 42 está sujeto también a los términos de los respectivos proveedores."
+      },
+      "organizations": {
+        "title": "3. Organizaciones y roles",
+        "text": "El Usuario que crea una organización asume el rol de moderador. Los moderadores gestionan la organización, administran sus miembros y asignan los roles de moderador, miembro o invitado; los invitados disponen de acceso de solo lectura. La incorporación de un miembro le otorga acceso a todo el contenido de la organización."
+      },
+      "content": {
+        "title": "4. Contenido del Usuario",
+        "text": "El Usuario conserva la titularidad del contenido que aporta y es el único responsable del mismo. El Usuario autoriza al Servicio a conservarlo y a hacerlo visible para los miembros de la organización en la que se publica. En caso de supresión de la cuenta, las tareas y los comentarios permanecen a disposición de la organización sin referencia alguna al Usuario."
+      },
+      "conduct": {
+        "title": "5. Normas de conducta",
+        "text": "Queda prohibido al Usuario publicar contenido ilícito, ofensivo o que vulnere derechos de terceros, subir archivos dañinos, intentar acceder a datos para los que no dispone de autorización, sobrecargar el Servicio o eludir sus medidas de seguridad."
+      },
+      "suspension": {
+        "title": "6. Suspensión y terminación",
+        "text": "El Usuario puede suprimir su cuenta en cualquier momento. Los administradores del Servicio se reservan la facultad de modificar o suprimir las cuentas que infrinjan los presentes Términos."
+      },
+      "liability": {
+        "title": "7. Limitación de responsabilidad",
+        "text": "En la medida permitida por la legislación aplicable, el equipo de desarrollo no responderá de los daños directos o indirectos derivados del uso del Servicio, de su interrupción o de la pérdida de datos."
+      },
+      "changes": {
+        "title": "8. Modificación de los Términos",
+        "text": "Los Términos podrán actualizarse en cualquier momento; la fecha indicada al inicio identifica la versión vigente. El tratamiento de los datos personales se rige por la Política de privacidad."
+      }
+    }
   },
   "notFound": {
     "title": "Página no encontrada",

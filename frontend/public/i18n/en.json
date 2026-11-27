@@ -44,10 +44,86 @@
     }
   },
   "privacy": {
-    "title": "Privacy Policy"
+    "title": "Privacy Policy",
+    "updated": "Last updated: November 27, 2026",
+    "intro": "This notice, provided pursuant to Articles 13 and 14 of Regulation (EU) 2016/679 (GDPR), describes how ft_transcendence (the \"Service\") processes the personal data of its users (\"Users\").",
+    "sections": {
+      "controller": {
+        "title": "1. Data controller",
+        "text": "The data controller is the ft_transcendence development team (the \"Controller\"), a non-commercial educational project carried out as part of the 42 curriculum. The Controller determines the purposes and means of processing of the data collected through the Service."
+      },
+      "data": {
+        "title": "2. Categories of data processed",
+        "text": "The Controller processes: (a) registration data, namely email address, display name, password, stored exclusively as a hash, preferred language and any profile picture; (b) third-party authentication data: when signing in with Google or 42, the account identifier at the provider and the verified email address, excluding any credentials; (c) User-generated content, such as organizations, projects, tasks, comments, assignments and roles; (d) usage data, namely the log of creation, update and deletion operations, including author and date."
+      },
+      "purposes": {
+        "title": "3. Purposes and legal basis",
+        "text": "Data is processed solely to provide the Service: managing and protecting the account, sharing content with the members of the relevant organization, enforcing role-based permissions and producing activity statistics. The legal basis is the performance of the contract with the User (Art. 6(1)(b) GDPR). Data is not used for advertising or profiling purposes and is not sold to third parties."
+      },
+      "sharing": {
+        "title": "4. Recipients of the data",
+        "text": "The User's name, profile picture, content and activity are visible to the members of the organizations the User belongs to. Service administrators may access accounts for security and maintenance purposes. The Controller does not disclose data to third parties. Authentication through Google or 42 is also subject to the privacy notices of the respective providers."
+      },
+      "storage": {
+        "title": "5. Cookies and local storage",
+        "text": "The Service does not use profiling cookies or tracking tools. The access token is kept in the browser's session storage (sessionStorage), is valid for 15 minutes and is deleted when the tab is closed. The language preference is kept in the browser's local storage (localStorage). Authentication through Google or 42 uses temporary technical cookies that are strictly necessary to complete the sign-in securely."
+      },
+      "security": {
+        "title": "6. Security measures",
+        "text": "The Controller implements appropriate technical and organizational measures to protect the data: all communications are encrypted via HTTPS, passwords are stored exclusively as hashes and every request is subject to server-side verification of the User's permissions."
+      },
+      "retention": {
+        "title": "7. Retention period",
+        "text": "Data is retained for as long as the account exists. Upon account deletion, the profile, profile picture, organization memberships and linked external accounts are erased. Tasks and comments created by the User remain available to the organization without any reference to the User, and operation log entries are dissociated from the User. A User who is the sole moderator of an organization must transfer that role before proceeding with the deletion."
+      },
+      "rights": {
+        "title": "8. Data subject rights",
+        "text": "The User may view and update their data from their profile and delete their account at any time. Under Articles 15-22 GDPR, the User is also entitled to obtain from the Controller access to the data, rectification, erasure, restriction of processing and portability, and to lodge a complaint with the competent supervisory authority."
+      },
+      "changes": {
+        "title": "9. Changes to this notice",
+        "text": "The Controller reserves the right to amend this notice. Changes will be published on this page together with the date of the update."
+      }
+    }
   },
   "terms": {
-    "title": "Terms of Service"
+    "title": "Terms of Service",
+    "updated": "Last updated: November 27, 2026",
+    "intro": "These Terms of Service (the \"Terms\") govern access to and use of ft_transcendence (the \"Service\"). Use of the Service constitutes full acceptance of the Terms; Users who do not wish to accept them must refrain from using the Service.",
+    "sections": {
+      "service": {
+        "title": "1. Scope of the Service",
+        "text": "The Service enables teams to organize their work into organizations, projects and tasks. The Service is an educational project, provided free of charge and \"as is\", without any warranty of continuous availability, freedom from errors or data preservation. Users are advised to periodically export relevant information and keep a copy."
+      },
+      "account": {
+        "title": "2. Registration and account",
+        "text": "Registration requires a valid email address and a display name. Users must keep their credentials secure and are responsible for all activity carried out through their account. Authentication through Google or 42 is also subject to the terms of the respective providers."
+      },
+      "organizations": {
+        "title": "3. Organizations and roles",
+        "text": "A User who creates an organization assumes the role of its moderator. Moderators manage the organization, administer its members and assign the roles of moderator, member or guest; guests have read-only access. Adding a member grants that member access to all of the organization's content."
+      },
+      "content": {
+        "title": "4. User content",
+        "text": "Users retain ownership of the content they submit and are solely responsible for it. Users authorize the Service to store such content and make it visible to the members of the organization in which it is published. Upon account deletion, tasks and comments remain available to the organization without any reference to the User."
+      },
+      "conduct": {
+        "title": "5. Code of conduct",
+        "text": "Users shall not publish unlawful or offensive content or content that infringes the rights of others, upload harmful files, attempt to access data they are not authorized to access, overload the Service or circumvent its security measures."
+      },
+      "suspension": {
+        "title": "6. Suspension and termination",
+        "text": "Users may delete their account at any time. Service administrators reserve the right to modify or delete accounts that violate these Terms."
+      },
+      "liability": {
+        "title": "7. Limitation of liability",
+        "text": "To the extent permitted by applicable law, the development team shall not be liable for any direct or indirect damages arising from the use of the Service, its interruption or the loss of data."
+      },
+      "changes": {
+        "title": "8. Changes to the Terms",
+        "text": "The Terms may be updated at any time; the date stated at the top identifies the version in force. The processing of personal data is governed by the Privacy Policy."
+      }
+    }
   },
   "notFound": {
     "title": "Page not found",

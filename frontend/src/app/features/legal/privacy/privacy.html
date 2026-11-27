@@ -1,1 +1,11 @@
-<p>privacy works!</p>
+<article class="legal">
+  <h1>{{ 'privacy.title' | transloco }}</h1>
+  <p class="updated">{{ 'privacy.updated' | transloco }}</p>
+  <p>{{ 'privacy.intro' | transloco }}</p>
+  @for (section of sections; track section) {
+    <section>
+      <h2>{{ 'privacy.sections.' + section + '.title' | transloco }}</h2>
+      <p>{{ 'privacy.sections.' + section + '.text' | transloco }}</p>
+    </section>
+  }
+</article>

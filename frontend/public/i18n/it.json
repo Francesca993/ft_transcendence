@@ -44,10 +44,86 @@
     }
   },
   "privacy": {
-    "title": "Privacy Policy"
+    "title": "Privacy Policy",
+    "updated": "Ultimo aggiornamento: 27 novembre 2026",
+    "intro": "La presente informativa, resa ai sensi degli articoli 13 e 14 del Regolamento (UE) 2016/679 (GDPR), descrive le modalità con cui ft_transcendence (il \"Servizio\") tratta i dati personali degli utenti (gli \"Utenti\").",
+    "sections": {
+      "controller": {
+        "title": "1. Titolare del trattamento",
+        "text": "Titolare del trattamento è il team di sviluppo di ft_transcendence (il \"Titolare\"), progetto didattico senza finalità commerciali realizzato nell'ambito del curriculum 42. Il Titolare definisce le finalità e i mezzi del trattamento dei dati raccolti tramite il Servizio."
+      },
+      "data": {
+        "title": "2. Categorie di dati trattati",
+        "text": "Il Titolare tratta: (a) dati di registrazione, ossia indirizzo email, nome visualizzato, password, conservata esclusivamente in forma di hash, lingua preferita ed eventuale immagine del profilo; (b) dati di autenticazione tramite terze parti: in caso di accesso con Google o 42, l'identificativo dell'account presso il fornitore e l'indirizzo email verificato, con esclusione di qualsiasi credenziale; (c) contenuti generati dall'Utente, quali organizzazioni, progetti, attività, commenti, assegnazioni e ruoli; (d) dati di utilizzo, ossia il registro delle operazioni di creazione, modifica ed eliminazione, con indicazione dell'autore e della data."
+      },
+      "purposes": {
+        "title": "3. Finalità e base giuridica",
+        "text": "I dati sono trattati al solo fine di erogare il Servizio: gestione e protezione dell'account, condivisione dei contenuti con i membri dell'organizzazione di riferimento, applicazione dei permessi associati ai ruoli e produzione di statistiche di attività. La base giuridica è l'esecuzione del rapporto contrattuale con l'Utente (art. 6, par. 1, lett. b, GDPR). I dati non sono utilizzati per finalità pubblicitarie o di profilazione e non sono ceduti a terzi."
+      },
+      "sharing": {
+        "title": "4. Destinatari dei dati",
+        "text": "Il nome, l'immagine del profilo, i contenuti e le attività dell'Utente sono visibili ai membri delle organizzazioni a cui l'Utente appartiene. Gli amministratori del Servizio possono accedere agli account per finalità di sicurezza e manutenzione. Il Titolare non comunica i dati a terzi. L'eventuale autenticazione tramite Google o 42 è soggetta anche alle informative privacy dei rispettivi fornitori."
+      },
+      "storage": {
+        "title": "5. Cookie e archiviazione locale",
+        "text": "Il Servizio non utilizza cookie di profilazione né strumenti di tracciamento. Il token di accesso è conservato nella memoria di sessione del browser (sessionStorage), ha una validità di 15 minuti ed è eliminato alla chiusura della scheda. La preferenza di lingua è conservata nell'archivio locale del browser (localStorage). Durante l'autenticazione tramite Google o 42 sono impiegati cookie tecnici temporanei, strettamente necessari al completamento sicuro dell'accesso."
+      },
+      "security": {
+        "title": "6. Misure di sicurezza",
+        "text": "Il Titolare adotta misure tecniche e organizzative adeguate a proteggere i dati: tutte le comunicazioni sono cifrate tramite HTTPS, le password sono conservate esclusivamente in forma di hash e ogni richiesta è soggetta a verifica lato server delle autorizzazioni dell'Utente."
+      },
+      "retention": {
+        "title": "7. Periodo di conservazione",
+        "text": "I dati sono conservati per tutta la durata dell'account. In caso di cancellazione dell'account, sono eliminati il profilo, l'immagine del profilo, le appartenenze alle organizzazioni e gli account esterni collegati. Le attività e i commenti creati dall'Utente restano nella disponibilità dell'organizzazione privi di riferimenti all'Utente, e le voci del registro delle operazioni sono dissociate dall'Utente. L'Utente che sia l'unico moderatore di un'organizzazione è tenuto a trasferire tale ruolo prima di procedere alla cancellazione."
+      },
+      "rights": {
+        "title": "8. Diritti dell'interessato",
+        "text": "L'Utente può consultare e aggiornare i propri dati dal profilo e cancellare il proprio account in qualsiasi momento. Ai sensi degli articoli 15-22 del GDPR, l'Utente ha inoltre diritto di ottenere dal Titolare l'accesso ai dati, la rettifica, la cancellazione, la limitazione del trattamento e la portabilità, nonché di proporre reclamo all'autorità di controllo competente."
+      },
+      "changes": {
+        "title": "9. Modifiche all'informativa",
+        "text": "Il Titolare si riserva di modificare la presente informativa. Le modifiche saranno pubblicate su questa pagina con indicazione della data di aggiornamento."
+      }
+    }
   },
   "terms": {
-    "title": "Termini di servizio"
+    "title": "Termini di servizio",
+    "updated": "Ultimo aggiornamento: 27 novembre 2026",
+    "intro": "I presenti Termini di servizio (i \"Termini\") disciplinano l'accesso e l'utilizzo di ft_transcendence (il \"Servizio\"). L'utilizzo del Servizio comporta l'accettazione integrale dei Termini; l'Utente che non intenda accettarli è tenuto ad astenersi dall'utilizzo.",
+    "sections": {
+      "service": {
+        "title": "1. Oggetto del Servizio",
+        "text": "Il Servizio consente ai team di organizzare il proprio lavoro in organizzazioni, progetti e attività. Il Servizio è un progetto didattico, fornito a titolo gratuito e \"così com'è\", senza garanzie di disponibilità continuativa, assenza di errori o conservazione dei dati. Si raccomanda all'Utente di esportare periodicamente le informazioni rilevanti e di conservarne una copia."
+      },
+      "account": {
+        "title": "2. Registrazione e account",
+        "text": "La registrazione richiede un indirizzo email valido e un nome visualizzato. L'Utente è tenuto a custodire con diligenza le proprie credenziali ed è responsabile di ogni attività svolta tramite il proprio account. L'accesso tramite Google o 42 è soggetto anche ai termini dei rispettivi fornitori."
+      },
+      "organizations": {
+        "title": "3. Organizzazioni e ruoli",
+        "text": "L'Utente che crea un'organizzazione ne assume il ruolo di moderatore. I moderatori gestiscono l'organizzazione, ne amministrano i membri e ne assegnano i ruoli di moderatore, membro od ospite; gli ospiti dispongono di un accesso in sola consultazione. L'aggiunta di un membro comporta l'accesso di quest'ultimo a tutti i contenuti dell'organizzazione."
+      },
+      "content": {
+        "title": "4. Contenuti dell'Utente",
+        "text": "L'Utente mantiene la titolarità dei contenuti inseriti e ne è l'unico responsabile. L'Utente autorizza il Servizio a conservarli e a renderli visibili ai membri dell'organizzazione in cui sono pubblicati. In caso di cancellazione dell'account, le attività e i commenti restano nella disponibilità dell'organizzazione privi di riferimenti all'Utente."
+      },
+      "conduct": {
+        "title": "5. Obblighi di condotta",
+        "text": "È fatto divieto all'Utente di pubblicare contenuti illeciti, offensivi o lesivi di diritti altrui, di caricare file dannosi, di tentare l'accesso a dati per i quali non dispone di autorizzazione, di sovraccaricare il Servizio o di eluderne le misure di protezione."
+      },
+      "suspension": {
+        "title": "6. Sospensione e cessazione",
+        "text": "L'Utente può cancellare il proprio account in qualsiasi momento. Gli amministratori del Servizio si riservano la facoltà di modificare o cancellare gli account che violino i presenti Termini."
+      },
+      "liability": {
+        "title": "7. Limitazione di responsabilità",
+        "text": "Nei limiti consentiti dalla legge applicabile, il team di sviluppo non risponde di danni diretti o indiretti derivanti dall'utilizzo del Servizio, dalla sua interruzione o dalla perdita di dati."
+      },
+      "changes": {
+        "title": "8. Modifiche ai Termini",
+        "text": "I Termini possono essere aggiornati in qualsiasi momento; la data indicata in apertura identifica la versione in vigore. Il trattamento dei dati personali è disciplinato dalla Privacy Policy."
+      }
+    }
   },
   "notFound": {
     "title": "Pagina non trovata",

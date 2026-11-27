@@ -1,1 +1,11 @@
-<p>terms works!</p>
+<article class="legal">
+  <h1>{{ 'terms.title' | transloco }}</h1>
+  <p class="updated">{{ 'terms.updated' | transloco }}</p>
+  <p>{{ 'terms.intro' | transloco }}</p>
+  @for (section of sections; track section) {
+    <section>
+      <h2>{{ 'terms.sections.' + section + '.title' | transloco }}</h2>
+      <p>{{ 'terms.sections.' + section + '.text' | transloco }}</p>
+    </section>
+  }
+</article>
