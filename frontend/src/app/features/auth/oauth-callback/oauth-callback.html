@@ -1,0 +1,21 @@
+<mat-card appearance="outlined" class="auth-card">
+  <mat-card-header>
+    <mat-card-title>
+      <h1>{{ 'auth.oauth.title' | transloco }}</h1>
+    </mat-card-title>
+  </mat-card-header>
+
+  @if (errorKey(); as key) {
+    <mat-card-content>
+      <p class="form-error" role="alert">{{ key | transloco }}</p>
+    </mat-card-content>
+    <mat-card-actions>
+      <a mat-flat-button routerLink="/login">{{ 'auth.oauth.backToLogin' | transloco }}</a>
+    </mat-card-actions>
+  } @else {
+    <mat-progress-bar mode="indeterminate" />
+    <mat-card-content>
+      <p role="status">{{ 'auth.oauth.signingIn' | transloco }}</p>
+    </mat-card-content>
+  }
+</mat-card>

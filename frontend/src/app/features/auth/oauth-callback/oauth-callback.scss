@@ -1,0 +1,23 @@
+:host {
+  display: flex;
+  justify-content: center;
+  padding: 46px 16px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font: var(--mat-sys-headline-small);
+}
+
+p {
+  margin: 16px 0 0;
+}
+
+.form-error {
+  color: var(--mat-sys-error);
+}

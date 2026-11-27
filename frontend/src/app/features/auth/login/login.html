@@ -64,6 +64,16 @@
         {{ 'auth.login.submit' | transloco }}
       </button>
     </form>
+
+    <p class="divider"><span>{{ 'auth.oauth.or' | transloco }}</span></p>
+    <div class="oauth">
+      <a mat-stroked-button class="oauth-42" href="/api/auth/oauth/42">
+        {{ 'auth.oauth.with42' | transloco }}
+      </a>
+      <a mat-stroked-button class="oauth-google" href="/api/auth/oauth/google">
+        {{ 'auth.oauth.withGoogle' | transloco }}
+      </a>
+    </div>
   </mat-card-content>
 
   <mat-card-actions class="switch">

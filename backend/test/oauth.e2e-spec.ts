@@ -295,6 +295,20 @@ describe('OAuth with PostgreSQL and simulated providers', () => {
       expect(fetchMock).not.toHaveBeenCalled();
     });
   });
+  it.each<Provider>(['42', 'google'])(
+    'sends the browser back to the app when the user denies %s',
+    async (p) => {
+      const s = await start(p);
+      await request(app.getHttpServer())
+        .get(`/api/auth/oauth/${p}/callback`)
+        .query({ state: s.state, error: 'access_denied' })
+        .set('Cookie', s.c)
+        .expect(303)
+        .expect('Location', '/auth/callback?error=access_denied');
+      expect(fetchMock).not.toHaveBeenCalled();
+      await callback(p, s.state, s.c).expect(401);
+    },
+  );
   it('links 42 to the authenticated user and refuses an identity owned by someone else', async () => {
     const owner = await user();
     const s = await start('42', await jwt.signAsync({ sub: owner.id }));

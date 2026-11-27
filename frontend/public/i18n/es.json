@@ -1,14 +1,27 @@
 {
-  "app": { "name": "ft_transcendence" },
-  "nav": { "home": "Inicio", "main": "Navegación principal", "skip": "Saltar al contenido",
-           "login": "Iniciar sesión", "register": "Regístrate",
-           "logout": "Cerrar sesión", "account": "Cuenta" },
+  "app": {
+    "name": "ft_transcendence"
+  },
+  "nav": {
+    "home": "Inicio",
+    "main": "Navegación principal",
+    "skip": "Saltar al contenido",
+    "login": "Iniciar sesión",
+    "register": "Regístrate",
+    "logout": "Cerrar sesión",
+    "account": "Cuenta"
+  },
   "footer": {
     "nav": "Enlaces legales",
     "privacy": "Política de privacidad",
     "terms": "Términos del servicio"
   },
-  "language": { "change": "Cambiar idioma", "it": "Italiano", "en": "English", "es": "Español" },
+  "language": {
+    "change": "Cambiar idioma",
+    "it": "Italiano",
+    "en": "English",
+    "es": "Español"
+  },
   "home": {
     "title": "Bienvenido",
     "subtitle": "Organiza el trabajo de tu equipo: proyectos, tareas y un tablero compartido que se actualiza en tiempo real",
@@ -30,8 +43,12 @@
       }
     }
   },
-  "privacy": { "title": "Política de privacidad" },
-  "terms": { "title": "Términos del servicio" },
+  "privacy": {
+    "title": "Política de privacidad"
+  },
+  "terms": {
+    "title": "Términos del servicio"
+  },
   "notFound": {
     "title": "Página no encontrada",
     "text": "La pagina que buscas no existe o ha sido movida",
@@ -52,9 +69,26 @@
       "haveAccount": "¿Ya tienes una cuenta?",
       "toLogin": "Iniciar sesión"
     },
-    "login":  { "title": "Iniciar sesión", "submit": "Iniciar sesión", "noAccount": "¿No tienes una cuenta?", 
-      "toRegister": "Regístrate", "registered": "Registro completado: ya puedes iniciar sesión",
-      "expired": "La sesión ha caducado: inicia sesión de nuevo" }
+    "login": {
+      "title": "Iniciar sesión",
+      "submit": "Iniciar sesión",
+      "noAccount": "¿No tienes una cuenta?",
+      "toRegister": "Regístrate",
+      "registered": "Registro completado: ya puedes iniciar sesión",
+      "expired": "La sesión ha caducado: inicia sesión de nuevo"
+    },
+    "oauth": {
+      "or": "o",
+      "with42": "Iniciar sesión con 42",
+      "title": "Iniciando sesión",
+      "signingIn": "Completando el inicio de sesión…",
+      "failed": "Inicio de sesión fallido o enlace caducado: inténtalo de nuevo",
+      "backToLogin": "Volver a iniciar sesión",
+      "cancelled": "Inicio de sesión cancelado: no has autorizado la aplicación",
+      "withGoogle": "Iniciar sesión con Google",
+      "signUp42": "Regístrate con 42",
+      "signUpGoogle": "Regístrate con Google"
+    }
   },
   "validation": {
     "required": "Campo obligatorio",

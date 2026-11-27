@@ -1,10 +1,27 @@
 {
-  "app": { "name": "ft_transcendence" },
-  "nav": { "home": "Home", "main": "Navigazione principale", "skip": "Vai al contenuto",
-          "login": "Accedi", "register": "Registrati", "logout": "Esci",
-          "account": "Account" },
-  "footer": { "nav": "Link legali", "privacy": "Privacy Policy", "terms": "Termini di Servizio" },
-  "language": { "change": "Cambia lingua", "it": "Italiano", "en": "English", "es": "Español" },
+  "app": {
+    "name": "ft_transcendence"
+  },
+  "nav": {
+    "home": "Home",
+    "main": "Navigazione principale",
+    "skip": "Vai al contenuto",
+    "login": "Accedi",
+    "register": "Registrati",
+    "logout": "Esci",
+    "account": "Account"
+  },
+  "footer": {
+    "nav": "Link legali",
+    "privacy": "Privacy Policy",
+    "terms": "Termini di Servizio"
+  },
+  "language": {
+    "change": "Cambia lingua",
+    "it": "Italiano",
+    "en": "English",
+    "es": "Español"
+  },
   "home": {
     "title": "Benvenuto",
     "subtitle": "Organizza il lavoro del tuo team: progetti, task e una board condivisa che si aggiorna in tempo reale",
@@ -26,15 +43,23 @@
       }
     }
   },
-  "privacy": { "title": "Privacy Policy" },
-  "terms": { "title": "Termini di servizio" },
+  "privacy": {
+    "title": "Privacy Policy"
+  },
+  "terms": {
+    "title": "Termini di servizio"
+  },
   "notFound": {
     "title": "Pagina non trovata",
     "text": "La Pagina che cerchi non esiste o è stata spostata",
     "back": "Torna alla home"
   },
   "auth": {
-    "fields": { "displayName": "Nome visualizzato", "email": "Email", "password": "Password" },
+    "fields": {
+      "displayName": "Nome visualizzato",
+      "email": "Email",
+      "password": "Password"
+    },
     "showPassword": "Mostra password",
     "hidePassword": "Nascondi password",
     "register": {
@@ -44,9 +69,26 @@
       "haveAccount": "Hai già un account?",
       "toLogin": "Accedi"
     },
-    "login": { "title": "Accedi", "submit": "Accedi", "noAccount": "Non hai un account?", 
-      "toRegister": "Registrati", "registered": "Registrazione completata: ora puoi accedere",
-      "expired": "La sessione è scaduta: accedi di nuovo"}
+    "login": {
+      "title": "Accedi",
+      "submit": "Accedi",
+      "noAccount": "Non hai un account?",
+      "toRegister": "Registrati",
+      "registered": "Registrazione completata: ora puoi accedere",
+      "expired": "La sessione è scaduta: accedi di nuovo"
+    },
+    "oauth": {
+      "or": "oppure",
+      "with42": "Accedi con 42",
+      "title": "Accesso in corso",
+      "signingIn": "Stiamo completando l'accesso…",
+      "failed": "Accesso non riuscito o link scaduto: riprova",
+      "backToLogin": "Torna al login",
+      "cancelled": "Accesso annullato: non hai autorizzato l'app",
+      "withGoogle": "Accedi con Google",
+      "signUp42": "Registrati con 42",
+      "signUpGoogle": "Registrati con Google"
+    }
   },
   "validation": {
     "required": "Campo obbligatorio",
