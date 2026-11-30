@@ -16,6 +16,7 @@ model User {
   memberships       Membership[]
   assignedTasks     Task[]
   comments          Comment[]
-  activityLogs      ActivityLog[]
+  activityLogs      ActivityLog[] @relation("activityActor")
+  activitySubjects  ActivityLog[] @relation("activitySubject")
   oauthAccounts     OAuthAccount[]
 }

@@ -78,9 +78,9 @@ describe('activity log with PostgreSQL', () => {
     ]));
     const by = (entityType: string, action: string) => rows.find((row) => row.entityType === entityType && row.action === action);
     expect(by('organization', 'created')).toMatchObject({ userId: owner.id, orgId: org.id, entityId: org.id, details: null });
-    expect(by('member', 'added')).toMatchObject({ userId: owner.id, entityId: member.id });
+    expect(by('member', 'added')).toMatchObject({ userId: owner.id, entityId: null, subjectId: member.id });
     expect(by('project', 'created')).toMatchObject({ userId: member.id, entityId: project.id });
-    expect(by('task', 'assigned')).toMatchObject({ userId: member.id, entityId: task.id, details: { assigneeId: owner.id } });
+    expect(by('task', 'assigned')).toMatchObject({ userId: member.id, entityId: task.id, subjectId: owner.id, details: null });
     expect(by('task', 'moved')).toMatchObject({ userId: owner.id, entityId: task.id, details: { from: 'TODO', to: 'DONE' } });
     expect(by('task', 'deleted')).toMatchObject({ userId: member.id, entityId: task.id });
     for (const row of rows) expect(row.createdAt).toBeInstanceOf(Date);
