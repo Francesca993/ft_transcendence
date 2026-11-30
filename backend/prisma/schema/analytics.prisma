@@ -1,16 +1,19 @@
 // `orgId` has no relation on purpose: rows must outlive the organization (its deletion is logged too).
-// `userId` is cleared when the user is deleted.
+// Whoever acted and whoever the row is about are foreign keys, so a deleted account leaves no id behind.
 model ActivityLog {
   id         String   @id @default(uuid())
   userId     String?
   orgId      String?
   action     String
   entityType String
-  entityId   String
+  entityId   String?
+  subjectId  String?
   details    Json?
   createdAt  DateTime @default(now())
-  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user       User?    @relation("activityActor", fields: [userId], references: [id], onDelete: SetNull)
+  subject    User?    @relation("activitySubject", fields: [subjectId], references: [id], onDelete: SetNull)
 
   @@index([userId, createdAt])
   @@index([orgId, createdAt])
+  @@index([subjectId])
 }
