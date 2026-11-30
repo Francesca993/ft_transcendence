@@ -1,4 +1,4 @@
-import { Controller, StreamableFile, Param, Get, Post, UploadedFile, UseInterceptors, BadRequestException, Body, Patch, NotFoundException, Req, UnauthorizedException, UseGuards, Delete, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Query, StreamableFile, Param, Get, Post, UploadedFile, UseInterceptors, BadRequestException, Body, Patch, NotFoundException, Req, UnauthorizedException, UseGuards, Delete, HttpCode, HttpStatus } from '@nestjs/common';
 import { ApiBearerAuth, ApiNotFoundResponse, ApiOkResponse, ApiUnauthorizedResponse, } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { MeResponseDto } from './dto/me-response.dto.js';
@@ -8,6 +8,9 @@ import { UsersService } from './users.service.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { AvatarService } from './avatar.service.js';
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import { SearchUsersQueryDto } from './dto/search-users-query.dto.js';
+import { SearchUserResponseDto } from './dto/search-user-response.dto.js';
 
 
 @Controller('users')
@@ -110,6 +113,17 @@ export class UsersController {
             throw new UnauthorizedException();
         }
         await this.users.deleteUser(userId);
+    }
+
+    @Get('search')
+    @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth()
+    @ApiOkResponse({ type: SearchUserResponseDto, isArray: true })
+    searchUsers(
+        @CurrentUser() userId: string,
+        @Query() query: SearchUsersQueryDto,
+    ) {
+        return this.users.searchUsers(userId, query.q);
     }
 
 }
