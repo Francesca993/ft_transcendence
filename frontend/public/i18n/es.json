@@ -10,7 +10,39 @@
     "register": "Regístrate",
     "logout": "Cerrar sesión",
     "account": "Cuenta",
-    "dataTools": "Importar / exportar"
+    "dataTools": "Importar / exportar",
+    "profile": "Perfil"
+  },
+  "profile": {
+    "title": "Mi perfil",
+    "loading": "Cargando el perfil",
+    "languageNotSaved": "Idioma cambiado, pero no se pudo guardar en tu perfil",
+    "avatar": {
+      "title": "Foto de perfil",
+      "alt": "Tu foto de perfil",
+      "hint": "PNG o JPEG, máximo {{max}} MB. La imagen se recorta en forma cuadrada.",
+      "choose": "Elegir una imagen",
+      "progress": "Subiendo la imagen",
+      "saved": "Foto de perfil actualizada",
+      "wrongType": "Solo se permiten archivos PNG o JPEG",
+      "tooBig": "El archivo supera el límite de {{max}} MB",
+      "invalid": "El archivo no es una imagen PNG o JPEG válida"
+    },
+    "details": {
+      "title": "Datos personales",
+      "language": "Idioma preferido",
+      "submit": "Guardar cambios",
+      "saved": "Perfil actualizado"
+    },
+    "delete": {
+      "title": "Eliminar cuenta",
+      "text": "La eliminación es definitiva: se borran el perfil, la foto y la pertenencia a las organizaciones. Si eres el único moderador de una organización, primero debes pasar el rol a otro miembro.",
+      "submit": "Eliminar cuenta",
+      "confirmTitle": "¿Eliminar la cuenta?",
+      "confirmText": "Esta acción no se puede deshacer. ¿De verdad quieres eliminar tu cuenta?",
+      "done": "Cuenta eliminada",
+      "lastModerator": "Eres el único moderador de al menos una organización: asigna el rol de moderador a otro miembro antes de eliminar tu cuenta"
+    }
   },
   "footer": {
     "nav": "Enlaces legales",
@@ -241,9 +273,14 @@
     "PAYLOAD_TOO_LARGE": "El archivo es demasiado grande"
   },
   "common": {
-    "cancel": "Cancelar", "confirm": "Confirmar", "close": "Cerrar",
-    "save": "Guardar", "delete": "Eliminar", "edit": "Editar",
-    "create": "Crear", "back": "Volver", "loading": "Cargando..."
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "close": "Cerrar",
+    "save": "Guardar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "create": "Crear",
+    "back": "Volver",
+    "loading": "Cargando..."
   }
 }
-

@@ -48,6 +48,10 @@ export class Session {
     );
   }
 
+  updateUser(changes: Partial<Me>): void {
+    this.userSignal.update((user) => (user ? { ...user, ...changes } : user));
+  }
+
   logout(): void {
     this.saveToken(null);
     this.userSignal.set(null);

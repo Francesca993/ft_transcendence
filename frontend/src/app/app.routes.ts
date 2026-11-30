@@ -22,6 +22,11 @@ export const routes: Routes = [
       import('./features/auth/oauth-callback/oauth-callback').then((m) => m.OAuthCallback),
   },
   {
+    path: 'profile',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),
+  },
+  {
     path: 'data-tools',
     canActivate: [authGuard],
     loadComponent: () => import('./features/data-tools/data-tools').then((m) => m.DataTools),

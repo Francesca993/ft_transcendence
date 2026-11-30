@@ -1,0 +1,12 @@
+@if (failed()) {
+  <mat-icon
+    class="fallback"
+    [attr.role]="alt() ? 'img' : null"
+    [attr.aria-label]="alt() || null"
+    [attr.aria-hidden]="alt() ? null : 'true'"
+  >
+    account_circle
+  </mat-icon>
+} @else {
+  <img [src]="src()" [alt]="alt()" [width]="size()" [height]="size()" (error)="failed.set(true)" />
+}

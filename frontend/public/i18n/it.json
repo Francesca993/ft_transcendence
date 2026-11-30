@@ -10,7 +10,39 @@
     "register": "Registrati",
     "logout": "Esci",
     "account": "Account",
-    "dataTools": "Import / export"
+    "dataTools": "Import / export",
+    "profile": "Profilo"
+  },
+  "profile": {
+    "title": "Il mio profilo",
+    "loading": "Caricamento del profilo",
+    "languageNotSaved": "Lingua cambiata, ma non è stato possibile salvarla nel profilo",
+    "avatar": {
+      "title": "Immagine del profilo",
+      "alt": "La tua immagine del profilo",
+      "hint": "PNG o JPEG, massimo {{max}} MB. L'immagine viene ritagliata a quadrato.",
+      "choose": "Scegli un'immagine",
+      "progress": "Caricamento dell'immagine",
+      "saved": "Immagine del profilo aggiornata",
+      "wrongType": "Sono ammessi solo file PNG o JPEG",
+      "tooBig": "Il file supera il limite di {{max}} MB",
+      "invalid": "Il file non è un'immagine PNG o JPEG valida"
+    },
+    "details": {
+      "title": "Dati personali",
+      "language": "Lingua preferita",
+      "submit": "Salva modifiche",
+      "saved": "Profilo aggiornato"
+    },
+    "delete": {
+      "title": "Elimina account",
+      "text": "L'eliminazione è definitiva: profilo, immagine e appartenenza alle organizzazioni vengono cancellati. Se sei l'unico moderatore di un'organizzazione, prima devi passare il ruolo a un altro membro.",
+      "submit": "Elimina account",
+      "confirmTitle": "Eliminare l'account?",
+      "confirmText": "L'operazione non si può annullare. Vuoi davvero eliminare il tuo account?",
+      "done": "Account eliminato",
+      "lastModerator": "Sei l'unico moderatore di almeno un'organizzazione: assegna il ruolo di moderatore a un altro membro prima di eliminare l'account"
+    }
   },
   "footer": {
     "nav": "Link legali",
@@ -241,8 +273,14 @@
     "PAYLOAD_TOO_LARGE": "Il file è troppo grande"
   },
   "common": {
-    "cancel": "Annulla", "confirm": "Conferma", "close": "Chiudi",
-    "save": "Salva", "delete": "Elimina", "edit": "Modifica", 
-    "create": "Crea", "back": "Indietro", "loading": "Caricamento..."
+    "cancel": "Annulla",
+    "confirm": "Conferma",
+    "close": "Chiudi",
+    "save": "Salva",
+    "delete": "Elimina",
+    "edit": "Modifica",
+    "create": "Crea",
+    "back": "Indietro",
+    "loading": "Caricamento..."
   }
 }
