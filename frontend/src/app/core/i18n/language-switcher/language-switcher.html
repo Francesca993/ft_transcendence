@@ -7,7 +7,7 @@
 </button>
 <mat-menu #menu="matMenu">
   @for (lang of language.available; track lang) {
-    <button mat-menu-item [attr.lang]="lang" (click)="language.use(lang)">
+    <button mat-menu-item [attr.lang]="lang" (click)="select(lang)">
       {{ 'language.' + lang | transloco }}
     </button>
   }

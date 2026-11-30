@@ -1,0 +1,129 @@
+<section class="profile">
+  <h1>{{ 'profile.title' | transloco }}</h1>
+
+  @if (user(); as me) {
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>
+          <h2>{{ 'profile.avatar.title' | transloco }}</h2>
+        </mat-card-title>
+      </mat-card-header>
+      @if (uploading()) {
+        <mat-progress-bar
+          mode="determinate"
+          [value]="progress()"
+          [attr.aria-label]="'profile.avatar.progress' | transloco"
+        />
+      }
+      <mat-card-content class="avatar-row">
+        <app-avatar
+          [userId]="me.id"
+          [version]="me.avatarUrl"
+          [size]="96"
+          [alt]="'profile.avatar.alt' | transloco"
+        />
+        <div class="avatar-actions">
+          <p>{{ 'profile.avatar.hint' | transloco: { max: maxAvatarMb } }}</p>
+          <input
+            #avatarInput
+            class="file-input"
+            type="file"
+            accept="image/png,image/jpeg"
+            (change)="pickAvatar(avatarInput)"
+            [attr.aria-label]="'profile.avatar.choose' | transloco"
+          />
+          <div>
+            <button
+              mat-stroked-button
+              type="button"
+              (click)="avatarInput.click()"
+              [disabled]="uploading()"
+            >
+              <mat-icon aria-hidden="true">photo_camera</mat-icon>
+              {{ 'profile.avatar.choose' | transloco }}
+            </button>
+          </div>
+          @if (avatarErrorKey(); as key) {
+            <p class="form-error" role="alert">{{ key | transloco: { max: maxAvatarMb } }}</p>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>
+          <h2>{{ 'profile.details.title' | transloco }}</h2>
+        </mat-card-title>
+      </mat-card-header>
+      @if (saving()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      <mat-card-content>
+        <p class="email">
+          <span class="label">{{ 'auth.fields.email' | transloco }}:</span> {{ me.email }}
+        </p>
+        <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'auth.fields.displayName' | transloco }}</mat-label>
+            <input matInput formControlName="displayName" autocomplete="nickname" required />
+            @if (form.controls.displayName.hasError('maxlength')) {
+              <mat-error>{{ 'validation.maxLength' | transloco: { max: 80 } }}</mat-error>
+            } @else {
+              <mat-error>{{ 'validation.required' | transloco }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'profile.details.language' | transloco }}</mat-label>
+            <mat-select formControlName="preferredLanguage">
+              @for (lang of languages; track lang) {
+                <mat-option [value]="lang">{{ 'language.' + lang | transloco }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          @if (profileErrorKey(); as key) {
+            <p class="form-error" role="alert">{{ key | transloco }}</p>
+          }
+
+          <div>
+            <button mat-flat-button type="submit" [disabled]="saving() || form.pristine">
+              {{ 'profile.details.submit' | transloco }}
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>
+          <h2>{{ 'profile.delete.title' | transloco }}</h2>
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p>{{ 'profile.delete.text' | transloco }}</p>
+        @if (deleteErrorKey(); as key) {
+          <p class="form-error" role="alert">{{ key | transloco }}</p>
+        }
+      </mat-card-content>
+      <mat-card-actions>
+        <button
+          mat-flat-button
+          type="button"
+          class="danger"
+          (click)="deleteAccount()"
+          [disabled]="deleting()"
+        >
+          <mat-icon aria-hidden="true">delete_forever</mat-icon>
+          {{ 'profile.delete.submit' | transloco }}
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  } @else if (loadErrorKey(); as key) {
+    <p class="form-error" role="alert">{{ key | transloco }}</p>
+  } @else {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'profile.loading' | transloco" />
+  }
+</section>

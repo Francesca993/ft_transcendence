@@ -10,7 +10,39 @@
     "register": "Sign up",
     "logout": "Log out",
     "account": "Account",
-    "dataTools": "Import / export"
+    "dataTools": "Import / export",
+    "profile": "Profile"
+  },
+  "profile": {
+    "title": "My profile",
+    "loading": "Loading the profile",
+    "languageNotSaved": "Language changed, but it could not be saved in your profile",
+    "avatar": {
+      "title": "Profile picture",
+      "alt": "Your profile picture",
+      "hint": "PNG or JPEG, up to {{max}} MB. The picture is cropped to a square.",
+      "choose": "Choose a picture",
+      "progress": "Uploading the picture",
+      "saved": "Profile picture updated",
+      "wrongType": "Only PNG or JPEG files are allowed",
+      "tooBig": "The file exceeds the {{max}} MB limit",
+      "invalid": "The file is not a valid PNG or JPEG image"
+    },
+    "details": {
+      "title": "Personal details",
+      "language": "Preferred language",
+      "submit": "Save changes",
+      "saved": "Profile updated"
+    },
+    "delete": {
+      "title": "Delete account",
+      "text": "Deletion is permanent: your profile, picture and organization memberships are removed. If you are the only moderator of an organization, you must first give the role to another member.",
+      "submit": "Delete account",
+      "confirmTitle": "Delete your account?",
+      "confirmText": "This cannot be undone. Do you really want to delete your account?",
+      "done": "Account deleted",
+      "lastModerator": "You are the only moderator of at least one organization: make another member moderator before deleting your account"
+    }
   },
   "footer": {
     "nav": "Legal links",
@@ -241,8 +273,14 @@
     "PAYLOAD_TOO_LARGE": "The file is too large"
   },
   "common": {
-    "cancel": "Cancel", "confirm": "Confirm", "close": "Close",
-    "save": "Save", "delete": "Delete", "edit": "Edit", 
-    "create": "Create", "back": "Back", "loading": "Loading..."
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "back": "Back",
+    "loading": "Loading..."
   }
 }
