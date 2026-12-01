@@ -89,7 +89,7 @@ File in radice:
     - `files/` — Upload, download ed eliminazione di allegati e avatar; validazione di tipo, dimensione e magic bytes; storage su volume, accesso solo tramite backend.
     - `search/` — Ricerca avanzata con filtri, ordinamento e paginazione.
     - `notifications/` — Persistenza e consegna delle notifiche a partire dagli eventi di dominio.
-    - `realtime/` — Gateway Socket.IO: autenticazione dell'handshake da cookie, stanze (`project:<id>`, `user:<id>`), broadcast, presenza online.
+    - `realtime/` — Gateway Socket.IO: autenticazione dell'handshake con il token di accesso (`auth.token`), stanze (`user:<id>`, poi `project:<id>`), broadcast, presenza online. Gli altri moduli lo usano tramite `RealtimeService`.
     - `analytics/` — ActivityLog (registro delle azioni, scritto a ogni evento di dominio) e statistiche aggregate.
     - `data-tools/` — Export JSON/CSV e import validato con operazioni bulk.
 - `test/` — Test end-to-end dell'API.
