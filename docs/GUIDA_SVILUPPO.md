@@ -409,3 +409,26 @@ I servizi che modificano dati emettono un evento **dopo** la scrittura riuscita,
 - Un handler che fallisce viene scritto nel log e non fa fallire la richiesta. Gli eventi sono in memoria e non vengono ripetuti: se il processo si ferma subito dopo la scrittura, l'evento si perde.
 - Il modulo `analytics` scrive una riga di `ActivityLog` per ogni evento: chi (`userId`), dove (`orgId`), che azione su che tipo di entità (`action`, `entityType`, `entityId`) e i dati extra dell'evento in `details` (per esempio la colonna di partenza e di arrivo di un `task.moved`). Un evento nuovo entra nel registro senza modifiche. Le statistiche si leggono con `GET /api/organizations/:orgId/analytics/activity` (periodo `from` incluso e `to` escluso, fuso orario `timeZone`), contano le righe del registro, quindi un nuovo tipo di conteggio va aggiunto in `analytics.service.ts`.
 - Il registro non ha vincoli verso l'organizzazione (le righe restano dopo che è stata eliminata) e perde solo il riferimento all'utente se l'utente viene eliminato.
+
+## 10. Tempo reale (Socket.IO)
+
+Il gateway è in `backend/src/realtime/` ed è raggiungibile su `/socket.io/`, attraverso nginx come il resto delle API.
+
+Dal frontend ci si collega con il token di accesso e si aspetta `ready` prima di contare sulla connessione:
+
+```typescript
+const socket = io({ auth: { token }, transports: ['websocket'] });
+socket.on('ready', () => { /* connessione pronta */ });
+socket.on('unauthorized', () => { /* token mancante, non valido o account cancellato */ });
+```
+
+- Il server chiude la connessione quando il token scade e il client si ricollega con un token nuovo.
+- Un utente è online finché almeno una delle sue schede è collegata.
+
+Dal backend si usa `RealtimeService`, esportato da `RealtimeModule`:
+
+- `isOnline(userId)` e `onlineAmong(userIds)` dicono chi è collegato;
+- `emitToUser(userId, evento, dati)` manda un messaggio a tutte le schede di quell'utente;
+- `onPresenceChange((userId, online) => ...)` avvisa quando un utente si collega o si scollega del tutto.
+
+La presenza è tenuta in memoria: vale con un solo processo del backend, come nel nostro Compose.

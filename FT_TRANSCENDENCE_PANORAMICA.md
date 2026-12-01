@@ -23,7 +23,7 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 | Interfaccia e navigazione | Shell e lingue parziali; pagine legali da fare nei contenuti | luys/luys93; Antonio per bootstrap? | Non individuata |
 | Organizzazioni e permessi | API parziali; interfaccia e gestione admin da fare | Antonio  | Antonio: organizzazioni, Membership e permessi |
 | Progetti e task | API parziali; board e commenti da fare | Antonio | Antonio: progetti, task e commenti |
-| Collaborazione in tempo reale | Base eventi parziale; trasporto e collaborazione da fare | Antonio per bus eventi | Non individuata |
+| Collaborazione in tempo reale | Gateway con autenticazione e presenza presente; stanze di progetto, broadcast e FE da fare | Antonio | Antonio: gateway e broadcast |
 | Notifiche | Da fare; disponibile soltanto la base eventi condivisa | Nessun autore di un sistema notifiche individuato | Non individuata |
 | Ricerca avanzata | Parziale; API di ricerca per organizzazione presente, pagina da fare | Antonio | Non individuata |
 | File allegati | Avatar parziale; allegati ai task da fare | Francesca993 per avatar | Non individuata per allegati |
@@ -104,7 +104,7 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 
 **Previsto e requisito:** aggiornamenti tra client, gestione connessione/disconnessione e broadcast efficiente (**Major WebSocket**, presente solo nella selezione da 19 punti); lavoro condiviso sulla board (**Minor collaborazione**). Presenza e risincronizzazione alla riconnessione sono previste dal backlog. Aggiornamenti in tempo reale, quando applicabili, rientrano anche nell'obbligo multiutente.
 
-**Già svolto — parziale soltanto nella base condivisa:** bus interno e catalogo eventi per organizzazioni/progetti/task/membri, inclusi assegnazione e spostamento; predisposizione proxy `/socket.io`. Non risultano gateway Socket.IO, connessione FE o broadcast tra browser: il bus interno non soddisfa da solo nessuno dei due moduli.
+**Già svolto — parziale soltanto nella base condivisa:** bus interno e catalogo eventi per organizzazioni/progetti/task/membri, inclusi assegnazione e spostamento; predisposizione proxy `/socket.io`. Gateway Socket.IO presente (connessione con il token, chiusura alla scadenza, presenza con più schede, messaggi a un utente), usato anche dallo stato online degli amici. Non risultano ancora stanze di progetto, broadcast degli eventi né connessione FE: il bus interno non soddisfa da solo nessuno dei due moduli.
 
 **Contributore della base:** Antonio (`81ae708`, `3edbe39`). **Futuro:** non assegnato esplicitamente.
 
