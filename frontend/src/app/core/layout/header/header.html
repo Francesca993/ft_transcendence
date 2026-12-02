@@ -12,7 +12,12 @@
         {{ 'nav.home' | transloco }}
       </a>
       @if (session.isLoggedIn()) {
-        <a mat-button routerLink="/data-tools" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <a
+          mat-button
+          routerLink="/data-tools"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+        >
           {{ 'nav.dataTools' | transloco }}
         </a>
       }
@@ -21,10 +26,18 @@
     <app-language-switcher />
     @if (session.isLoggedIn()) {
       <button mat-button class="user-menu" [matMenuTriggerFor]="userMenu">
-        <mat-icon aria-hidden="true">account_circle</mat-icon>
+        @if (session.user(); as user) {
+          <app-avatar [userId]="user.id" [version]="user.avatarUrl" [size]="28" />
+        } @else {
+          <mat-icon aria-hidden="true">account_circle</mat-icon>
+        }
         {{ session.user()?.displayName ?? ('nav.account' | transloco) }}
       </button>
       <mat-menu #userMenu="matMenu">
+        <a mat-menu-item class="profile" routerLink="/profile">
+          <mat-icon aria-hidden="true">person</mat-icon>
+          <span>{{ 'nav.profile' | transloco }}</span>
+        </a>
         <button mat-menu-item class="logout" (click)="logout()">
           <mat-icon aria-hidden="true">logout</mat-icon>
           <span>{{ 'nav.logout' | transloco }}</span>

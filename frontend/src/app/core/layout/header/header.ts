@@ -7,6 +7,7 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LanguageSwitcher } from '../../i18n/language-switcher/language-switcher';
 import { Session } from '../../auth/session';
+import { Avatar } from '../../../shared/ui/avatar/avatar';
 
 @Component({
   imports: [
@@ -18,6 +19,7 @@ import { Session } from '../../auth/session';
     RouterLinkActive,
     TranslocoPipe,
     LanguageSwitcher,
+    Avatar,
   ],
   selector: 'app-header',
   styleUrl: './header.scss',

@@ -23,7 +23,7 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 | Interfaccia e navigazione | Shell e lingue parziali; pagine legali da fare nei contenuti | luys/luys93; Antonio per bootstrap? | Non individuata |
 | Organizzazioni e permessi | API parziali; interfaccia e gestione admin da fare | Antonio  | Antonio: organizzazioni, Membership e permessi |
 | Progetti e task | API parziali; board e commenti da fare | Antonio | Antonio: progetti, task e commenti |
-| Collaborazione in tempo reale | Base eventi parziale; trasporto e collaborazione da fare | Antonio per bus eventi | Non individuata |
+| Collaborazione in tempo reale | Gateway con autenticazione e presenza presente; stanze di progetto, broadcast e FE da fare | Antonio | Antonio: gateway e broadcast |
 | Notifiche | Da fare; disponibile soltanto la base eventi condivisa | Nessun autore di un sistema notifiche individuato | Non individuata |
 | Ricerca avanzata | Parziale; API di ricerca per organizzazione presente, pagina da fare | Antonio | Non individuata |
 | File allegati | Avatar parziale; allegati ai task da fare | Francesca993 per avatar | Non individuata per allegati |
@@ -104,7 +104,7 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 
 **Previsto e requisito:** aggiornamenti tra client, gestione connessione/disconnessione e broadcast efficiente (**Major WebSocket**, presente solo nella selezione da 19 punti); lavoro condiviso sulla board (**Minor collaborazione**). Presenza e risincronizzazione alla riconnessione sono previste dal backlog. Aggiornamenti in tempo reale, quando applicabili, rientrano anche nell'obbligo multiutente.
 
-**Già svolto — parziale soltanto nella base condivisa:** bus interno e catalogo eventi per organizzazioni/progetti/task/membri, inclusi assegnazione e spostamento; predisposizione proxy `/socket.io`. Non risultano gateway Socket.IO, connessione FE o broadcast tra browser: il bus interno non soddisfa da solo nessuno dei due moduli.
+**Già svolto — parziale soltanto nella base condivisa:** bus interno e catalogo eventi per organizzazioni/progetti/task/membri, inclusi assegnazione e spostamento; predisposizione proxy `/socket.io`. Gateway Socket.IO presente (connessione con il token, chiusura alla scadenza, presenza con più schede, messaggi a un utente), usato anche dallo stato online degli amici. Non risultano ancora stanze di progetto, broadcast degli eventi né connessione FE: il bus interno non soddisfa da solo nessuno dei due moduli.
 
 **Contributore della base:** Antonio (`81ae708`, `3edbe39`). **Futuro:** non assegnato esplicitamente.
 
@@ -151,7 +151,7 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 
 **Previsto e requisito:** attività utente e dashboard di approfondimento (**Minor User activity analytics and insights dashboard**); aggregati per giorno, utente e organizzazione e grafici task creati/chiusi nel tempo/per persona secondo backlog. Non è selezionato il Major Advanced analytics dashboard.
 
-**Già svolto — parziale:** modello ActivityLog, migrazione e consumer degli eventi di dominio; conserva anche gli eventi di eliminazione organizzazione e rende nullo l'autore cancellato. Il catalogo non dimostra una registrazione di ogni azione utenti/auth. `GET /api/organizations/:orgId/analytics/activity` restituisce, per un periodo e un fuso orario, i totali, i conteggi per giorno (anche i giorni senza attività) e per persona di azioni, task creati, task chiusi (passaggi a DONE da un'altra colonna) e commenti; è per moderatori e membri. Manca la dashboard. La registrazione avviene dopo l'azione: va verificata la copertura e la coerenza dei dati, anche in caso di errore del consumer.
+**Già svolto — parziale:** modello ActivityLog, migrazione e consumer degli eventi di dominio; conserva anche gli eventi di eliminazione organizzazione e di un account cancellato non conserva l'id, né come autore né come persona di cui parla la riga. Il catalogo non dimostra una registrazione di ogni azione utenti/auth. `GET /api/organizations/:orgId/analytics/activity` restituisce, per un periodo e un fuso orario, i totali, i conteggi per giorno (anche i giorni senza attività) e per persona di azioni, task creati, task chiusi (passaggi a DONE da un'altra colonna) e commenti; è per moderatori e membri. Manca la dashboard. La registrazione avviene dopo l'azione: va verificata la copertura e la coerenza dei dati, anche in caso di errore del consumer.
 
 **Contributore:** Antonio (`3edbe39`). **Futuro:** nessuna assegnazione esplicita trovata.
 

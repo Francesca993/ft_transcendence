@@ -59,7 +59,7 @@ export async function startApp(label: string) {
     }
   };
 
-  return { prisma, api, as, makeUser, makeOrg, close };
+  return { app, prisma, api, as, makeUser, makeOrg, close };
 }
 
 export type TestApp = Awaited<ReturnType<typeof startApp>>;

@@ -6,6 +6,10 @@ export const LANGS = ['it', 'en', 'es'] as const;
 export type Lang = (typeof LANGS)[number];
 export const DEFAULT_LANG: Lang = 'it';
 
+export function isLang(value: unknown): value is Lang {
+  return typeof value === 'string' && (LANGS as readonly string[]).includes(value);
+}
+
 @Service()
 export class Language {
   private readonly transloco = inject(TranslocoService);
@@ -24,6 +28,9 @@ export class Language {
   }
 
   use(lang: string): void {
+    if (!this.available.includes(lang)) {
+      return;
+    }
     this.transloco.setActiveLang(lang);
     try {
       localStorage.setItem(STORAGE_KEY, lang);
