@@ -49,8 +49,8 @@ export class DataToolsService {
     for (const project of created) {
       this.events.emit('project.created', { actorId, orgId, entityId: project.id });
       for (const task of project.tasks) {
-        this.events.emit('task.created', { actorId, orgId, entityId: task.id });
-        if (task.assigneeId) this.events.emit('task.assigned', { actorId, orgId, entityId: task.id, assigneeId: task.assigneeId });
+        this.events.emit('task.created', { actorId, orgId, projectId: project.id, entityId: task.id });
+        if (task.assigneeId) this.events.emit('task.assigned', { actorId, orgId, projectId: project.id, entityId: task.id, assigneeId: task.assigneeId });
       }
     }
     return { projects: created.length, tasks: created.reduce((sum, project) => sum + project.tasks.length, 0) };

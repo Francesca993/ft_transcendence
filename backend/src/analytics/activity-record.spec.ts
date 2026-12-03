@@ -17,12 +17,12 @@ describe('toActivityRecord', () => {
   });
 
   it('keeps what an event carries beyond the common data in details', () => {
-    const assigned: DomainEvent = { name: 'task.assigned', payload: { ...base, entityId: 't1', assigneeId: 'u2' } };
-    const moved: DomainEvent = { name: 'task.moved', payload: { ...base, entityId: 't1', from: 'TODO', to: 'DONE' } };
+    const assigned: DomainEvent = { name: 'task.assigned', payload: { ...base, projectId: 'p1', entityId: 't1', assigneeId: 'u2' } };
+    const moved: DomainEvent = { name: 'task.moved', payload: { ...base, projectId: 'p1', entityId: 't1', from: 'TODO', to: 'DONE' } };
 
     expect(toActivityRecord(assigned)).toMatchObject({ entityType: 'task', action: 'assigned', entityId: 't1', subjectId: 'u2' });
-    expect(toActivityRecord(assigned).details).toBeUndefined();
-    expect(toActivityRecord(moved)).toMatchObject({ entityType: 'task', action: 'moved', entityId: 't1', details: { from: 'TODO', to: 'DONE' } });
+    expect(toActivityRecord(assigned).details).toEqual({ projectId: 'p1' });
+    expect(toActivityRecord(moved)).toMatchObject({ entityType: 'task', action: 'moved', entityId: 't1', details: { projectId: 'p1', from: 'TODO', to: 'DONE' } });
   });
 
   it('logs a member event on the user it is about, who is not the actor', () => {
@@ -46,7 +46,8 @@ describe('toActivityRecord', () => {
   it('keeps the ids of people only in the two columns tied to an account', () => {
     const common = { actorId: 'person-actor', orgId: 'o1' };
     const entity = { ...common, entityId: 'e1' };
-    const comment = { ...entity, taskId: 't1', projectId: 'p1' };
+    const task = { ...entity, projectId: 'p1' };
+    const comment = { ...task, taskId: 't1' };
     const member = { ...common, userId: 'person-member' };
     const samples: { [N in EventName]: DomainEvents[N] } = {
       'organization.created': entity,
@@ -55,11 +56,11 @@ describe('toActivityRecord', () => {
       'project.created': entity,
       'project.updated': entity,
       'project.deleted': entity,
-      'task.created': entity,
-      'task.updated': entity,
-      'task.deleted': entity,
-      'task.assigned': { ...entity, assigneeId: 'person-assignee' },
-      'task.moved': { ...entity, from: 'TODO', to: 'DONE' },
+      'task.created': task,
+      'task.updated': task,
+      'task.deleted': task,
+      'task.assigned': { ...task, assigneeId: 'person-assignee' },
+      'task.moved': { ...task, from: 'TODO', to: 'DONE' },
       'comment.created': comment,
       'comment.updated': comment,
       'comment.deleted': comment,

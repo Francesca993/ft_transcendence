@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { EventBus } from './event-bus.js';
 
-const created = { actorId: 'u1', orgId: 'o1', entityId: 't1' };
+const created = { actorId: 'u1', orgId: 'o1', projectId: 'p1', entityId: 't1' };
 
 describe('EventBus', () => {
   afterEach(() => { vi.restoreAllMocks(); });

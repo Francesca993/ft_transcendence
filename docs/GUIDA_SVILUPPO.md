@@ -408,27 +408,72 @@ I servizi che modificano dati emettono un evento **dopo** la scrittura riuscita,
 - Chi vuole un solo evento usa `bus.on('task.moved', ...)`; chi li vuole tutti usa `bus.onAny(...)`.
 - Un handler che fallisce viene scritto nel log e non fa fallire la richiesta. Gli eventi sono in memoria e non vengono ripetuti: se il processo si ferma subito dopo la scrittura, l'evento si perde.
 - Il modulo `analytics` scrive una riga di `ActivityLog` per ogni evento: chi (`userId`), dove (`orgId`), che azione su che tipo di entità (`action`, `entityType`, `entityId`) e i dati extra dell'evento in `details` (per esempio la colonna di partenza e di arrivo di un `task.moved`). Un evento nuovo entra nel registro senza modifiche. Le statistiche si leggono con `GET /api/organizations/:orgId/analytics/activity` (periodo `from` incluso e `to` escluso, fuso orario `timeZone`), contano le righe del registro, quindi un nuovo tipo di conteggio va aggiunto in `analytics.service.ts`.
+- Il gateway `realtime` li inoltra ai client collegati, ognuno nella stanza dell'organizzazione o della board (sezione 10).
 - Il registro non ha vincoli verso l'organizzazione (le righe restano dopo che è stata eliminata) e perde solo il riferimento all'utente se l'utente viene eliminato.
 
 ## 10. Tempo reale (Socket.IO)
 
 Il gateway è in `backend/src/realtime/` ed è raggiungibile su `/socket.io/`, attraverso nginx come il resto delle API.
 
+### Connessione
+
 Dal frontend ci si collega con il token di accesso e si aspetta `ready` prima di contare sulla connessione:
 
 ```typescript
 const socket = io({ auth: { token }, transports: ['websocket'] });
-socket.on('ready', () => { /* connessione pronta */ });
+socket.on('ready', () => { /* connessione pronta: ricaricare i dati mostrati e riaprire la board */ });
 socket.on('unauthorized', () => { /* token mancante, non valido o account cancellato */ });
+socket.on('too_many_connections', () => { /* più di 10 connessioni aperte dallo stesso utente */ });
 ```
 
 - Il server chiude la connessione quando il token scade e il client si ricollega con un token nuovo.
-- Un utente è online finché almeno una delle sue schede è collegata.
+- Il server non ripete gli eventi persi mentre il client era scollegato. Dopo ogni `ready` il client ricarica via HTTP quello che mostra.
 
-Dal backend si usa `RealtimeService`, esportato da `RealtimeModule`:
+### Stanze
+
+- **Organizzazioni:** il server mette la connessione nelle stanze di tutte le organizzazioni dell'utente, e la sposta da solo quando l'utente viene aggiunto o tolto, o quando crea un'organizzazione.
+- **Board:** il client le apre e le chiude. La risposta arriva come ack:
+
+```typescript
+const reply = await socket.emitWithAck('board:join', { projectId });
+// { ok: true } oppure { ok: false, code }
+await socket.emitWithAck('board:leave', { projectId });
+```
+
+| `code` | Quando |
+|---|---|
+| `NOT_READY` | Il messaggio è arrivato prima di `ready` |
+| `INVALID_PAYLOAD` | Manca `projectId` o non è un UUID |
+| `PROJECT_NOT_FOUND` | Il progetto non esiste o l'utente non è membro della sua organizzazione (stessa risposta nei due casi) |
+| `TOO_MANY_BOARDS` | La connessione ha già 5 board aperte |
+
+Dopo una riconnessione le organizzazioni tornano da sole, le board vanno riaperte.
+
+### Eventi
+
+Il nome dell'evento è quello del catalogo in `src/events/domain-events.ts`, il contenuto è il payload così come lo emette il servizio. Tutti hanno `actorId` (chi ha agito, utile per ignorare le proprie azioni) e `orgId`.
+
+| Eventi | Stanza | Altri campi |
+|---|---|---|
+| `organization.created`, `organization.updated`, `organization.deleted` | organizzazione | `entityId` |
+| `member.added`, `member.removed` | organizzazione | `userId` |
+| `project.created`, `project.updated`, `project.deleted` | organizzazione | `entityId` |
+| `task.created`, `task.updated`, `task.deleted` | board | `projectId`, `entityId` |
+| `task.assigned` | board | `projectId`, `entityId`, `assigneeId` |
+| `task.moved` | board | `projectId`, `entityId`, `from`, `to` |
+| `comment.created`, `comment.updated`, `comment.deleted` | board | `projectId`, `taskId`, `entityId` |
+
+Chi viene tolto da un'organizzazione riceve ancora `member.removed` e poi più nulla da quell'organizzazione e dalle sue board.
+
+### Dal backend
+
+Si usa `RealtimeService`, esportato da `RealtimeModule`:
 
 - `isOnline(userId)` e `onlineAmong(userIds)` dicono chi è collegato;
 - `emitToUser(userId, evento, dati)` manda un messaggio a tutte le schede di quell'utente;
-- `onPresenceChange((userId, online) => ...)` avvisa quando un utente si collega o si scollega del tutto.
+- `onPresenceChange((userId, online) => ...)` avvisa quando un utente si collega o si scollega del tutto;
+- `disconnectUser(userId)` chiude tutte le connessioni di un utente, da chiamare quando l'account viene cancellato.
 
-La presenza è tenuta in memoria: vale con un solo processo del backend, come nel nostro Compose.
+Un utente è online finché almeno una delle sue schede è collegata, e per altri 5 secondi dopo la chiusura dell'ultima, così un ricaricamento della pagina non lo segna offline e di nuovo online.
+
+Presenza e stanze sono tenute in memoria: valgono con un solo processo del backend, come nel nostro Compose.
