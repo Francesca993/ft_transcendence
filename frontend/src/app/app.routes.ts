@@ -27,6 +27,28 @@ export const routes: Routes = [
     loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),
   },
   {
+    path: 'organizations',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/organizations/organization-list/organization-list').then(
+        (m) => m.OrganizationList,
+      ),
+  },
+  {
+    path: 'organizations/:orgId',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/organizations/organization-detail/organization-detail').then(
+        (m) => m.OrganizationDetail,
+      ),
+  },
+  {
+    path: 'organizations/:orgId/projects/:projectId',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/projects/project-detail/project-detail').then((m) => m.ProjectDetail),
+  },
+  {
     path: 'data-tools',
     canActivate: [authGuard],
     loadComponent: () => import('./features/data-tools/data-tools').then((m) => m.DataTools),

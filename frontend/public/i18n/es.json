@@ -10,6 +10,7 @@
     "register": "Regístrate",
     "logout": "Cerrar sesión",
     "account": "Cuenta",
+    "organizations": "Organizaciones",
     "dataTools": "Importar / exportar",
     "profile": "Perfil"
   },
@@ -158,6 +159,99 @@
       }
     }
   },
+  "organizations": {
+    "title": "Organizaciones",
+    "intro": "Las organizaciones son espacios de trabajo compartidos: los proyectos y las tareas pertenecen a una organización y cada miembro tiene un rol en ella.",
+    "mine": "Mis organizaciones",
+    "empty": "Todavía no eres miembro de ninguna organización: crea una para empezar.",
+    "fields": {
+      "name": "Nombre de la organización"
+    },
+    "roles": {
+      "MODERATOR": "Moderador",
+      "MEMBER": "Miembro",
+      "GUEST": "Invitado"
+    },
+    "create": {
+      "title": "Nueva organización",
+      "submit": "Crear organización",
+      "done": "Organización \"{{name}}\" creada: eres su moderador"
+    },
+    "detail": {
+      "back": "Todas las organizaciones",
+      "yourRole": "Tu rol: {{role}}"
+    },
+    "settings": {
+      "title": "Ajustes",
+      "submit": "Cambiar nombre",
+      "saved": "Nombre de la organización actualizado"
+    },
+    "members": {
+      "title": "Miembros",
+      "you": "tú",
+      "role": "Rol",
+      "roleOf": "Rol de {{name}}",
+      "roleChanged": "Rol de {{name}} actualizado",
+      "remove": "Quitar",
+      "removeLabel": "Quitar a {{name}}",
+      "removeTitle": "¿Quitar al miembro?",
+      "removeText": "{{name}} ya no tendrá acceso a {{org}}. Sus tareas asignadas quedarán sin asignar.",
+      "leave": "Salir de la organización",
+      "leaveTitle": "¿Salir de la organización?",
+      "leaveText": "Ya no tendrás acceso a {{org}}.",
+      "removed": "{{name}} quitado de la organización"
+    },
+    "add": {
+      "title": "Añadir miembros",
+      "text": "Busca personas por nombre o por su dirección de correo completa.",
+      "query": "Nombre o correo",
+      "role": "Rol",
+      "submit": "Buscar",
+      "results": "Resultados de la búsqueda",
+      "noResults": "No se encontró a nadie",
+      "add": "Añadir",
+      "addLabel": "Añadir a {{name}}",
+      "already": "Ya es miembro",
+      "added": "{{name}} añadido a la organización"
+    },
+    "delete": {
+      "title": "Eliminar organización",
+      "text": "La eliminación es definitiva: se borran todos los proyectos, tareas y comentarios de la organización.",
+      "submit": "Eliminar organización",
+      "confirmTitle": "¿Eliminar \"{{name}}\"?",
+      "confirmText": "Se eliminarán todos los proyectos, tareas y comentarios de \"{{name}}\". No se puede deshacer.",
+      "done": "Organización \"{{name}}\" eliminada"
+    }
+  },
+  "projects": {
+    "title": "Proyectos",
+    "empty": "Esta organización todavía no tiene proyectos.",
+    "fields": {
+      "name": "Nombre del proyecto",
+      "description": "Descripción (opcional)"
+    },
+    "create": {
+      "title": "Nuevo proyecto",
+      "submit": "Crear proyecto",
+      "done": "Proyecto \"{{name}}\" creado"
+    },
+    "detail": {
+      "back": "Volver a la organización"
+    },
+    "settings": {
+      "title": "Editar proyecto",
+      "submit": "Guardar cambios",
+      "saved": "Proyecto actualizado"
+    },
+    "delete": {
+      "title": "Eliminar proyecto",
+      "text": "La eliminación es definitiva: se borran todas las tareas y comentarios del proyecto.",
+      "submit": "Eliminar proyecto",
+      "confirmTitle": "¿Eliminar \"{{name}}\"?",
+      "confirmText": "Se eliminarán todas las tareas y comentarios de \"{{name}}\". No se puede deshacer.",
+      "done": "Proyecto \"{{name}}\" eliminado"
+    }
+  },
   "dataTools": {
     "title": "Importar y exportar",
     "intro": "Exporta los proyectos de una organización con sus tareas, o impórtalos desde un archivo.",
@@ -281,6 +375,7 @@
     "edit": "Editar",
     "create": "Crear",
     "back": "Volver",
-    "loading": "Cargando..."
+    "loading": "Cargando...",
+    "retry": "Reintentar"
   }
 }

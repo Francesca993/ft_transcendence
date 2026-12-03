@@ -37,6 +37,20 @@ export interface Member {
   joinedAt: string;
 }
 
+export interface Membership {
+  userId: string;
+  orgId: string;
+  role: OrgRole;
+  joinedAt: string;
+}
+
+// What GET /api/users/search returns for each user: only public fields.
+export interface UserSearchResult {
+  id: string;
+  displayName: string;
+  avatarUrl: string;
+}
+
 export interface Project {
   id: string;
   orgId: string;

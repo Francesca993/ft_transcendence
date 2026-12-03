@@ -38,8 +38,7 @@ describe('Header', () => {
     );
     expect(hrefs).toContain('/login');
     expect(hrefs).toContain('/register');
-    expect(hrefs).not.toContain('/data-tools');
-  });
+    expect(hrefs).not.toContain('/data-tools');  });
 
   it('shows the user menu and logs out', async () => {
     sessionStorage.setItem('accessToken', 'abc');

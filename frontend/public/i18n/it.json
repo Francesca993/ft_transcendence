@@ -10,6 +10,7 @@
     "register": "Registrati",
     "logout": "Esci",
     "account": "Account",
+    "organizations": "Organizzazioni",
     "dataTools": "Import / export",
     "profile": "Profilo"
   },
@@ -158,6 +159,99 @@
       }
     }
   },
+  "organizations": {
+    "title": "Organizzazioni",
+    "intro": "Le organizzazioni sono spazi di lavoro condivisi: progetti e task appartengono a un'organizzazione e ogni membro vi ha un ruolo.",
+    "mine": "Le mie organizzazioni",
+    "empty": "Non fai ancora parte di nessuna organizzazione: creane una per iniziare.",
+    "fields": {
+      "name": "Nome dell'organizzazione"
+    },
+    "roles": {
+      "MODERATOR": "Moderatore",
+      "MEMBER": "Membro",
+      "GUEST": "Ospite"
+    },
+    "create": {
+      "title": "Nuova organizzazione",
+      "submit": "Crea organizzazione",
+      "done": "Organizzazione \"{{name}}\" creata: ne sei il moderatore"
+    },
+    "detail": {
+      "back": "Tutte le organizzazioni",
+      "yourRole": "Il tuo ruolo: {{role}}"
+    },
+    "settings": {
+      "title": "Impostazioni",
+      "submit": "Rinomina",
+      "saved": "Organizzazione rinominata"
+    },
+    "members": {
+      "title": "Membri",
+      "you": "tu",
+      "role": "Ruolo",
+      "roleOf": "Ruolo di {{name}}",
+      "roleChanged": "Ruolo di {{name}} aggiornato",
+      "remove": "Rimuovi",
+      "removeLabel": "Rimuovi {{name}}",
+      "removeTitle": "Rimuovere il membro?",
+      "removeText": "{{name}} non avrà più accesso a {{org}}. I task assegnati a questa persona resteranno senza assegnatario.",
+      "leave": "Lascia l'organizzazione",
+      "leaveTitle": "Lasciare l'organizzazione?",
+      "leaveText": "Non avrai più accesso a {{org}}.",
+      "removed": "{{name}} rimosso dall'organizzazione"
+    },
+    "add": {
+      "title": "Aggiungi membri",
+      "text": "Cerca le persone per nome, oppure con il loro indirizzo email completo.",
+      "query": "Nome o email",
+      "role": "Ruolo",
+      "submit": "Cerca",
+      "results": "Risultati della ricerca",
+      "noResults": "Nessuno trovato",
+      "add": "Aggiungi",
+      "addLabel": "Aggiungi {{name}}",
+      "already": "Già membro",
+      "added": "{{name}} aggiunto all'organizzazione"
+    },
+    "delete": {
+      "title": "Elimina organizzazione",
+      "text": "L'eliminazione è definitiva: tutti i progetti, i task e i commenti dell'organizzazione vengono cancellati.",
+      "submit": "Elimina organizzazione",
+      "confirmTitle": "Eliminare \"{{name}}\"?",
+      "confirmText": "Tutti i progetti, i task e i commenti di \"{{name}}\" saranno eliminati. L'operazione non si può annullare.",
+      "done": "Organizzazione \"{{name}}\" eliminata"
+    }
+  },
+  "projects": {
+    "title": "Progetti",
+    "empty": "Questa organizzazione non ha ancora progetti.",
+    "fields": {
+      "name": "Nome del progetto",
+      "description": "Descrizione (facoltativa)"
+    },
+    "create": {
+      "title": "Nuovo progetto",
+      "submit": "Crea progetto",
+      "done": "Progetto \"{{name}}\" creato"
+    },
+    "detail": {
+      "back": "Torna all'organizzazione"
+    },
+    "settings": {
+      "title": "Modifica progetto",
+      "submit": "Salva modifiche",
+      "saved": "Progetto aggiornato"
+    },
+    "delete": {
+      "title": "Elimina progetto",
+      "text": "L'eliminazione è definitiva: tutti i task e i commenti del progetto vengono cancellati.",
+      "submit": "Elimina progetto",
+      "confirmTitle": "Eliminare \"{{name}}\"?",
+      "confirmText": "Tutti i task e i commenti di \"{{name}}\" saranno eliminati. L'operazione non si può annullare.",
+      "done": "Progetto \"{{name}}\" eliminato"
+    }
+  },
   "dataTools": {
     "title": "Import ed export",
     "intro": "Esporta i progetti di un'organizzazione con i loro task, oppure importali da un file.",
@@ -281,6 +375,7 @@
     "edit": "Modifica",
     "create": "Crea",
     "back": "Indietro",
-    "loading": "Caricamento..."
+    "loading": "Caricamento...",
+    "retry": "Riprova"
   }
 }

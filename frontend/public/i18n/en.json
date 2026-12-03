@@ -10,6 +10,7 @@
     "register": "Sign up",
     "logout": "Log out",
     "account": "Account",
+    "organizations": "Organizations",
     "dataTools": "Import / export",
     "profile": "Profile"
   },
@@ -158,6 +159,99 @@
       }
     }
   },
+  "organizations": {
+    "title": "Organizations",
+    "intro": "Organizations are shared workspaces: projects and tasks belong to an organization, and each member has a role in it.",
+    "mine": "My organizations",
+    "empty": "You are not a member of any organization yet: create one to get started.",
+    "fields": {
+      "name": "Organization name"
+    },
+    "roles": {
+      "MODERATOR": "Moderator",
+      "MEMBER": "Member",
+      "GUEST": "Guest"
+    },
+    "create": {
+      "title": "New organization",
+      "submit": "Create organization",
+      "done": "Organization \"{{name}}\" created: you are its moderator"
+    },
+    "detail": {
+      "back": "All organizations",
+      "yourRole": "Your role: {{role}}"
+    },
+    "settings": {
+      "title": "Settings",
+      "submit": "Rename",
+      "saved": "Organization renamed"
+    },
+    "members": {
+      "title": "Members",
+      "you": "you",
+      "role": "Role",
+      "roleOf": "Role of {{name}}",
+      "roleChanged": "Role of {{name}} updated",
+      "remove": "Remove",
+      "removeLabel": "Remove {{name}}",
+      "removeTitle": "Remove member?",
+      "removeText": "{{name}} will no longer have access to {{org}}. Tasks assigned to them become unassigned.",
+      "leave": "Leave organization",
+      "leaveTitle": "Leave the organization?",
+      "leaveText": "You will no longer have access to {{org}}.",
+      "removed": "{{name}} removed from the organization"
+    },
+    "add": {
+      "title": "Add members",
+      "text": "Search people by name, or by their full email address.",
+      "query": "Name or email",
+      "role": "Role",
+      "submit": "Search",
+      "results": "Search results",
+      "noResults": "Nobody found",
+      "add": "Add",
+      "addLabel": "Add {{name}}",
+      "already": "Already a member",
+      "added": "{{name}} added to the organization"
+    },
+    "delete": {
+      "title": "Delete organization",
+      "text": "Deletion is permanent: all projects, tasks and comments of the organization are removed.",
+      "submit": "Delete organization",
+      "confirmTitle": "Delete \"{{name}}\"?",
+      "confirmText": "All projects, tasks and comments of \"{{name}}\" will be deleted. This cannot be undone.",
+      "done": "Organization \"{{name}}\" deleted"
+    }
+  },
+  "projects": {
+    "title": "Projects",
+    "empty": "No projects in this organization yet.",
+    "fields": {
+      "name": "Project name",
+      "description": "Description (optional)"
+    },
+    "create": {
+      "title": "New project",
+      "submit": "Create project",
+      "done": "Project \"{{name}}\" created"
+    },
+    "detail": {
+      "back": "Back to the organization"
+    },
+    "settings": {
+      "title": "Edit project",
+      "submit": "Save changes",
+      "saved": "Project updated"
+    },
+    "delete": {
+      "title": "Delete project",
+      "text": "Deletion is permanent: all tasks and comments of the project are removed.",
+      "submit": "Delete project",
+      "confirmTitle": "Delete \"{{name}}\"?",
+      "confirmText": "All tasks and comments of \"{{name}}\" will be deleted. This cannot be undone.",
+      "done": "Project \"{{name}}\" deleted"
+    }
+  },
   "dataTools": {
     "title": "Import and export",
     "intro": "Export an organization's projects with their tasks, or import them from a file.",
@@ -281,6 +375,7 @@
     "edit": "Edit",
     "create": "Create",
     "back": "Back",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "retry": "Try again"
   }
 }

@@ -1,7 +1,11 @@
 import { HttpClient, HttpEvent } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { User } from './models';
+import { User, UserSearchResult } from './models';
+
+// Same limits as SearchUsersQueryDto in the backend.
+export const USER_SEARCH_MIN = 2;
+export const USER_SEARCH_MAX = 254;
 
 export interface UpdateProfileRequest {
   displayName?: string;
@@ -34,5 +38,11 @@ export class UsersApi {
 
   deleteMe(): Observable<void> {
     return this.http.delete<void>('/api/users/me');
+  }
+
+  // With an "@" the backend looks for that exact email, otherwise for names containing the text.
+  // At most 20 results, never the current user.
+  searchUsers(q: string): Observable<UserSearchResult[]> {
+    return this.http.get<UserSearchResult[]>('/api/users/search', { params: { q } });
   }
 }
