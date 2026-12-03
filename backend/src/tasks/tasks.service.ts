@@ -43,8 +43,8 @@ export class TasksService {
       const last = await tx.task.aggregate({ where: { projectId, status }, _max: { position: true } });
       return tx.task.create({ data: { ...input, projectId, status, position: (last._max.position ?? -1) + 1 } });
     });
-    this.events.emit('task.created', { actorId, orgId, entityId: task.id });
-    if (task.assigneeId) this.events.emit('task.assigned', { actorId, orgId, entityId: task.id, assigneeId: task.assigneeId });
+    this.events.emit('task.created', { actorId, orgId, projectId, entityId: task.id });
+    if (task.assigneeId) this.events.emit('task.assigned', { actorId, orgId, projectId, entityId: task.id, assigneeId: task.assigneeId });
     return task;
   }
 
@@ -73,9 +73,9 @@ export class TasksService {
     if (changes.assigneeId) await this.assertCanBeAssigned(orgId, changes.assigneeId);
     const previous = await this.get(orgId, projectId, taskId);
     const task = await this.updateIfVersion(this.prisma, orgId, projectId, taskId, version, changes);
-    this.events.emit('task.updated', { actorId, orgId, entityId: taskId });
+    this.events.emit('task.updated', { actorId, orgId, projectId, entityId: taskId });
     if (changes.assigneeId && changes.assigneeId !== previous.assigneeId) {
-      this.events.emit('task.assigned', { actorId, orgId, entityId: taskId, assigneeId: changes.assigneeId });
+      this.events.emit('task.assigned', { actorId, orgId, projectId, entityId: taskId, assigneeId: changes.assigneeId });
     }
     return task;
   }
@@ -107,7 +107,7 @@ export class TasksService {
       }
       return { task: moved, from: current.status };
     });
-    this.events.emit('task.moved', { actorId, orgId, entityId: taskId, from, to: task.status });
+    this.events.emit('task.moved', { actorId, orgId, projectId, entityId: taskId, from, to: task.status });
     return task;
   }
 
@@ -118,7 +118,7 @@ export class TasksService {
       if (hasPrismaCode(error, 'P2025')) throw taskNotFound();
       throw error;
     }
-    this.events.emit('task.deleted', { actorId, orgId, entityId: taskId });
+    this.events.emit('task.deleted', { actorId, orgId, projectId, entityId: taskId });
   }
 
   // Writes only if the task still has the version the caller saw, and raises the version by one.

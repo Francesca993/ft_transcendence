@@ -73,7 +73,7 @@ describe('TasksService with PostgreSQL', () => {
     expect(await column(projectId, 'TODO')).toEqual(['first:0', 'second:1']);
     expect(await column(projectId, 'IN_PROGRESS')).toEqual(['doing:0']);
     expect(seen.map((event) => event.name)).toEqual(['task.created', 'task.created', 'task.created']);
-    expect(seen[0]).toEqual({ name: 'task.created', payload: { actorId, orgId, entityId: first.id } });
+    expect(seen[0]).toEqual({ name: 'task.created', payload: { actorId, orgId, projectId, entityId: first.id } });
   });
 
   it('keeps the due date and emits task.assigned when it is created with a member of the organization as assignee', async () => {
@@ -85,8 +85,8 @@ describe('TasksService with PostgreSQL', () => {
 
     expect(task).toMatchObject({ assigneeId: member.id, dueDate });
     expect(seen).toEqual([
-      { name: 'task.created', payload: { actorId, orgId, entityId: task.id } },
-      { name: 'task.assigned', payload: { actorId, orgId, entityId: task.id, assigneeId: member.id } },
+      { name: 'task.created', payload: { actorId, orgId, projectId, entityId: task.id } },
+      { name: 'task.assigned', payload: { actorId, orgId, projectId, entityId: task.id, assigneeId: member.id } },
     ]);
   });
 
@@ -151,8 +151,8 @@ describe('TasksService with PostgreSQL', () => {
     const cleared = await service.update(actorId, orgId, projectId, task.id, 2, { description: null, dueDate: null });
     expect(cleared).toMatchObject({ title: 'two', description: null, dueDate: null, version: 3 });
     expect(seen).toEqual([
-      { name: 'task.updated', payload: { actorId, orgId, entityId: task.id } },
-      { name: 'task.updated', payload: { actorId, orgId, entityId: task.id } },
+      { name: 'task.updated', payload: { actorId, orgId, projectId, entityId: task.id } },
+      { name: 'task.updated', payload: { actorId, orgId, projectId, entityId: task.id } },
     ]);
   });
 
@@ -218,7 +218,7 @@ describe('TasksService with PostgreSQL', () => {
     seen = [];
 
     await service.move(actorId, orgId, projectId, todo.id, 1, { status: 'IN_PROGRESS', position: 1 });
-    expect(seen).toEqual([{ name: 'task.moved', payload: { actorId, orgId, entityId: todo.id, from: 'TODO', to: 'IN_PROGRESS' } }]);
+    expect(seen).toEqual([{ name: 'task.moved', payload: { actorId, orgId, projectId, entityId: todo.id, from: 'TODO', to: 'IN_PROGRESS' } }]);
 
     expect(await column(projectId, 'TODO')).toEqual([]);
     expect(await column(projectId, 'IN_PROGRESS')).toEqual(['doing-1:0', 'todo:1', 'doing-2:2']);
@@ -247,7 +247,7 @@ describe('TasksService with PostgreSQL', () => {
     await service.remove(actorId, orgId, projectId, task.id);
 
     expect(await prisma.task.count({ where: { projectId } })).toBe(0);
-    expect(seen).toEqual([{ name: 'task.deleted', payload: { actorId, orgId, entityId: task.id } }]);
+    expect(seen).toEqual([{ name: 'task.deleted', payload: { actorId, orgId, projectId, entityId: task.id } }]);
     expect(await rejectionCode(service.remove(actorId, orgId, projectId, task.id))).toBe('TASK_NOT_FOUND');
   });
 
