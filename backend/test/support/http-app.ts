@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { JwtService } from '@nestjs/jwt';
-import { Test } from '@nestjs/testing';
+import { Test, type TestingModuleBuilder } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../../src/app.module.js';
 import { configureApp } from '../../src/configure-app.js';
@@ -13,14 +13,14 @@ export interface TestUser {
   token: string;
 }
 
-export async function startApp(label: string) {
+export async function startApp(label: string, configure = (builder: TestingModuleBuilder) => builder) {
   const url = process.env.TEST_DATABASE_URL;
   if (!url || !new URL(url).pathname.endsWith('_test')) {
     throw new Error('TEST_DATABASE_URL must point to a dedicated database whose name ends in _test');
   }
   process.env.DATABASE_URL = url;
 
-  const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
+  const module = await configure(Test.createTestingModule({ imports: [AppModule] })).compile();
   const app = module.createNestApplication();
   configureApp(app);
   await app.init();

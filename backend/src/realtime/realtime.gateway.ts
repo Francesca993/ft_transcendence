@@ -1,47 +1,111 @@
 import { JwtService } from '@nestjs/jwt';
 import {
+  ConnectedSocket,
+  MessageBody,
   type OnGatewayConnection,
   type OnGatewayDisconnect,
   type OnGatewayInit,
+  SubscribeMessage,
   WebSocketGateway,
 } from '@nestjs/websockets';
+import { isUUID } from 'class-validator';
 import type { Server, Socket } from 'socket.io';
+import type { DomainEvent, DomainEvents, EventName } from '../events/domain-events.js';
+import { EventBus } from '../events/event-bus.js';
+import { canInOrg } from '../permissions/permissions.matrix.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { RealtimeService, userRoom } from './realtime.service.js';
+import { RealtimeService } from './realtime.service.js';
+import { boardRoom, isBoard, isInOrg, orgRoom, userRoom } from './rooms.js';
+
+export const MAX_BOARDS_PER_SOCKET = 5;
 
 interface SocketData {
   userId?: string;
   expiry?: NodeJS.Timeout;
 }
 
+export type BoardReply = { ok: true } | { ok: false; code: 'NOT_READY' | 'INVALID_PAYLOAD' | 'PROJECT_NOT_FOUND' | 'TOO_MANY_BOARDS' };
+
+const toOrg = ({ orgId }: { orgId: string }) => orgRoom(orgId);
+const toBoard = ({ orgId, projectId }: { orgId: string; projectId: string }) => boardRoom(orgId, projectId);
+
+const ROUTES: { [N in EventName]: (payload: DomainEvents[N]) => string } = {
+  'organization.created': toOrg,
+  'organization.updated': toOrg,
+  'organization.deleted': toOrg,
+  'member.added': toOrg,
+  'member.removed': toOrg,
+  'project.created': toOrg,
+  'project.updated': toOrg,
+  'project.deleted': toOrg,
+  'task.created': toBoard,
+  'task.updated': toBoard,
+  'task.deleted': toBoard,
+  'task.assigned': toBoard,
+  'task.moved': toBoard,
+  'comment.created': toBoard,
+  'comment.updated': toBoard,
+  'comment.deleted': toBoard,
+};
+
+const roomOf = <N extends EventName>(name: N, payload: DomainEvents[N]) => ROUTES[name](payload);
+
+const refuse = (code: Exclude<BoardReply, { ok: true }>['code']): BoardReply => ({ ok: false, code });
+
+const projectIdOf = (body: unknown) => {
+  const projectId = typeof body === 'object' && body !== null ? (body as { projectId?: unknown }).projectId : undefined;
+  return typeof projectId === 'string' && isUUID(projectId) ? projectId : undefined;
+};
+
 // The browser connects with the access token in `auth.token` and waits for `ready` before relying on the socket.
 // A socket must not outlive the token that opened it, so it is closed when the token expires.
+// Organization rooms follow the memberships on their own, boards are joined by the client.
 @WebSocketGateway()
 export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
+  private server!: Server;
+
   constructor(
     private readonly jwt: JwtService,
     private readonly prisma: PrismaService,
     private readonly realtime: RealtimeService,
+    private readonly events: EventBus,
   ) {}
 
   afterInit(server: Server) {
+    this.server = server;
     this.realtime.attach(server);
+    this.events.onAny((event) => this.relay(event));
   }
 
   async handleConnection(client: Socket) {
     const session = await this.authenticate(client.handshake.auth['token']);
+    // The client may leave during any of these waits, and a closed socket must not join a room or count as online.
+    if (client.disconnected) return;
     if (!session) {
       client.emit('unauthorized');
       client.disconnect(true);
       return;
     }
-    await client.join(userRoom(session.userId));
-    // The client may have left while the token was being checked, and then nothing would mark it offline.
+    const { userId } = session;
+    await client.join(userRoom(userId));
+    const orgIds = await this.orgIdsOf(userId);
     if (client.disconnected) return;
+    await client.join(orgIds.map(orgRoom));
+    // A removal that lands between the read and the join finds no socket to evict, so the memberships are read again.
+    // Only the rooms joined from the first read are checked, since the relay keeps the others right.
+    const current = new Set(await this.orgIdsOf(userId));
+    if (client.disconnected) return;
+    for (const orgId of orgIds) {
+      if (!current.has(orgId)) await client.leave(orgRoom(orgId));
+    }
+    if (!this.realtime.admit(userId, client.id)) {
+      client.emit('too_many_connections');
+      client.disconnect(true);
+      return;
+    }
     const data = client.data as SocketData;
-    data.userId = session.userId;
+    data.userId = userId;
     data.expiry = setTimeout(() => client.disconnect(true), session.expiresAt - Date.now());
-    this.realtime.connected(session.userId, client.id);
     client.emit('ready');
   }
 
@@ -49,6 +113,74 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
     const { userId, expiry } = client.data as SocketData;
     clearTimeout(expiry);
     if (userId) this.realtime.disconnected(userId, client.id);
+  }
+
+  @SubscribeMessage('board:join')
+  async joinBoard(@ConnectedSocket() client: Socket, @MessageBody() body: unknown): Promise<BoardReply> {
+    const { userId } = client.data as SocketData;
+    if (!userId) return refuse('NOT_READY');
+    const projectId = projectIdOf(body);
+    if (!projectId) return refuse('INVALID_PAYLOAD');
+    const orgId = await this.boardOrgOf(userId, projectId);
+    if (client.disconnected) return refuse('NOT_READY');
+    if (!orgId) return refuse('PROJECT_NOT_FOUND');
+    const room = boardRoom(orgId, projectId);
+    if (!client.rooms.has(room) && [...client.rooms].filter(isBoard).length >= MAX_BOARDS_PER_SOCKET) {
+      return refuse('TOO_MANY_BOARDS');
+    }
+    await client.join(room);
+    // Same race as at connection time, with the removal arriving between the check and the join.
+    if ((await this.boardOrgOf(userId, projectId)) !== orgId) {
+      await client.leave(room);
+      return refuse('PROJECT_NOT_FOUND');
+    }
+    return { ok: true };
+  }
+
+  @SubscribeMessage('board:leave')
+  async leaveBoard(@ConnectedSocket() client: Socket, @MessageBody() body: unknown): Promise<BoardReply> {
+    if (!(client.data as SocketData).userId) return refuse('NOT_READY');
+    const projectId = projectIdOf(body);
+    if (!projectId) return refuse('INVALID_PAYLOAD');
+    for (const room of client.rooms) {
+      if (room.endsWith(`:project:${projectId}`)) await client.leave(room);
+    }
+    return { ok: true };
+  }
+
+  // Runs without awaiting so that rooms change and events go out in the order the services emitted them.
+  private relay(event: DomainEvent) {
+    if (event.name === 'organization.created') this.server.in(userRoom(event.payload.actorId)).socketsJoin(orgRoom(event.payload.orgId));
+    if (event.name === 'member.added') this.server.in(userRoom(event.payload.userId)).socketsJoin(orgRoom(event.payload.orgId));
+
+    this.server.to(roomOf(event.name, event.payload)).emit(event.name, event.payload);
+
+    if (event.name === 'member.removed') this.leaveOrg(userRoom(event.payload.userId), event.payload.orgId);
+    if (event.name === 'organization.deleted') this.leaveOrg(orgRoom(event.payload.orgId), event.payload.orgId);
+    if (event.name === 'project.deleted') this.server.socketsLeave(boardRoom(event.payload.orgId, event.payload.entityId));
+  }
+
+  private leaveOrg(room: string, orgId: string) {
+    for (const socketId of this.server.sockets.adapter.rooms.get(room) ?? []) {
+      const socket = this.server.sockets.sockets.get(socketId);
+      if (!socket) continue;
+      for (const joined of socket.rooms) {
+        if (isInOrg(joined, orgId)) void socket.leave(joined);
+      }
+    }
+  }
+
+  private async orgIdsOf(userId: string) {
+    const memberships = await this.prisma.membership.findMany({ where: { userId }, select: { orgId: true } });
+    return memberships.map(({ orgId }) => orgId);
+  }
+
+  private async boardOrgOf(userId: string, projectId: string) {
+    const membership = await this.prisma.membership.findFirst({
+      where: { userId, org: { projects: { some: { id: projectId } } } },
+      select: { orgId: true, role: true },
+    });
+    return membership && canInOrg(membership.role, 'task:read') ? membership.orgId : undefined;
   }
 
   private async authenticate(token: unknown) {

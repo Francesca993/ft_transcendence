@@ -1,27 +1,34 @@
 import { Logger } from '@nestjs/common';
 import type { Server } from 'socket.io';
-import { RealtimeService } from './realtime.service.js';
+import { MAX_CONNECTIONS_PER_USER, RealtimeService } from './realtime.service.js';
 
-const settle = () => new Promise((resolve) => setImmediate(resolve));
+const DELAY = 5_000;
 
 describe('RealtimeService', () => {
   let realtime: RealtimeService;
   let changes: [string, boolean][];
 
   beforeEach(() => {
-    realtime = new RealtimeService();
+    vi.useFakeTimers();
+    realtime = new RealtimeService(DELAY);
     changes = [];
     realtime.onPresenceChange((userId, online) => void changes.push([userId, online]));
   });
 
-  it('keeps a user online until the last of their tabs closes', async () => {
-    realtime.connected('u1', 'tab-a');
-    realtime.connected('u1', 'tab-b');
+  afterEach(() => {
+    realtime.onModuleDestroy();
+    vi.useRealTimers();
+  });
+
+  it('keeps a user online until the last of their tabs closes, and a little longer', async () => {
+    realtime.admit('u1', 'tab-a');
+    realtime.admit('u1', 'tab-b');
     realtime.disconnected('u1', 'tab-a');
+    realtime.disconnected('u1', 'tab-b');
+    await vi.advanceTimersByTimeAsync(DELAY - 1);
     expect(realtime.isOnline('u1')).toBe(true);
 
-    realtime.disconnected('u1', 'tab-b');
-    await settle();
+    await vi.advanceTimersByTimeAsync(1);
 
     expect(realtime.isOnline('u1')).toBe(false);
     expect(changes).toEqual([
@@ -30,19 +37,48 @@ describe('RealtimeService', () => {
     ]);
   });
 
-  it('ignores a socket it does not know', async () => {
-    realtime.connected('u1', 'tab-a');
-    realtime.disconnected('u1', 'unknown');
-    realtime.disconnected('u2', 'tab-a');
-    await settle();
+  it('says nothing when the user comes back before the delay, as after a reload', async () => {
+    realtime.admit('u1', 'tab-a');
+    realtime.disconnected('u1', 'tab-a');
+    await vi.advanceTimersByTimeAsync(DELAY / 2);
+    realtime.admit('u1', 'tab-b');
+    await vi.advanceTimersByTimeAsync(DELAY * 2);
 
     expect(realtime.isOnline('u1')).toBe(true);
     expect(changes).toEqual([['u1', true]]);
   });
 
+  it('ignores a socket it does not know', async () => {
+    realtime.admit('u1', 'tab-a');
+    realtime.disconnected('u1', 'unknown');
+    realtime.disconnected('u2', 'tab-a');
+    await vi.advanceTimersByTimeAsync(DELAY);
+
+    expect(realtime.isOnline('u1')).toBe(true);
+    expect(changes).toEqual([['u1', true]]);
+  });
+
+  it('refuses a connection beyond the limit of a user without touching the others', () => {
+    for (let tab = 0; tab < MAX_CONNECTIONS_PER_USER; tab += 1) expect(realtime.admit('u1', `tab-${tab}`)).toBe(true);
+
+    expect(realtime.admit('u1', 'one-too-many')).toBe(false);
+    expect(realtime.admit('u2', 'tab-0')).toBe(true);
+    realtime.disconnected('u1', 'tab-0');
+    expect(realtime.admit('u1', 'one-too-many')).toBe(true);
+  });
+
+  it('drops the pending announcements when the module stops', async () => {
+    realtime.admit('u1', 'tab-a');
+    realtime.disconnected('u1', 'tab-a');
+    realtime.onModuleDestroy();
+    await vi.advanceTimersByTimeAsync(DELAY);
+
+    expect(changes).toEqual([['u1', true]]);
+  });
+
   it('tells which of some users are online', () => {
-    realtime.connected('u1', 'a');
-    realtime.connected('u3', 'b');
+    realtime.admit('u1', 'a');
+    realtime.admit('u3', 'b');
 
     expect(realtime.onlineAmong(['u1', 'u2', 'u3'])).toEqual(['u1', 'u3']);
   });
@@ -55,8 +91,8 @@ describe('RealtimeService', () => {
     });
     realtime.onPresenceChange(after);
 
-    realtime.connected('u1', 'a');
-    await settle();
+    realtime.admit('u1', 'a');
+    await vi.advanceTimersByTimeAsync(0);
 
     expect(after).toHaveBeenCalledWith('u1', true);
     expect(logged).toHaveBeenCalledOnce();
