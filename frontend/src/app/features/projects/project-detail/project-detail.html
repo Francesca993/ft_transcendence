@@ -1,0 +1,88 @@
+<section class="project-page">
+  <a mat-button class="back" [routerLink]="['/organizations', orgId()]">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    {{ organization()?.name ?? ('projects.detail.back' | transloco) }}
+  </a>
+
+  @if (project(); as current) {
+    <header class="title">
+      <h1>{{ current.name }}</h1>
+      @if (current.description) {
+        <p class="description">{{ current.description }}</p>
+      }
+    </header>
+
+    @if (can('project:update')) {
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>
+            <h2>{{ 'projects.settings.title' | transloco }}</h2>
+          </mat-card-title>
+        </mat-card-header>
+        @if (saving()) {
+          <mat-progress-bar mode="indeterminate" />
+        }
+        <mat-card-content>
+          <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'projects.fields.name' | transloco }}</mat-label>
+              <input matInput formControlName="name" [maxlength]="nameMax" required />
+              @if (form.controls.name.hasError('maxlength')) {
+                <mat-error>{{ 'validation.maxLength' | transloco: { max: nameMax } }}</mat-error>
+              } @else {
+                <mat-error>{{ 'validation.required' | transloco }}</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'projects.fields.description' | transloco }}</mat-label>
+              <textarea matInput formControlName="description" rows="4" [maxlength]="descriptionMax"></textarea>
+              <mat-error>{{ 'validation.maxLength' | transloco: { max: descriptionMax } }}</mat-error>
+            </mat-form-field>
+            @if (saveErrorKey(); as key) {
+              <p class="form-error" role="alert">{{ key | transloco }}</p>
+            }
+            <div>
+              <button mat-flat-button type="submit" [disabled]="saving() || form.pristine">
+                {{ 'projects.settings.submit' | transloco }}
+              </button>
+            </div>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    }
+
+    @if (can('project:delete')) {
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>
+            <h2>{{ 'projects.delete.title' | transloco }}</h2>
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p>{{ 'projects.delete.text' | transloco }}</p>
+        </mat-card-content>
+        <mat-card-actions>
+          <button
+            mat-flat-button
+            type="button"
+            class="danger delete"
+            [disabled]="deleting()"
+            (click)="deleteProject()"
+          >
+            <mat-icon aria-hidden="true">delete_forever</mat-icon>
+            {{ 'projects.delete.submit' | transloco }}
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    }
+  } @else if (loadErrorKey(); as key) {
+    <div class="form-error" role="alert">
+      <p>{{ key | transloco }}</p>
+      <button mat-stroked-button type="button" (click)="load()">
+        {{ 'common.retry' | transloco }}
+      </button>
+    </div>
+  } @else {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'common.loading' | transloco" />
+  }
+</section>

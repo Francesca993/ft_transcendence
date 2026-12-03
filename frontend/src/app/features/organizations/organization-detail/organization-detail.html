@@ -1,0 +1,220 @@
+<section class="organization">
+  <a mat-button class="back" routerLink="/organizations">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    {{ 'organizations.detail.back' | transloco }}
+  </a>
+
+  @if (organization(); as org) {
+    <header class="title">
+      <h1>{{ org.name }}</h1>
+      @if (myRole(); as role) {
+        <p class="role">
+          {{ 'organizations.detail.yourRole' | transloco: { role: ('organizations.roles.' + role | transloco) } }}
+        </p>
+      }
+    </header>
+
+    @if (working()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    <app-project-list [orgId]="org.id" [role]="myRole()" />
+
+    @if (can('organization:update')) {
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>
+            <h2>{{ 'organizations.settings.title' | transloco }}</h2>
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <form class="rename" [formGroup]="renameForm" (ngSubmit)="rename()" novalidate>
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'organizations.fields.name' | transloco }}</mat-label>
+              <input matInput formControlName="name" [maxlength]="nameMax" required />
+              @if (renameForm.controls.name.hasError('maxlength')) {
+                <mat-error>{{ 'validation.maxLength' | transloco: { max: nameMax } }}</mat-error>
+              } @else {
+                <mat-error>{{ 'validation.required' | transloco }}</mat-error>
+              }
+            </mat-form-field>
+            @if (renameErrorKey(); as key) {
+              <p class="form-error" role="alert">{{ key | transloco }}</p>
+            }
+            <div>
+              <button mat-flat-button type="submit" [disabled]="working() || renameForm.pristine">
+                {{ 'organizations.settings.submit' | transloco }}
+              </button>
+            </div>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    }
+
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>
+          <h2>{{ 'organizations.members.title' | transloco }}</h2>
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <ul class="members" [attr.aria-label]="'organizations.members.title' | transloco">
+          @for (member of members() ?? []; track member.userId) {
+            <li class="member">
+              <app-avatar [userId]="member.userId" [version]="member.avatarUrl" [size]="40" />
+              <span class="name">
+                {{ member.displayName }}
+                @if (member.userId === myId()) {
+                  <span class="you">({{ 'organizations.members.you' | transloco }})</span>
+                }
+              </span>
+              @if (can('member:update')) {
+                <mat-form-field appearance="outline" class="role-field" subscriptSizing="dynamic">
+                  <mat-label>{{ 'organizations.members.role' | transloco }}</mat-label>
+                  <select
+                    matNativeControl
+                    [value]="member.role"
+                    [disabled]="working()"
+                    [attr.aria-label]="'organizations.members.roleOf' | transloco: { name: member.displayName }"
+                    (change)="changeRole(member, $any($event.target).value)"
+                  >
+                    @for (role of roles; track role) {
+                      <option [value]="role" [selected]="role === member.role">
+                        {{ 'organizations.roles.' + role | transloco }}
+                      </option>
+                    }
+                  </select>
+                </mat-form-field>
+              } @else {
+                <span class="role">{{ 'organizations.roles.' + member.role | transloco }}</span>
+              }
+              @if (can('member:remove')) {
+                <button
+                  mat-icon-button
+                  type="button"
+                  class="remove"
+                  [disabled]="working()"
+                  [attr.aria-label]="
+                    (member.userId === myId() ? 'organizations.members.leave' : 'organizations.members.removeLabel')
+                      | transloco: { name: member.displayName }
+                  "
+                  (click)="removeMember(member)"
+                >
+                  <mat-icon aria-hidden="true">{{ member.userId === myId() ? 'logout' : 'person_remove' }}</mat-icon>
+                </button>
+              }
+            </li>
+          }
+        </ul>
+      </mat-card-content>
+    </mat-card>
+
+    @if (can('member:add')) {
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>
+            <h2>{{ 'organizations.add.title' | transloco }}</h2>
+          </mat-card-title>
+        </mat-card-header>
+        @if (searching()) {
+          <mat-progress-bar mode="indeterminate" />
+        }
+        <mat-card-content>
+          <p class="hint">{{ 'organizations.add.text' | transloco }}</p>
+          <form class="search" [formGroup]="searchForm" (ngSubmit)="search()" novalidate role="search">
+            <mat-form-field appearance="outline" class="query">
+              <mat-label>{{ 'organizations.add.query' | transloco }}</mat-label>
+              <input matInput formControlName="q" type="search" [maxlength]="searchMax" required />
+              @if (searchForm.controls.q.hasError('maxlength')) {
+                <mat-error>{{ 'validation.maxLength' | transloco: { max: searchMax } }}</mat-error>
+              } @else {
+                <mat-error>{{ 'validation.minLength' | transloco: { min: searchMin } }}</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="new-role">
+              <mat-label>{{ 'organizations.add.role' | transloco }}</mat-label>
+              <select matNativeControl formControlName="role">
+                @for (role of roles; track role) {
+                  <option [value]="role">{{ 'organizations.roles.' + role | transloco }}</option>
+                }
+              </select>
+            </mat-form-field>
+            <div>
+              <button mat-stroked-button type="submit" [disabled]="searching()">
+                <mat-icon aria-hidden="true">search</mat-icon>
+                {{ 'organizations.add.submit' | transloco }}
+              </button>
+            </div>
+          </form>
+
+          @if (searchErrorKey(); as key) {
+            <p class="form-error" role="alert">{{ key | transloco }}</p>
+          }
+          @if (results(); as users) {
+            @if (users.length === 0) {
+              <p class="empty" role="status">{{ 'organizations.add.noResults' | transloco }}</p>
+            } @else {
+              <ul class="results" [attr.aria-label]="'organizations.add.results' | transloco">
+                @for (user of users; track user.id) {
+                  <li class="member">
+                    <app-avatar [userId]="user.id" [version]="user.avatarUrl" [size]="40" />
+                    <span class="name">{{ user.displayName }}</span>
+                    @if (memberIds().has(user.id)) {
+                      <span class="role">{{ 'organizations.add.already' | transloco }}</span>
+                    } @else {
+                      <button
+                        mat-flat-button
+                        type="button"
+                        class="add"
+                        [disabled]="working()"
+                        [attr.aria-label]="'organizations.add.addLabel' | transloco: { name: user.displayName }"
+                        (click)="addMember(user)"
+                      >
+                        <mat-icon aria-hidden="true">person_add</mat-icon>
+                        {{ 'organizations.add.add' | transloco }}
+                      </button>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          }
+        </mat-card-content>
+      </mat-card>
+    }
+
+    @if (can('organization:delete')) {
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>
+            <h2>{{ 'organizations.delete.title' | transloco }}</h2>
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p>{{ 'organizations.delete.text' | transloco }}</p>
+        </mat-card-content>
+        <mat-card-actions>
+          <button
+            mat-flat-button
+            type="button"
+            class="danger delete"
+            [disabled]="working()"
+            (click)="deleteOrganization()"
+          >
+            <mat-icon aria-hidden="true">delete_forever</mat-icon>
+            {{ 'organizations.delete.submit' | transloco }}
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    }
+  } @else if (loadErrorKey(); as key) {
+    <div class="form-error" role="alert">
+      <p>{{ key | transloco }}</p>
+      <button mat-stroked-button type="button" (click)="load()">
+        {{ 'common.retry' | transloco }}
+      </button>
+    </div>
+  } @else {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'common.loading' | transloco" />
+  }
+</section>
