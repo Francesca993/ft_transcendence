@@ -46,6 +46,8 @@ const ROUTES: { [N in EventName]: (payload: DomainEvents[N]) => string } = {
   'comment.created': toBoard,
   'comment.updated': toBoard,
   'comment.deleted': toBoard,
+  'attachment.created': toBoard,
+  'attachment.deleted': toBoard,
 };
 
 const roomOf = <N extends EventName>(name: N, payload: DomainEvents[N]) => ROUTES[name](payload);

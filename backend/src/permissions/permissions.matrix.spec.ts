@@ -20,6 +20,10 @@ const GRID: Record<OrgAction, [boolean, boolean, boolean]> = {
   'comment:create': [true, true, false],
   'comment:delete-own': [true, true, false],
   'comment:delete': [true, false, false],
+  'attachment:read': [true, true, true],
+  'attachment:create': [true, true, false],
+  'attachment:delete-own': [true, true, false],
+  'attachment:delete': [true, false, false],
   'analytics:read': [true, true, false],
 };
 
