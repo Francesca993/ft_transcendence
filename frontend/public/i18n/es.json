@@ -252,6 +252,23 @@
       "done": "Proyecto \"{{name}}\" eliminado"
     }
   },
+  "board": {
+    "title": "Tablero",
+    "hint": "Arrastra las tareas de una columna a otra, o usa el menú desplegable de cada tarea.",
+    "columns": {
+      "TODO": "Por hacer",
+      "IN_PROGRESS": "En curso",
+      "DONE": "Hecho"
+    },
+    "empty": "Ninguna tarea",
+    "create": {
+      "title": "Título de la nueva tarea",
+      "submit": "Añadir tarea",
+      "done": "Tarea \"{{title}}\" añadida"
+    },
+    "moveLabel": "Mover \"{{title}}\"",
+    "moveTo": "Mover a {{column}}"
+  },
   "dataTools": {
     "title": "Importar y exportar",
     "intro": "Exporta los proyectos de una organización con sus tareas, o impórtalos desde un archivo.",

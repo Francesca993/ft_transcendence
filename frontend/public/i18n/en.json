@@ -252,6 +252,23 @@
       "done": "Project \"{{name}}\" deleted"
     }
   },
+  "board": {
+    "title": "Board",
+    "hint": "Drag tasks from one column to another, or use the drop down menu of each task.",
+    "columns": {
+      "TODO": "To do",
+      "IN_PROGRESS": "In progress",
+      "DONE": "Done"
+    },
+    "empty": "No tasks",
+    "create": {
+      "title": "Title of the new task",
+      "submit": "Add task",
+      "done": "Task \"{{title}}\" added"
+    },
+    "moveLabel": "Move \"{{title}}\"",
+    "moveTo": "Move to {{column}}"
+  },
   "dataTools": {
     "title": "Import and export",
     "intro": "Export an organization's projects with their tasks, or import them from a file.",

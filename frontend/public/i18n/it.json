@@ -252,6 +252,23 @@
       "done": "Progetto \"{{name}}\" eliminato"
     }
   },
+  "board": {
+    "title": "Board",
+    "hint": "Trascina i task da una colonna all'altra, oppure usa il menu a tendina di ogni task.",
+    "columns": {
+      "TODO": "Da fare",
+      "IN_PROGRESS": "In corso",
+      "DONE": "Fatto"
+    },
+    "empty": "Nessun task",
+    "create": {
+      "title": "Titolo del nuovo task",
+      "submit": "Aggiungi task",
+      "done": "Task \"{{title}}\" aggiunto"
+    },
+    "moveLabel": "Sposta \"{{title}}\"",
+    "moveTo": "Sposta in {{column}}"
+  },
   "dataTools": {
     "title": "Import ed export",
     "intro": "Esporta i progetti di un'organizzazione con i loro task, oppure importali da un file.",

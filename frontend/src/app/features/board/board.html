@@ -1,0 +1,96 @@
+<mat-card appearance="outlined">
+  <mat-card-header>
+    <mat-card-title>
+      <h2>{{ 'board.title' | transloco }}</h2>
+    </mat-card-title>
+    @if (canMove()) {
+      <mat-card-subtitle>{{ 'board.hint' | transloco }}</mat-card-subtitle>
+    }
+  </mat-card-header>
+  @if (creating() || moving()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <mat-card-content>
+    @if (canCreate()) {
+      <form class="create" [formGroup]="form" (ngSubmit)="create()" novalidate>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'board.create.title' | transloco }}</mat-label>
+          <input matInput formControlName="title" [maxlength]="titleMax" required />
+          @if (form.controls.title.hasError('maxlength')) {
+            <mat-error>{{ 'validation.maxLength' | transloco: { max: titleMax } }}</mat-error>
+          } @else {
+            <mat-error>{{ 'validation.required' | transloco }}</mat-error>
+          }
+        </mat-form-field>
+        <button mat-flat-button type="submit" [disabled]="creating()">
+          <mat-icon aria-hidden="true">add</mat-icon>
+          {{ 'board.create.submit' | transloco }}
+        </button>
+      </form>
+      @if (createErrorKey(); as key) {
+        <p class="form-error" role="alert">{{ key | transloco }}</p>
+      }
+    }
+
+    @if (tasks()) {
+      <div class="columns" cdkDropListGroup>
+        @for (column of columns(); track column.status) {
+          <section class="column" [attr.aria-labelledby]="'column-' + column.status">
+            <h3 [id]="'column-' + column.status">
+              {{ 'board.columns.' + column.status | transloco }}
+              <span class="count">{{ column.tasks.length }}</span>
+            </h3>
+            <div
+              class="list"
+              role="list"
+              cdkDropList
+              [cdkDropListData]="column.status"
+              [cdkDropListDisabled]="!canMove() || moving()"
+              (cdkDropListDropped)="drop($event)"
+            >
+              @for (task of column.tasks; track task.id) {
+                <div class="task" role="listitem" cdkDrag [cdkDragData]="task">
+                  <span class="task-title">{{ task.title }}</span>
+                  @if (canMove()) {
+                    <button
+                      mat-icon-button
+                      type="button"
+                      class="task-menu"
+                      [matMenuTriggerFor]="moveMenu"
+                      [attr.aria-label]="'board.moveLabel' | transloco: { title: task.title }"
+                    >
+                      <mat-icon aria-hidden="true">more_vert</mat-icon>
+                    </button>
+                    <mat-menu #moveMenu="matMenu">
+                      @for (status of statuses; track status) {
+                        @if (status !== task.status) {
+                          <button mat-menu-item type="button" (click)="moveToEnd(task, status)">
+                            {{
+                              'board.moveTo'
+                                | transloco: { column: ('board.columns.' + status | transloco) }
+                            }}
+                          </button>
+                        }
+                      }
+                    </mat-menu>
+                  }
+                </div>
+              } @empty {
+                <p class="empty">{{ 'board.empty' | transloco }}</p>
+              }
+            </div>
+          </section>
+        }
+      </div>
+    } @else if (loadErrorKey(); as key) {
+      <div class="form-error" role="alert">
+        <p>{{ key | transloco }}</p>
+        <button mat-stroked-button type="button" (click)="load()">
+          {{ 'common.retry' | transloco }}
+        </button>
+      </div>
+    } @else {
+      <mat-progress-bar mode="indeterminate" [attr.aria-label]="'common.loading' | transloco" />
+    }
+  </mat-card-content>
+</mat-card>
