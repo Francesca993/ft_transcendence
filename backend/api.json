@@ -1002,6 +1002,9 @@
           "404": {
             "description": "The task does not exist in this project (TASK_NOT_FOUND)\n\nOrganization not found, or the user is not a member of it"
           },
+          "409": {
+            "description": "The task already has 20 attachments (ATTACHMENT_LIMIT)"
+          },
           "413": {
             "description": "The file is larger than 10 MiB (PAYLOAD_TOO_LARGE)"
           }
@@ -1064,6 +1067,22 @@
         "responses": {
           "200": {
             "description": "The file bytes. Inline unless download=true",
+            "headers": {
+              "X-Content-Type-Options": {
+                "description": "nosniff. The body is user content",
+                "schema": {
+                  "type": "string",
+                  "example": "nosniff"
+                }
+              },
+              "Content-Security-Policy": {
+                "description": "sandbox. The body must not run as a page of this origin",
+                "schema": {
+                  "type": "string",
+                  "example": "sandbox"
+                }
+              }
+            },
             "content": {
               "image/png": {
                 "schema": {

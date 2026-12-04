@@ -1,8 +1,13 @@
+import sharp from 'sharp';
+
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+export const MAX_ATTACHMENTS_PER_TASK = 20;
+const MAX_IMAGE_PIXELS = 20_000_000;
 
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const JPEG = Buffer.from([0xff, 0xd8, 0xff]);
 const PDF = Buffer.from('%PDF-');
+const EOF = Buffer.from('%%EOF');
 const GIF87 = Buffer.from('GIF87a');
 const GIF89 = Buffer.from('GIF89a');
 const RIFF = Buffer.from('RIFF');
@@ -33,6 +38,32 @@ export function attachmentMime(bytes: Buffer): AttachmentMime | undefined {
   return undefined;
 }
 
+// A signature is not enough: an image has to decode, and a PDF has to carry a version and a trailer.
+// Decode failures are a rejected file, not an error in this check.
+export async function loadableAttachment(bytes: Buffer): Promise<AttachmentMime | undefined> {
+  const mime = attachmentMime(bytes);
+  if (!mime) return undefined;
+  if (mime === 'application/pdf') return pdfTrailer(bytes) ? mime : undefined;
+  try {
+    await sharp(bytes, { failOn: 'error', limitInputPixels: MAX_IMAGE_PIXELS, pages: 1, animated: false }).stats();
+    return mime;
+  } catch {
+    return undefined;
+  }
+}
+
+const pdfTrailer = (bytes: Buffer) => {
+  if (bytes.length < 8 || !startsWith(bytes, PDF)) return false;
+  if ((bytes[5] !== 0x31 && bytes[5] !== 0x32) || bytes[6] !== 0x2e) return false;
+  const at = bytes.lastIndexOf(EOF);
+  if (at < 0) return false;
+  for (let index = at + EOF.length; index < bytes.length; index += 1) {
+    const byte = bytes[index];
+    if (byte !== 0x09 && byte !== 0x0a && byte !== 0x0d && byte !== 0x20) return false;
+  }
+  return true;
+};
+
 const takeChars = (value: string, max: number) => {
   let out = '';
   let count = 0;
@@ -44,16 +75,22 @@ const takeChars = (value: string, max: number) => {
   return out;
 };
 
-// Shown to people and put in Content-Disposition. Never used as a path.
+// Shown to people and put in Content-Disposition. The extension is the detected type, never the one in the upload name.
 export function attachmentFileName(original: string, mime: AttachmentMime): string {
+  const suffix = EXTENSION[mime];
   const base = original.replaceAll('\\', '/').split('/').pop() ?? '';
   let cleaned = '';
   for (const char of base) {
     const code = char.codePointAt(0) ?? 0;
     if (code >= 0x20 && code !== 0x7f) cleaned += char;
   }
-  const limited = takeChars(cleaned.trim(), 200);
-  return limited.length > 0 ? limited : `file.${EXTENSION[mime]}`;
+  cleaned = cleaned.trim();
+  const dot = cleaned.lastIndexOf('.');
+  const suffixIsExtension = dot > 0 && /^[A-Za-z0-9]{1,8}$/.test(cleaned.slice(dot + 1));
+  const stem = suffixIsExtension ? cleaned.slice(0, dot) : cleaned;
+  const room = 200 - suffix.length - 1;
+  const limited = takeChars(stem.length > 0 ? stem : 'file', room);
+  return `${limited}.${suffix}`;
 }
 
 export function contentDisposition(kind: 'inline' | 'attachment', fileName: string): string {

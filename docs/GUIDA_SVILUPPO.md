@@ -406,11 +406,11 @@ export class ProjectsController {
 `/api/organizations/:orgId/projects/:projectId/tasks/:taskId/attachments`
 
 - `GET` elenco, dal più vecchio.
-- `POST` multipart, campo `file`. PNG, JPEG, GIF, WebP o PDF, fino a 10 MiB. Il tipo si decide dai magic bytes, non dall'estensione né dal `Content-Type` inviato.
-- `GET :attachmentId/content` restituisce i byte. Senza query è un'anteprima (`Content-Disposition: inline`); `?download=true` forza il download.
-- `DELETE :attachmentId` toglie il file e la riga. Eliminare il task, il progetto o l'organizzazione toglie anche i file di quei task dal disco, dopo il commit.
+- `POST` multipart, campo `file`. PNG, JPEG, GIF, WebP o PDF, fino a 10 MiB e al massimo 20 per task. Il tipo si decide dai magic bytes e poi da una decodifica (immagine) o dal trailer `%%EOF` (PDF), non dall'estensione né dal `Content-Type` inviato. L'estensione del nome mostrato segue il tipo rilevato.
+- `GET :attachmentId/content` restituisce i byte originali. Senza query è un'anteprima (`Content-Disposition: inline`); `?download=true` forza il download. La risposta porta `nosniff` e `Content-Security-Policy: sandbox`.
+- `DELETE :attachmentId` toglie il file e la riga. Eliminare il task, il progetto o l'organizzazione toglie anche i file di quei task dal disco, dopo il commit. Le directory rimaste vuote vengono tolte.
 
-Il file sta in `ATTACHMENT_UPLOAD_DIR/<orgId>/<projectId>/<taskId>/<attachmentId>`. Il percorso non è una colonna: l'id è il nome sul disco.
+Il file sta in `ATTACHMENT_UPLOAD_DIR/<orgId>/<projectId>/<taskId>/<attachmentId>`. Il percorso non è una colonna: l'id è il nome sul disco. I byte passano da `.incoming` e vengono spostati lì solo dopo la riga. All'avvio un file in `.incoming` con riga viene completato, uno senza riga viene cancellato, e un file finale senza riga viene cancellato.
 
 ## 9. Eventi di dominio e registro delle attività
 

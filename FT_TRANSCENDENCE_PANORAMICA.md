@@ -138,7 +138,7 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 
 **Previsto e requisito:** più tipi di file, validazione client/server di tipo/dimensione/formato, storage con controllo accessi, anteprime ove applicabili, avanzamento upload ed eliminazione (**Minor file**). Allegati ai task con controllo dei magic bytes e download riservato ai membri sono scelte concordate. Avatar contribuisce anche al Major utenti.
 
-**Già svolto — avatar:** upload PNG/JPEG fino a 2 MiB, verifica firma e decodifica immagine, conversione PNG, nomi casuali, volume persistente, sostituzione del vecchio file, recupero e avatar predefinito; GET avatar pubblico. **Allegati task — backend fatto:** PNG, JPEG, GIF, WebP e PDF fino a 10 MiB, magic bytes, download e anteprima solo per i membri, cancellazione del file e della riga anche quando spariscono task, progetto o organizzazione. Manca il frontend (avanzamento, anteprima, eliminazione).
+**Già svolto — avatar:** upload PNG/JPEG fino a 2 MiB, verifica firma e decodifica immagine, conversione PNG, nomi casuali, volume persistente, sostituzione del vecchio file, recupero e avatar predefinito; GET avatar pubblico. **Allegati task — backend fatto:** PNG, JPEG, GIF, WebP e PDF fino a 10 MiB e 20 per task; le immagini devono decodificarsi, il PDF deve avere il trailer, l'estensione del nome segue il tipo rilevato; download e anteprima solo per i membri; cancellazione del file e della riga anche quando spariscono task, progetto o organizzazione. Manca il frontend (avanzamento, anteprima, eliminazione).
 
 **Contributrice avatar:** Francesca (`8a5a198`, `cb993e9`, `ac4b6f9`, `01b18bb`). **Allegati:** Antonio.
 

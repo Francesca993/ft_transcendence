@@ -1,12 +1,22 @@
-import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException, PayloadTooLargeException, StreamableFile } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  HttpException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  PayloadTooLargeException,
+  StreamableFile,
+} from '@nestjs/common';
 import { taskNotFound } from '../common/domain-errors.js';
 import { hasPrismaCode } from '../common/prisma-errors.js';
 import { EventBus } from '../events/event-bus.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { canInOrg } from '../permissions/permissions.matrix.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { MAX_ATTACHMENT_BYTES, attachmentFileName, attachmentMime, contentDisposition } from './attachment-types.js';
-import { AttachmentStorage } from './attachment-storage.js';
+import { AttachmentStorage, type PlacedAttachment } from './attachment-storage.js';
+import { MAX_ATTACHMENT_BYTES, MAX_ATTACHMENTS_PER_TASK, attachmentFileName, contentDisposition, loadableAttachment } from './attachment-types.js';
 
 const attachmentNotFound = () => new NotFoundException({ code: 'ATTACHMENT_NOT_FOUND', message: 'Attachment not found' });
 
@@ -33,6 +43,20 @@ export class AttachmentsService {
     private readonly storage: AttachmentStorage,
   ) {}
 
+  // Called from main, before listen. Not OnModuleInit: generating the OpenAPI document also builds the app.
+  async recover(): Promise<void> {
+    const rows = await this.prisma.attachment.findMany({
+      select: { id: true, task: { select: { id: true, project: { select: { id: true, orgId: true } } } } },
+    });
+    const placed: PlacedAttachment[] = rows.map((row) => ({
+      id: row.id,
+      taskId: row.task.id,
+      projectId: row.task.project.id,
+      orgId: row.task.project.orgId,
+    }));
+    await this.storage.reconcile(placed);
+  }
+
   async list(orgId: string, projectId: string, taskId: string) {
     await this.assertTask(orgId, projectId, taskId);
     return this.prisma.attachment.findMany({
@@ -49,7 +73,7 @@ export class AttachmentsService {
     if (file.buffer.length > MAX_ATTACHMENT_BYTES) {
       throw new PayloadTooLargeException({ code: 'ATTACHMENT_TOO_LARGE', message: 'Attachment is larger than 10 MiB' });
     }
-    const mimeType = attachmentMime(file.buffer);
+    const mimeType = await loadableAttachment(file.buffer);
     if (!mimeType) {
       throw new BadRequestException({
         code: 'ATTACHMENT_TYPE_NOT_ALLOWED',
@@ -59,16 +83,30 @@ export class AttachmentsService {
     await this.assertTask(orgId, projectId, taskId);
     const id = this.storage.newId();
     const fileName = attachmentFileName(file.originalname ?? '', mimeType);
-    await this.storage.save(orgId, projectId, taskId, id, file.buffer);
+    await this.storage.writeIncoming(id, file.buffer);
+    let inserted = false;
+    let placed = false;
     try {
-      const attachment = await this.prisma.attachment.create({
-        data: { id, taskId, uploaderId: actorId, fileName, mimeType, size: file.buffer.length },
-        select: publicAttachment,
-      });
+      const attachment = await this.insert(actorId, orgId, projectId, taskId, id, fileName, mimeType, file.buffer.length);
+      inserted = true;
+      await this.storage.place(orgId, projectId, taskId, id);
+      placed = true;
+      // The task may have been deleted and its directory removed between the insert and the rename.
+      const still = await this.prisma.attachment.findUnique({ where: { id }, select: { id: true } });
+      if (!still) {
+        await this.storage.removeFile(orgId, projectId, taskId, id);
+        throw taskNotFound();
+      }
       this.events.emit('attachment.created', { actorId, orgId, projectId, taskId, entityId: id });
       return attachment;
     } catch (error) {
-      await this.storage.removeFile(orgId, projectId, taskId, id);
+      if (inserted && !placed) {
+        await this.prisma.attachment.delete({ where: { id } }).catch((deleteError: unknown) => {
+          if (!hasPrismaCode(deleteError, 'P2025')) throw deleteError;
+        });
+      }
+      if (!placed) await this.storage.removeIncoming(id);
+      if (error instanceof HttpException) throw error;
       if (hasPrismaCode(error, 'P2003')) throw taskNotFound();
       throw error;
     }
@@ -112,6 +150,38 @@ export class AttachmentsService {
     }
     this.events.emit('attachment.deleted', { actorId, orgId, projectId, taskId, entityId: attachmentId });
     await this.storage.removeFile(orgId, projectId, taskId, attachmentId);
+  }
+
+  // Holds the task row so two uploads cannot both pass the count, and a delete cannot pass between the count and the insert.
+  private async insert(
+    actorId: string,
+    orgId: string,
+    projectId: string,
+    taskId: string,
+    id: string,
+    fileName: string,
+    mimeType: string,
+    size: number,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const rows = await tx.$queryRaw<{ id: string }[]>`
+        SELECT t.id FROM "Task" t
+        INNER JOIN "Project" p ON p.id = t."projectId"
+        WHERE t.id = ${taskId} AND t."projectId" = ${projectId} AND p."orgId" = ${orgId}
+        FOR UPDATE OF t`;
+      if (rows.length === 0) throw taskNotFound();
+      const count = await tx.attachment.count({ where: { taskId } });
+      if (count >= MAX_ATTACHMENTS_PER_TASK) {
+        throw new ConflictException({
+          code: 'ATTACHMENT_LIMIT',
+          message: `A task can have at most ${MAX_ATTACHMENTS_PER_TASK} attachments`,
+        });
+      }
+      return tx.attachment.create({
+        data: { id, taskId, uploaderId: actorId, fileName, mimeType, size },
+        select: publicAttachment,
+      });
+    });
   }
 
   private async assertTask(orgId: string, projectId: string, taskId: string) {

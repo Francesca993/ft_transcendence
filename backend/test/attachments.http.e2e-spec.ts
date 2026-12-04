@@ -1,19 +1,22 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
+import sharp from 'sharp';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/configure-app.js';
-import { MAX_ATTACHMENT_BYTES } from '../src/files/attachment-types.js';
+import { AttachmentStorage } from '../src/files/attachment-storage.js';
+import { MAX_ATTACHMENT_BYTES, MAX_ATTACHMENTS_PER_TASK } from '../src/files/attachment-types.js';
+import { AttachmentsService } from '../src/files/attachments.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
-const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00]);
-const pdf = Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\n');
+let png: Buffer;
+let pdf: Buffer;
 
 describe('attachment routes with PostgreSQL', () => {
   let app: INestApplication;
@@ -49,6 +52,8 @@ describe('attachment routes with PostgreSQL', () => {
     api().get(url).set(as(actor)).buffer(true);
 
   beforeAll(async () => {
+    png = await sharp({ create: { width: 2, height: 2, channels: 3, background: { r: 255, g: 0, b: 0 } } }).png().toBuffer();
+    pdf = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n');
     const url = process.env.TEST_DATABASE_URL;
     if (!url || !new URL(url).pathname.endsWith('_test')) {
       throw new Error('TEST_DATABASE_URL must point to a dedicated database whose name ends in _test');
@@ -132,7 +137,7 @@ describe('attachment routes with PostgreSQL', () => {
     await api().delete(`${base}/${byMember.id}`).set(as(member)).expect(204);
     await api().delete(`${base}/${byModerator.id}`).set(as(moderator)).expect(204);
     expect(await prisma.attachment.count({ where: { taskId } })).toBe(0);
-    expect(await readdir(join(uploadDir, orgId, projectId, taskId))).toEqual([]);
+    await expect(readdir(join(uploadDir, orgId, projectId, taskId))).rejects.toMatchObject({ code: 'ENOENT' });
   });
 
   it('lets a moderator delete the attachment of a member and removes the file', async () => {
@@ -147,7 +152,7 @@ describe('attachment routes with PostgreSQL', () => {
     await api().delete(`${base}/${created.body.id as string}`).set(as(moderator)).expect(204);
 
     expect(await prisma.attachment.count({ where: { taskId } })).toBe(0);
-    expect(await readdir(join(uploadDir, orgId, projectId, taskId))).toEqual([]);
+    await expect(readdir(join(uploadDir, orgId, projectId, taskId))).rejects.toMatchObject({ code: 'ENOENT' });
   });
 
   it('returns the attachment with its uploader and the detected type, not the declared one', async () => {
@@ -159,7 +164,7 @@ describe('attachment routes with PostgreSQL', () => {
     expect(created.body).toEqual({
       id: expect.any(String),
       taskId,
-      fileName: 'passwd.pdf',
+      fileName: 'passwd.png',
       mimeType: 'image/png',
       size: png.length,
       createdAt: expect.any(String),
@@ -177,6 +182,8 @@ describe('attachment routes with PostgreSQL', () => {
     const inline = await bytesOf(member, url).expect(200);
     expect(inline.headers['content-type']).toMatch(/application\/pdf/);
     expect(inline.headers['content-disposition']).toMatch(/^inline;/);
+    expect(inline.headers['x-content-type-options']).toBe('nosniff');
+    expect(inline.headers['content-security-policy']).toBe('sandbox');
     expect(inline.body).toEqual(pdf);
 
     const download = await bytesOf(member, `${url}?download=true`).expect(200);
@@ -188,7 +195,13 @@ describe('attachment routes with PostgreSQL', () => {
     const member = await makeUser('invalid');
     const { orgId, taskId, base } = await makeTask('invalid', [{ actor: member, role: 'MEMBER' }]);
 
-    for (const bytes of [Buffer.from('<svg></svg>'), Buffer.from('hello'), Buffer.from('%pdf-1.4')]) {
+    for (const bytes of [
+      Buffer.from('<svg></svg>'),
+      Buffer.from('hello'),
+      Buffer.from('%pdf-1.4'),
+      Buffer.from([0xff, 0xd8, 0xff]),
+      Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\n'),
+    ]) {
       const response = await upload(member, base, bytes, 'bad.bin').expect(400);
       expect(response.body).toMatchObject({ statusCode: 400, code: 'ATTACHMENT_TYPE_NOT_ALLOWED' });
     }
@@ -207,6 +220,19 @@ describe('attachment routes with PostgreSQL', () => {
     expect(response.body).toMatchObject({ statusCode: 413, code: 'PAYLOAD_TOO_LARGE' });
     expect(await prisma.attachment.count({ where: { taskId } })).toBe(0);
     await expect(readdir(join(uploadDir, orgId))).rejects.toMatchObject({ code: 'ENOENT' });
+  });
+
+  it('stops at 20 attachments on the same task', async () => {
+    const member = await makeUser('limit');
+    const { taskId, base } = await makeTask('limit', [{ actor: member, role: 'MEMBER' }]);
+
+    for (let index = 0; index < MAX_ATTACHMENTS_PER_TASK; index += 1) {
+      await upload(member, base, png, `n${index}.png`).expect(201);
+    }
+    const over = await upload(member, base, png, 'one-too-many.png').expect(409);
+
+    expect(over.body).toMatchObject({ statusCode: 409, code: 'ATTACHMENT_LIMIT' });
+    expect(await prisma.attachment.count({ where: { taskId } })).toBe(MAX_ATTACHMENTS_PER_TASK);
   });
 
   it('answers 404 TASK_NOT_FOUND and ATTACHMENT_NOT_FOUND for what does not exist in the route', async () => {
@@ -258,6 +284,30 @@ describe('attachment routes with PostgreSQL', () => {
 
     expect(listed.body).toEqual([{ ...created.body, uploader: null }]);
     expect(fetched.body).toEqual(png);
+  });
+
+  it('finishes a file whose row exists and deletes a file whose row does not', async () => {
+    const member = await makeUser('recover');
+    const { orgId, projectId, taskId, base } = await makeTask('recover', [{ actor: member, role: 'MEMBER' }]);
+    const created = await upload(member, base, png, 'kept.png').expect(201);
+    const pending = randomUUID();
+    const dropped = randomUUID();
+    const ghost = randomUUID();
+    await prisma.attachment.create({
+      data: { id: pending, taskId, uploaderId: member.id, fileName: 'pending.png', mimeType: 'image/png', size: png.length },
+    });
+    const storage = app.get(AttachmentStorage);
+    await storage.writeIncoming(pending, png);
+    await storage.writeIncoming(dropped, Buffer.from('dropped'));
+    await mkdir(join(uploadDir, orgId, projectId, taskId), { recursive: true });
+    await writeFile(join(uploadDir, orgId, projectId, taskId, ghost), Buffer.from('ghost'));
+
+    await app.get(AttachmentsService).recover();
+
+    expect(await readFile(join(uploadDir, orgId, projectId, taskId, pending))).toEqual(png);
+    expect(await readFile(join(uploadDir, orgId, projectId, taskId, created.body.id as string))).toEqual(png);
+    await expect(readFile(join(uploadDir, '.incoming', dropped))).rejects.toMatchObject({ code: 'ENOENT' });
+    await expect(readFile(join(uploadDir, orgId, projectId, taskId, ghost))).rejects.toMatchObject({ code: 'ENOENT' });
   });
 
   it('removes the files when the task, the project or the organization is deleted', async () => {

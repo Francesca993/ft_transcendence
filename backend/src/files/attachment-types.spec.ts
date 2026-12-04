@@ -1,4 +1,5 @@
-import { attachmentFileName, attachmentMime, contentDisposition, MAX_ATTACHMENT_BYTES } from './attachment-types.js';
+import sharp from 'sharp';
+import { attachmentFileName, attachmentMime, contentDisposition, loadableAttachment, MAX_ATTACHMENT_BYTES } from './attachment-types.js';
 
 const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00]);
 const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
@@ -43,8 +44,9 @@ describe('attachmentFileName', () => {
     expect(attachmentFileName('scan.png', 'image/png')).toBe('scan.png');
   });
 
-  it('drops directories and control characters', () => {
-    expect(attachmentFileName('../../etc/passwd', 'application/pdf')).toBe('passwd');
+  it('drops directories and control characters and keeps the detected extension', () => {
+    expect(attachmentFileName('../../etc/passwd', 'application/pdf')).toBe('passwd.pdf');
+    expect(attachmentFileName('../../etc/passwd.pdf', 'image/png')).toBe('passwd.png');
     expect(attachmentFileName('a\u0000b\r\n.pdf', 'application/pdf')).toBe('ab.pdf');
   });
 
@@ -53,8 +55,39 @@ describe('attachmentFileName', () => {
     expect(attachmentFileName('../', 'image/png')).toBe('file.png');
   });
 
-  it('keeps at most 200 characters', () => {
-    expect(attachmentFileName(`${'a'.repeat(250)}.png`, 'image/png')).toHaveLength(200);
+  it('keeps at most 200 characters and still ends with the detected extension', () => {
+    const name = attachmentFileName(`${'a'.repeat(250)}.png`, 'image/png');
+    expect(name).toHaveLength(200);
+    expect(name.endsWith('.png')).toBe(true);
+  });
+});
+
+const image = (format: 'png' | 'jpeg' | 'gif' | 'webp') =>
+  sharp({ create: { width: 2, height: 2, channels: 3, background: { r: 10, g: 20, b: 30 } } })
+    .toFormat(format)
+    .toBuffer();
+
+describe('loadableAttachment', () => {
+  it.each(['png', 'jpeg', 'gif', 'webp'] as const)('accepts a %s that decodes', async (format) => {
+    const mime = format === 'jpeg' ? 'image/jpeg' : `image/${format}`;
+    expect(await loadableAttachment(await image(format))).toBe(mime);
+  });
+
+  it('accepts a PDF with a version and a trailer', async () => {
+    expect(await loadableAttachment(Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\n%%EOF\n'))).toBe('application/pdf');
+    expect(await loadableAttachment(Buffer.from('%PDF-2.0\n%%EOF  \n'))).toBe('application/pdf');
+  });
+
+  it.each([
+    ['truncated jpeg', Buffer.from([0xff, 0xd8, 0xff])],
+    ['truncated png', png],
+    ['truncated gif', gif],
+    ['truncated webp', webp],
+    ['pdf without a trailer', pdf],
+    ['pdf with junk after the trailer', Buffer.from('%PDF-1.4\n%%EOF\nX')],
+    ['pdf with an unsupported version', Buffer.from('%PDF-9.0\n%%EOF\n')],
+  ] as const)('rejects a %s', async (_label, bytes) => {
+    expect(await loadableAttachment(bytes)).toBeUndefined();
   });
 });
 
