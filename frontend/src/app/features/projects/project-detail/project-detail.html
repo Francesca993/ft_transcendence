@@ -12,6 +12,7 @@
       }
     </header>
 
+    <app-board [orgId]="orgId()" [projectId]="current.id" [role]="organization()?.role ?? null" />
     @if (can('project:update')) {
       <mat-card appearance="outlined">
         <mat-card-header>

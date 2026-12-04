@@ -17,9 +17,11 @@ import { canInOrg, OrgAction } from '../../../core/auth/permissions';
 import { Session } from '../../../core/auth/session';
 import { ConfirmDialog, ConfirmDialogData } from '../../../shared/ui/confirm-dialog/confirm-dialog';
 import { Notifier } from '../../../shared/ui/notifier';
+import { Board } from '../../board/board';
 
 @Component({
   imports: [
+    Board,
     ReactiveFormsModule,
     RouterLink,
     MatButtonModule,
