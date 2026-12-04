@@ -64,6 +64,8 @@ describe('toActivityRecord', () => {
       'comment.created': comment,
       'comment.updated': comment,
       'comment.deleted': comment,
+      'attachment.created': comment,
+      'attachment.deleted': comment,
       'member.added': member,
       'member.removed': member,
     };

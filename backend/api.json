@@ -870,6 +870,336 @@
         ]
       }
     },
+    "/api/organizations/{orgId}/projects/{projectId}/tasks/{taskId}/attachments": {
+      "get": {
+        "operationId": "AttachmentsController_list",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "taskId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AttachmentDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired access token"
+          },
+          "403": {
+            "description": "The role of the user in the organization does not allow this action"
+          },
+          "404": {
+            "description": "The task does not exist in this project (TASK_NOT_FOUND)\n\nOrganization not found, or the user is not a member of it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Attachments"
+        ]
+      },
+      "post": {
+        "operationId": "AttachmentsController_create",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "taskId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing file or type not allowed (ATTACHMENT_REQUIRED, ATTACHMENT_TYPE_NOT_ALLOWED)"
+          },
+          "401": {
+            "description": "Missing, invalid or expired access token"
+          },
+          "403": {
+            "description": "The role of the user in the organization does not allow this action"
+          },
+          "404": {
+            "description": "The task does not exist in this project (TASK_NOT_FOUND)\n\nOrganization not found, or the user is not a member of it"
+          },
+          "409": {
+            "description": "The task already has 20 attachments (ATTACHMENT_LIMIT)"
+          },
+          "413": {
+            "description": "The file is larger than 10 MiB (PAYLOAD_TOO_LARGE)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Attachments"
+        ]
+      }
+    },
+    "/api/organizations/{orgId}/projects/{projectId}/tasks/{taskId}/attachments/{attachmentId}/content": {
+      "get": {
+        "operationId": "AttachmentsController_content",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "taskId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "attachmentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "download",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file bytes. Inline unless download=true",
+            "headers": {
+              "X-Content-Type-Options": {
+                "description": "nosniff. The body is user content",
+                "schema": {
+                  "type": "string",
+                  "example": "nosniff"
+                }
+              },
+              "Content-Security-Policy": {
+                "description": "sandbox. The body must not run as a page of this origin",
+                "schema": {
+                  "type": "string",
+                  "example": "sandbox"
+                }
+              }
+            },
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/gif": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query (VALIDATION_ERROR)"
+          },
+          "401": {
+            "description": "Missing, invalid or expired access token"
+          },
+          "403": {
+            "description": "The role of the user in the organization does not allow this action"
+          },
+          "404": {
+            "description": "The task or the attachment does not exist here (TASK_NOT_FOUND, ATTACHMENT_NOT_FOUND)\n\nOrganization not found, or the user is not a member of it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Attachments"
+        ]
+      }
+    },
+    "/api/organizations/{orgId}/projects/{projectId}/tasks/{taskId}/attachments/{attachmentId}": {
+      "delete": {
+        "operationId": "AttachmentsController_remove",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "taskId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "attachmentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Attachment deleted"
+          },
+          "401": {
+            "description": "Missing, invalid or expired access token"
+          },
+          "403": {
+            "description": "The role of the user in the organization does not allow this action"
+          },
+          "404": {
+            "description": "The task or the attachment does not exist here (TASK_NOT_FOUND, ATTACHMENT_NOT_FOUND)\n\nOrganization not found, or the user is not a member of it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Attachments"
+        ]
+      }
+    },
     "/api/organizations/{orgId}/projects": {
       "get": {
         "operationId": "ProjectsController_list",
@@ -2401,6 +2731,63 @@
         },
         "required": [
           "role"
+        ]
+      },
+      "AttachmentUploaderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "displayName"
+        ]
+      },
+      "AttachmentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "size": {
+            "type": "number"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "uploader": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AttachmentUploaderDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "taskId",
+          "fileName",
+          "mimeType",
+          "size",
+          "createdAt",
+          "uploader"
         ]
       },
       "ProjectDto": {

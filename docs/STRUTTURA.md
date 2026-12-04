@@ -86,7 +86,7 @@ File in radice:
     - `projects/` — CRUD progetti.
     - `tasks/` — CRUD task, assegnazione, stato, ordinamento (`position`) e `version` per l'optimistic locking.
     - `comments/` — Commenti sui task.
-    - `files/` — Upload, download ed eliminazione di allegati e avatar; validazione di tipo, dimensione e magic bytes; storage su volume, accesso solo tramite backend.
+    - `files/` — Allegati dei task: upload, download, anteprima ed eliminazione; validazione di tipo, dimensione e magic bytes; storage su volume, accesso solo tramite backend. L'avatar resta in `users/`.
     - `search/` — Ricerca avanzata con filtri, ordinamento e paginazione.
     - `notifications/` — Persistenza e consegna delle notifiche a partire dagli eventi di dominio.
     - `realtime/` — Gateway Socket.IO: autenticazione dell'handshake con il token di accesso (`auth.token`), stanze per utente, per organizzazione (seguono le membership) e per board (aperte dal client con `board:join`), inoltro degli eventi di dominio, presenza online. Gli altri moduli lo usano tramite `RealtimeService`.

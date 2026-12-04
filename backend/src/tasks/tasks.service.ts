@@ -4,6 +4,7 @@ import { hasPrismaCode } from '../common/prisma-errors.js';
 import { EventBus } from '../events/event-bus.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { TaskStatus } from '../generated/prisma/enums.js';
+import { AttachmentStorage } from '../files/attachment-storage.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 export interface TaskInput {
@@ -32,6 +33,7 @@ export class TasksService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly events: EventBus,
+    private readonly attachments: AttachmentStorage,
   ) {}
 
   // The new task goes at the end of its column (status, TODO by default).
@@ -119,6 +121,7 @@ export class TasksService {
       throw error;
     }
     this.events.emit('task.deleted', { actorId, orgId, projectId, entityId: taskId });
+    await this.attachments.removeTask(orgId, projectId, taskId);
   }
 
   // Writes only if the task still has the version the caller saw, and raises the version by one.

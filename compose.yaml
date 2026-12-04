@@ -42,6 +42,20 @@ services:
         chown -R 1000:1000 /avatars
         chmod 750 /avatars
 
+  attachment-init:
+    image: alpine:3.21
+    restart: "no"
+    user: "0:0"
+    volumes:
+      - attachment-data:/attachments
+    command:
+      - sh
+      - -c
+      - |
+        mkdir -p /attachments
+        chown -R 1000:1000 /attachments
+        chmod 750 /attachments
+
   backend:
     build: ./backend
     restart: unless-stopped
@@ -58,12 +72,15 @@ services:
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
       AVATAR_UPLOAD_DIR: /app/uploads/avatars
       DEFAULT_AVATAR_PATH: /app/assets/avatars/default.png
+      ATTACHMENT_UPLOAD_DIR: /app/uploads/attachments
     depends_on:
       db:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
       avatar-init:
+        condition: service_completed_successfully
+      attachment-init:
         condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
@@ -72,6 +89,7 @@ services:
       retries: 10
     volumes:
       - avatar-data:/app/uploads/avatars
+      - attachment-data:/app/uploads/attachments
 
   gateway:
     build:
@@ -94,3 +112,4 @@ services:
 volumes:
   db-data:
   avatar-data:
+  attachment-data:

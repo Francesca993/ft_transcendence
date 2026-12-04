@@ -399,7 +399,18 @@ export class ProjectsController {
 - Una route che usa il guard senza `@OrgPermission(...)` risponde `500`: è un errore di configurazione, non un permesso mancante.
 - `@CurrentUser()` (in `backend/src/auth/decorators/`) restituisce l'id dell'utente autenticato.
 - Il servizio non decide chi può fare cosa: cerca sempre la risorsa insieme alla sua organizzazione (`where: { id, orgId }`), quindi una risorsa di un'altra organizzazione risulta "non trovata".
-- Unica regola che dipende dalla risorsa: eliminare un commento. La rotta usa `comment:delete-own` (moderatori e membri) e poi `CommentsService.remove` lascia passare solo l'autore del commento o chi ha `comment:delete` (i moderatori).
+- Due regole dipendono dalla risorsa, non solo dal ruolo. Eliminare un commento: la rotta usa `comment:delete-own` (moderatori e membri) e poi `CommentsService.remove` lascia passare l'autore oppure chi ha `comment:delete` (i moderatori). Stessa cosa per un allegato, con `attachment:delete-own` e `attachment:delete`. Un ospite può scaricare e vedere l'anteprima, non caricare né eliminare.
+
+### Allegati
+
+`/api/organizations/:orgId/projects/:projectId/tasks/:taskId/attachments`
+
+- `GET` elenco, dal più vecchio.
+- `POST` multipart, campo `file`. PNG, JPEG, GIF, WebP o PDF, fino a 10 MiB e al massimo 20 per task. Il tipo si decide dai magic bytes e poi da una decodifica (immagine) o dal trailer `%%EOF` (PDF), non dall'estensione né dal `Content-Type` inviato. L'estensione del nome mostrato segue il tipo rilevato.
+- `GET :attachmentId/content` restituisce i byte originali. Senza query è un'anteprima (`Content-Disposition: inline`); `?download=true` forza il download. La risposta porta `nosniff` e `Content-Security-Policy: sandbox`.
+- `DELETE :attachmentId` toglie il file e la riga. Eliminare il task, il progetto o l'organizzazione toglie anche i file di quei task dal disco, dopo il commit. Le directory rimaste vuote vengono tolte.
+
+Il file sta in `ATTACHMENT_UPLOAD_DIR/<orgId>/<projectId>/<taskId>/<attachmentId>`. Il percorso non è una colonna: l'id è il nome sul disco. I byte passano da `.incoming` e vengono spostati lì solo dopo la riga. All'avvio un file in `.incoming` con riga viene completato, uno senza riga viene cancellato, e un file finale senza riga viene cancellato.
 
 ## 9. Eventi di dominio e registro delle attività
 
@@ -462,6 +473,7 @@ Il nome dell'evento è quello del catalogo in `src/events/domain-events.ts`, il 
 | `task.assigned` | board | `projectId`, `entityId`, `assigneeId` |
 | `task.moved` | board | `projectId`, `entityId`, `from`, `to` |
 | `comment.created`, `comment.updated`, `comment.deleted` | board | `projectId`, `taskId`, `entityId` |
+| `attachment.created`, `attachment.deleted` | board | `projectId`, `taskId`, `entityId` |
 
 Chi viene tolto da un'organizzazione riceve ancora `member.removed` e poi più nulla da quell'organizzazione e dalle sue board.
 
