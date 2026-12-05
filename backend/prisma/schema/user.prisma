@@ -19,4 +19,6 @@ model User {
   activityLogs      ActivityLog[] @relation("activityActor")
   activitySubjects  ActivityLog[] @relation("activitySubject")
   oauthAccounts     OAuthAccount[]
+  sentFriendships     Friendship[] @relation("SentFriendships")
+  receivedFriendships Friendship[] @relation("ReceivedFriendships")
 }
