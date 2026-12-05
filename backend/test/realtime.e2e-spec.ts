@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { randomUUID } from 'node:crypto';
 import { JwtService } from '@nestjs/jwt';
 import { type Socket, io } from 'socket.io-client';
-import { type BoardReply, MAX_BOARDS_PER_SOCKET } from '../src/realtime/realtime.gateway.js';
+import { BOARD_VIEWERS, type BoardReply, MAX_BOARDS_PER_SOCKET } from '../src/realtime/realtime.gateway.js';
 import { MAX_CONNECTIONS_PER_USER, OFFLINE_DELAY_MS, RealtimeService } from '../src/realtime/realtime.service.js';
 import { type TestApp, type TestUser, startApp } from './support/http-app.js';
 
@@ -367,7 +367,7 @@ describe('realtime', () => {
       const projectId = await makeProject(owner, orgId);
       expect(await join(socket, { projectId })).toEqual({ ok: true });
 
-      expect(seen).toEqual(['member.added', 'project.created']);
+      expect(seen).toEqual(['member.added', 'project.created', BOARD_VIEWERS]);
     });
 
     it('tells a removed member and then sends them nothing more from the organization or its boards', async () => {
@@ -488,6 +488,71 @@ describe('realtime', () => {
       await flush(socket, leaving);
 
       expect(seen).toEqual(['flushed']);
+    });
+  });
+
+  describe('viewers', () => {
+    const viewersOf = (socket: Socket) =>
+      received(socket, BOARD_VIEWERS) as Promise<{ orgId: string; projectId: string; viewers: { id: string; displayName: string }[] }>;
+
+    it('tells the board who is looking, once per user, and drops whoever leaves or is removed', async () => {
+      const owner = await t.makeUser('viewers-owner');
+      const member = await t.makeUser('viewers-member');
+      const guest = await t.makeUser('viewers-guest');
+      const orgId = await t.makeOrg('viewers', [
+        { user: owner, role: 'MODERATOR' },
+        { user: member, role: 'MEMBER' },
+        { user: guest, role: 'GUEST' },
+      ]);
+      const projectId = await makeProject(owner, orgId);
+      const watching = (...people: { id: string; displayName: string }[]) => ({ orgId, projectId, viewers: people });
+      const ownerView = { id: owner.id, displayName: 'User viewers-owner' };
+      const memberView = { id: member.id, displayName: 'User viewers-member' };
+      const guestView = { id: guest.id, displayName: 'User viewers-guest' };
+      const ownerSocket = await connect(owner);
+      const ownerList = viewersOf(ownerSocket);
+
+      expect(await join(ownerSocket, { projectId })).toEqual({ ok: true });
+      expect(await ownerList).toEqual(watching(ownerView));
+
+      const memberSocket = await connect(member);
+      const guestSocket = await connect(guest);
+      const withMember = viewersOf(ownerSocket);
+      const memberList = viewersOf(memberSocket);
+      expect(await join(memberSocket, { projectId })).toEqual({ ok: true });
+      expect(await withMember).toEqual(watching(memberView, ownerView));
+      expect(await memberList).toEqual(watching(memberView, ownerView));
+
+      const withGuest = viewersOf(ownerSocket);
+      expect(await join(guestSocket, { projectId })).toEqual({ ok: true });
+      expect(await withGuest).toEqual(watching(guestView, memberView, ownerView));
+
+      const secondTab = await connect(member);
+      const stillOnce = viewersOf(ownerSocket);
+      expect(await join(secondTab, { projectId })).toEqual({ ok: true });
+      expect(await stillOnce).toEqual(watching(guestView, memberView, ownerView));
+
+      const afterOneTab = viewersOf(ownerSocket);
+      expect(await secondTab.emitWithAck('board:leave', { projectId })).toEqual({ ok: true });
+      expect(await afterOneTab).toEqual(watching(guestView, memberView, ownerView));
+
+      const before = await t.prisma.activityLog.count({ where: { orgId } });
+      const afterLeave = viewersOf(ownerSocket);
+      expect(await memberSocket.emitWithAck('board:leave', { projectId })).toEqual({ ok: true });
+      expect(await afterLeave).toEqual(watching(guestView, ownerView));
+      expect(await t.prisma.activityLog.count({ where: { orgId } })).toBe(before);
+
+      const afterDisconnect = viewersOf(ownerSocket);
+      guestSocket.disconnect();
+      expect(await afterDisconnect).toEqual(watching(ownerView));
+
+      const memberBack = await connect(member);
+      const returned = viewersOf(ownerSocket);
+      expect(await join(memberBack, { projectId })).toEqual({ ok: true });
+      expect(await returned).toEqual(watching(memberView, ownerView));
+      const afterRemoval = viewersOf(ownerSocket);
+      await t.api().delete(`/api/organizations/${orgId}/members/${member.id}`).set(t.as(owner)).expect(204);
+      expect(await afterRemoval).toEqual(watching(ownerView));
     });
   });
 });
