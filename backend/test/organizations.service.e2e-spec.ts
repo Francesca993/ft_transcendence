@@ -101,7 +101,9 @@ describe('OrganizationsService with PostgreSQL', () => {
     expect(await prisma.organization.findUnique({ where: { id: org.id } })).toBeNull();
     expect(await prisma.membership.count({ where: { orgId: org.id } })).toBe(0);
     expect(await prisma.user.findUnique({ where: { id: creator.id } })).not.toBeNull();
-    expect(seen).toEqual([{ name: 'organization.deleted', payload: { actorId: creator.id, orgId: org.id, entityId: org.id } }]);
+    expect(seen).toEqual([
+      { name: 'organization.deleted', payload: { actorId: creator.id, orgId: org.id, entityId: org.id, notifyUserIds: [creator.id] } },
+    ]);
   });
 
   it('adds a MEMBER by default and emits member.added', async () => {

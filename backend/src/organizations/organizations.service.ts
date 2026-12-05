@@ -61,13 +61,14 @@ export class OrganizationsService {
   }
 
   async remove(actorId: string, orgId: string) {
+    const members = await this.prisma.membership.findMany({ where: { orgId }, select: { userId: true } });
     try {
       await this.prisma.organization.delete({ where: { id: orgId } });
     } catch (error) {
       if (hasPrismaCode(error, 'P2025')) throw organizationNotFound();
       throw error;
     }
-    this.events.emit('organization.deleted', { actorId, orgId, entityId: orgId });
+    this.events.emit('organization.deleted', { actorId, orgId, entityId: orgId, notifyUserIds: members.map((member) => member.userId) });
     await this.attachments.removeOrganization(orgId);
   }
 

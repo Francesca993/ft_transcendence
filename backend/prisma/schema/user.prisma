@@ -19,5 +19,7 @@ model User {
   attachments       Attachment[]
   activityLogs      ActivityLog[] @relation("activityActor")
   activitySubjects  ActivityLog[] @relation("activitySubject")
+  notifications     Notification[] @relation("notificationRecipient")
+  notificationsSent Notification[] @relation("notificationActor")
   oauthAccounts     OAuthAccount[]
 }

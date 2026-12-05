@@ -24,7 +24,7 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 | Organizzazioni e permessi | API parziali; interfaccia e gestione admin da fare | Antonio  | Antonio: organizzazioni, Membership e permessi |
 | Progetti e task | API parziali; board e commenti da fare | Antonio | Antonio: progetti, task e commenti |
 | Collaborazione in tempo reale | Gateway con autenticazione, presenza e chi guarda la board; FE da fare | Antonio | Antonio: gateway e broadcast |
-| Notifiche | Da fare; disponibile soltanto la base eventi condivisa | Nessun autore di un sistema notifiche individuato | Non individuata |
+| Notifiche | Backend fatto: inbox salvata e segnata letta; badge e centro da fare | Antonio | Frontend: badge e centro notifiche |
 | Ricerca avanzata | Parziale; API di ricerca per organizzazione presente, pagina da fare | Antonio | Non individuata |
 | File allegati | Avatar parziale; allegati ai task fatti nel backend, manca il frontend | Francesca993 per l'avatar, Antonio per gli allegati | Frontend: anteprima, avanzamento, eliminazione |
 | Analytics | Registro attività e API dei dati aggregati presenti; dashboard da fare | Antonio | Non individuata |
@@ -117,10 +117,9 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 
 **Previsto e requisito:** sistema completo per tutte le azioni di creazione, modifica ed eliminazione (**Minor notifiche**); persistenza, destinatari pertinenti, badge aggiornato in tempo reale e centro con stato letto/non letto secondo backlog.
 
-**Stato — da fare:** nessun modello Notification, API o centro notifiche individuato. Il catalogo eventi di Antonio è una base condivisa, non un sistema di notifiche già implementato. 
+**Già svolto — backend:** per ogni creazione, modifica o eliminazione che riguarda qualcuno (non chi l'ha fatta) resta una riga nell'inbox, anche dopo il ricaricamento. Si elencano e si segnano lette o non lette. La creazione arriva anche sulla socket di quell'utente. **Da fare:** badge e centro notifiche nel frontend.
 
-- [ ] Concludere notifiche persistenti per tutte le azioni CRUD previste, con destinatari e accessi corretti.
-- [ ] Concludere consegna in tempo reale, conteggio e centro notifiche con letto/non letto, mantenendo la cronologia.
+- [ ] Badge aggiornato in tempo reale e centro notifiche nel frontend.
 
 **Conclusa quando:** per ogni tipo di creazione/modifica/eliminazione rilevante il destinatario corretto riceve una notifica consultabile anche dopo ricaricamento; altri utenti non la vedono.
 

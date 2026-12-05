@@ -75,7 +75,14 @@ export class TasksService {
     if (changes.assigneeId) await this.assertCanBeAssigned(orgId, changes.assigneeId);
     const previous = await this.get(orgId, projectId, taskId);
     const task = await this.updateIfVersion(this.prisma, orgId, projectId, taskId, version, changes);
-    this.events.emit('task.updated', { actorId, orgId, projectId, entityId: taskId });
+    const previousAssigneeId = previous.assigneeId !== task.assigneeId ? previous.assigneeId : null;
+    this.events.emit('task.updated', {
+      actorId,
+      orgId,
+      projectId,
+      entityId: taskId,
+      ...(previousAssigneeId ? { notifyUserIds: [previousAssigneeId] } : {}),
+    });
     if (changes.assigneeId && changes.assigneeId !== previous.assigneeId) {
       this.events.emit('task.assigned', { actorId, orgId, projectId, entityId: taskId, assigneeId: changes.assigneeId });
     }
@@ -114,13 +121,21 @@ export class TasksService {
   }
 
   async remove(actorId: string, orgId: string, projectId: string, taskId: string) {
+    const existing = await this.prisma.task.findFirst({ where: inProject(orgId, projectId, taskId), select: { assigneeId: true } });
+    if (!existing) throw taskNotFound();
     try {
       await this.prisma.task.delete({ where: inProject(orgId, projectId, taskId) });
     } catch (error) {
       if (hasPrismaCode(error, 'P2025')) throw taskNotFound();
       throw error;
     }
-    this.events.emit('task.deleted', { actorId, orgId, projectId, entityId: taskId });
+    this.events.emit('task.deleted', {
+      actorId,
+      orgId,
+      projectId,
+      entityId: taskId,
+      ...(existing.assigneeId ? { notifyUserIds: [existing.assigneeId] } : {}),
+    });
     await this.attachments.removeTask(orgId, projectId, taskId);
   }
 

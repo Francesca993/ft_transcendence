@@ -1,0 +1,18 @@
+// The inbox outlives the organization, like the activity log: a deleted organization is still news.
+// The actor is who did it. Deleting their account keeps the row and loses the name.
+model Notification {
+  id        String    @id @default(uuid())
+  userId    String
+  actorId   String?
+  orgId     String
+  event     String
+  entityId  String?
+  projectId String?
+  taskId    String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation("notificationRecipient", fields: [userId], references: [id], onDelete: Cascade)
+  actor     User?     @relation("notificationActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+}
