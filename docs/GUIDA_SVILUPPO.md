@@ -460,6 +460,16 @@ await socket.emitWithAck('board:leave', { projectId });
 
 Dopo una riconnessione le organizzazioni tornano da sole, le board vanno riaperte.
 
+Chi è sulla board riceve `board.viewers` ogni volta che qualcuno la apre, la chiude, si scollega o viene tolto dall'organizzazione:
+
+```typescript
+socket.on('board.viewers', ({ orgId, projectId, viewers }) => {
+  // viewers: { id, displayName }[], ordinati per nome e poi per id, una voce per utente anche con più schede
+});
+```
+
+Lo riceve anche chi ha appena aperto la board, prima dell'ack. Non è un evento di dominio: non entra nel registro attività e non viene ripetuto dopo una riconnessione. Alla `ready` si riapre la board e arriva la lista aggiornata. Se il progetto o l'organizzazione vengono eliminati arriva il loro evento e la board non c'è più.
+
 ### Eventi
 
 Il nome dell'evento è quello del catalogo in `src/events/domain-events.ts`, il contenuto è il payload così come lo emette il servizio. Tutti hanno `actorId` (chi ha agito, utile per ignorare le proprie azioni) e `orgId`.
