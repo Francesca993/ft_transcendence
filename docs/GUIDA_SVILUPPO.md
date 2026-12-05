@@ -421,6 +421,19 @@ I servizi che modificano dati emettono un evento **dopo** la scrittura riuscita,
 - Il modulo `analytics` scrive una riga di `ActivityLog` per ogni evento: chi (`userId`), dove (`orgId`), che azione su che tipo di entità (`action`, `entityType`, `entityId`) e i dati extra dell'evento in `details` (per esempio la colonna di partenza e di arrivo di un `task.moved`). Un evento nuovo entra nel registro senza modifiche. Le statistiche si leggono con `GET /api/organizations/:orgId/analytics/activity` (periodo `from` incluso e `to` escluso, fuso orario `timeZone`), contano le righe del registro, quindi un nuovo tipo di conteggio va aggiunto in `analytics.service.ts`.
 - Il gateway `realtime` li inoltra ai client collegati, ognuno nella stanza dell'organizzazione o della board (sezione 10).
 - Il registro non ha vincoli verso l'organizzazione (le righe restano dopo che è stata eliminata) e perde solo il riferimento all'utente se l'utente viene eliminato.
+- `notifyUserIds`, quando c'è, è la lista di account da avvisare dopo che la loro riga non c'è più (organizzazione eliminata, task eliminato, autore di un commento cancellato, chi aveva caricato un allegato). Non finisce nel registro: è una lista di account.
+
+### Notifiche
+
+`NotificationsService` ascolta tutti gli eventi e salva una riga per chi è coinvolto, mai per chi ha compiuto l'azione.
+
+- Aggiungere o togliere un membro avvisa quella persona. Assegnare un task avvisa l'assegnatario. Un commento, un allegato o uno spostamento avvisano l'assegnatario del task. Modificare un task avvisa l'assegnatario; se l'assegnatario cambia, la notifica di modifica va a chi c'era prima e quella di assegnazione a chi arriva.
+- Creare, rinominare o eliminare un progetto, e rinominare l'organizzazione, avvisa gli altri membri. Eliminare l'organizzazione li avvisa lo stesso, perché gli id sono stati letti prima della cancellazione.
+- Creare un task o un'organizzazione non avvisa nessuno di per sé: nel primo caso conta l'assegnazione, nel secondo l'unico membro è chi l'ha creata.
+
+`GET /api/notifications` è l'inbox di chi è autenticato, dalla più recente, con `page` e `pageSize`. `unread=true` tiene solo quelle non lette. `PATCH /api/notifications/:id` con `{ "read": true | false }` segna la riga; quella di un altro è `NOTIFICATION_NOT_FOUND`. Le righe restano dopo l'organizzazione. Cancellare l'account le toglie. `entityId` è la cosa dell'evento: il task per un evento di task (`taskId` resta vuoto), il progetto per un evento di progetto, il commento o l'allegato quando c'è anche `taskId`.
+
+Alla creazione il server manda `notification.created` alle schede di quell'utente, e `notification.updated` quando cambia il letto. Non sono eventi di dominio.
 
 ## 10. Tempo reale (Socket.IO)
 
@@ -486,6 +499,8 @@ Il nome dell'evento è quello del catalogo in `src/events/domain-events.ts`, il 
 | `attachment.created`, `attachment.deleted` | board | `projectId`, `taskId`, `entityId` |
 
 Chi viene tolto da un'organizzazione riceve ancora `member.removed` e poi più nulla da quell'organizzazione e dalle sue board.
+
+`notification.created` e `notification.updated` non passano da queste stanze: arrivano solo alle schede di chi ha la notifica.
 
 ### Dal backend
 

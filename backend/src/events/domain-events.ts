@@ -6,6 +6,8 @@ type Change = 'created' | 'updated' | 'deleted';
 interface EventBase {
   actorId: string;
   orgId: string;
+  // People to tell when their row is already gone by the time the event is handled.
+  notifyUserIds?: string[];
 }
 
 interface EntityEvent extends EventBase {

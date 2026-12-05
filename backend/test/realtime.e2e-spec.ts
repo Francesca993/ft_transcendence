@@ -58,7 +58,11 @@ describe('realtime', () => {
 
   const record = (socket: Socket) => {
     const seen: string[] = [];
-    socket.onAny((event: string) => seen.push(event));
+    // Inbox pushes share this socket and arrive when the row is saved, which is not ordered with the room events
+    socket.onAny((event: string) => {
+      if (event === 'notification.created' || event === 'notification.updated') return;
+      seen.push(event);
+    });
     return seen;
   };
 

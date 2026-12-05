@@ -74,7 +74,7 @@ File in radice:
       - `interceptors/` — Interceptor trasversali (logging, serializzazione).
       - `pipes/` — Pipe di validazione e trasformazione.
       - `domain-errors.ts`, `prisma-errors.ts`, `transforms.ts` — Errori usati da più moduli, riconoscimento dei codici di errore Prisma, trasformazioni dei DTO.
-    - `events/` — Catalogo tipizzato degli eventi di dominio e bus interno. I servizi emettono dopo il commit; notifiche, realtime e analytics li consumano. Analytics li riceve tutti con `onAny`.
+    - `events/` — Catalogo tipizzato degli eventi di dominio e bus interno. I servizi emettono dopo il commit; notifiche, realtime e analytics li consumano. Analytics e le notifiche li ricevono tutti con `onAny`.
     - `health/` — Endpoint `/api/health` (liveness e ping al DB) per l'healthcheck Docker.
   - Moduli di dominio:
     - `auth/` — Registrazione, login, sessione via cookie JWT, refresh con rotazione, OAuth 2.0; `JwtAuthGuard` (con `JwtSecurityModule`) e decorator `@CurrentUser()` (id dell'utente autenticato).

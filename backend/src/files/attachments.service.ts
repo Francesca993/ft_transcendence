@@ -148,7 +148,14 @@ export class AttachmentsService {
       if (hasPrismaCode(error, 'P2025')) throw attachmentNotFound();
       throw error;
     }
-    this.events.emit('attachment.deleted', { actorId, orgId, projectId, taskId, entityId: attachmentId });
+    this.events.emit('attachment.deleted', {
+      actorId,
+      orgId,
+      projectId,
+      taskId,
+      entityId: attachmentId,
+      ...(attachment.uploaderId ? { notifyUserIds: [attachment.uploaderId] } : {}),
+    });
     await this.storage.removeFile(orgId, projectId, taskId, attachmentId);
   }
 
