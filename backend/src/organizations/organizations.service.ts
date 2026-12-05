@@ -2,6 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { organizationNotFound } from '../common/domain-errors.js';
 import { hasPrismaCode } from '../common/prisma-errors.js';
 import { EventBus } from '../events/event-bus.js';
+import { AttachmentStorage } from '../files/attachment-storage.js';
 import { Prisma } from '../generated/prisma/client.js';
 import type { OrgRole } from '../permissions/roles.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -13,6 +14,7 @@ export class OrganizationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly events: EventBus,
+    private readonly attachments: AttachmentStorage,
   ) {}
 
   async create(actorId: string, name: string) {
@@ -59,13 +61,15 @@ export class OrganizationsService {
   }
 
   async remove(actorId: string, orgId: string) {
+    const members = await this.prisma.membership.findMany({ where: { orgId }, select: { userId: true } });
     try {
       await this.prisma.organization.delete({ where: { id: orgId } });
     } catch (error) {
       if (hasPrismaCode(error, 'P2025')) throw organizationNotFound();
       throw error;
     }
-    this.events.emit('organization.deleted', { actorId, orgId, entityId: orgId });
+    this.events.emit('organization.deleted', { actorId, orgId, entityId: orgId, notifyUserIds: members.map((member) => member.userId) });
+    await this.attachments.removeOrganization(orgId);
   }
 
   async addMember(actorId: string, orgId: string, userId: string, role: OrgRole = 'MEMBER') {

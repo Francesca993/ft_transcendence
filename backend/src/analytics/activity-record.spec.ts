@@ -39,6 +39,16 @@ describe('toActivityRecord', () => {
     });
   });
 
+  it('does not log the accounts a notification has to reach', () => {
+    const record = toActivityRecord({
+      name: 'organization.deleted',
+      payload: { ...base, entityId: 'o1', notifyUserIds: ['person-a', 'person-b'] },
+    });
+
+    expect(record.details).toBeUndefined();
+    expect(JSON.stringify(record)).not.toContain('person-');
+  });
+
   it('refuses an event that says nothing about what it is about', () => {
     expect(() => toActivityRecord({ name: 'task.created', payload: base } as unknown as DomainEvent)).toThrow('neither entityId nor userId');
   });
@@ -64,6 +74,8 @@ describe('toActivityRecord', () => {
       'comment.created': comment,
       'comment.updated': comment,
       'comment.deleted': comment,
+      'attachment.created': comment,
+      'attachment.deleted': comment,
       'member.added': member,
       'member.removed': member,
     };

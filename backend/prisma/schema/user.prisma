@@ -16,8 +16,11 @@ model User {
   memberships       Membership[]
   assignedTasks     Task[]
   comments          Comment[]
+  attachments       Attachment[]
   activityLogs      ActivityLog[] @relation("activityActor")
   activitySubjects  ActivityLog[] @relation("activitySubject")
+  notifications     Notification[] @relation("notificationRecipient")
+  notificationsSent Notification[] @relation("notificationActor")
   oauthAccounts     OAuthAccount[]
   sentFriendships     Friendship[] @relation("SentFriendships")
   receivedFriendships Friendship[] @relation("ReceivedFriendships")

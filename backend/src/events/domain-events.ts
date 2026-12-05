@@ -6,6 +6,8 @@ type Change = 'created' | 'updated' | 'deleted';
 interface EventBase {
   actorId: string;
   orgId: string;
+  // People to tell when their row is already gone by the time the event is handled.
+  notifyUserIds?: string[];
 }
 
 interface EntityEvent extends EventBase {
@@ -21,10 +23,15 @@ interface CommentEvent extends TaskEvent {
   taskId: string;
 }
 
+interface AttachmentEvent extends TaskEvent {
+  taskId: string;
+}
+
 // The catalog: event name -> payload. Notifications, realtime and analytics subscribe to these.
 export type DomainEvents = Record<`${Entity}.${Change}`, EntityEvent> &
   Record<`task.${Change}`, TaskEvent> &
-  Record<`comment.${Change}`, CommentEvent> & {
+  Record<`comment.${Change}`, CommentEvent> &
+  Record<'attachment.created' | 'attachment.deleted', AttachmentEvent> & {
   'task.assigned': TaskEvent & { assigneeId: string };
   // Also sent when only the place in the column changes: `from` then equals `to`.
   'task.moved': TaskEvent & { from: TaskStatus; to: TaskStatus };

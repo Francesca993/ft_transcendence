@@ -26,6 +26,10 @@ const ORG_MATRIX = {
   'comment:create': WORKERS,
   'comment:delete-own': WORKERS, // what the delete route lets through: the comments service then accepts only the author, or a role that can 'comment:delete'
   'comment:delete': MODERATOR_ONLY, // other people's comments
+  'attachment:read': ALL,
+  'attachment:create': WORKERS,
+  'attachment:delete-own': WORKERS, // what the delete route lets through: the service then accepts only the uploader, or a role that can 'attachment:delete'
+  'attachment:delete': MODERATOR_ONLY,
   'analytics:read': WORKERS, // numbers per person: for who works in the organization, not for guests
 } as const satisfies Record<string, readonly OrgRole[]>;
 

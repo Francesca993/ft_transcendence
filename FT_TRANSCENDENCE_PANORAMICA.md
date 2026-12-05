@@ -23,10 +23,10 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 | Interfaccia e navigazione | Shell e lingue parziali; pagine legali da fare nei contenuti | luys/luys93; Antonio per bootstrap? | Non individuata |
 | Organizzazioni e permessi | API parziali; interfaccia e gestione admin da fare | Antonio  | Antonio: organizzazioni, Membership e permessi |
 | Progetti e task | API parziali; board e commenti da fare | Antonio | Antonio: progetti, task e commenti |
-| Collaborazione in tempo reale | Gateway con autenticazione e presenza presente; stanze di progetto, broadcast e FE da fare | Antonio | Antonio: gateway e broadcast |
-| Notifiche | Da fare; disponibile soltanto la base eventi condivisa | Nessun autore di un sistema notifiche individuato | Non individuata |
+| Collaborazione in tempo reale | Gateway con autenticazione, presenza e chi guarda la board; FE da fare | Antonio | Antonio: gateway e broadcast |
+| Notifiche | Backend fatto: inbox salvata e segnata letta; badge e centro da fare | Antonio | Frontend: badge e centro notifiche |
 | Ricerca avanzata | Parziale; API di ricerca per organizzazione presente, pagina da fare | Antonio | Non individuata |
-| File allegati | Avatar parziale; allegati ai task da fare | Francesca993 per avatar | Non individuata per allegati |
+| File allegati | Avatar parziale; allegati ai task fatti nel backend, manca il frontend | Francesca993 per l'avatar, Antonio per gli allegati | Frontend: anteprima, avanzamento, eliminazione |
 | Analytics | Registro attività e API dei dati aggregati presenti; dashboard da fare | Antonio | Non individuata |
 | Importazione ed esportazione | Parziale; API di export e import presenti, schermata da fare | Antonio | Non individuata |
 | Documentazione e valutazione | Documenti interni presenti; README da fare; ruoli/team da verificare | Francesca993, Antonio, luys | Non individuata per il completamento documentale |
@@ -104,7 +104,7 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 
 **Previsto e requisito:** aggiornamenti tra client, gestione connessione/disconnessione e broadcast efficiente (**Major WebSocket**, presente solo nella selezione da 19 punti); lavoro condiviso sulla board (**Minor collaborazione**). Presenza e risincronizzazione alla riconnessione sono previste dal backlog. Aggiornamenti in tempo reale, quando applicabili, rientrano anche nell'obbligo multiutente.
 
-**Già svolto — parziale soltanto nella base condivisa:** bus interno e catalogo eventi per organizzazioni/progetti/task/membri, inclusi assegnazione e spostamento; predisposizione proxy `/socket.io`. Gateway Socket.IO presente: connessione con il token, chiusura alla scadenza, presenza con più schede e margine sul ricaricamento, messaggi a un utente, stanze di organizzazione e di board, inoltro di tutti gli eventi di dominio a chi ne fa parte. Lato backend i due moduli sono coperti; manca la connessione FE (board che si aggiorna, ricarica dopo `ready`) e l'indicatore di chi guarda la board (E4-3).
+**Già svolto — parziale soltanto nella base condivisa:** bus interno e catalogo eventi per organizzazioni/progetti/task/membri, inclusi assegnazione e spostamento; predisposizione proxy `/socket.io`. Gateway Socket.IO presente: connessione con il token, chiusura alla scadenza, presenza con più schede e margine sul ricaricamento, messaggi a un utente, stanze di organizzazione e di board, inoltro di tutti gli eventi di dominio a chi ne fa parte. Lato backend i due moduli sono coperti, compreso chi sta guardando la board (`board.viewers`). Manca la connessione FE: board che si aggiorna, ricarica dopo `ready`, e la UI dell'indicatore.
 
 **Contributore della base:** Antonio (`81ae708`, `3edbe39`). **Futuro:** non assegnato esplicitamente.
 
@@ -117,10 +117,9 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 
 **Previsto e requisito:** sistema completo per tutte le azioni di creazione, modifica ed eliminazione (**Minor notifiche**); persistenza, destinatari pertinenti, badge aggiornato in tempo reale e centro con stato letto/non letto secondo backlog.
 
-**Stato — da fare:** nessun modello Notification, API o centro notifiche individuato. Il catalogo eventi di Antonio è una base condivisa, non un sistema di notifiche già implementato. 
+**Già svolto — backend:** per ogni creazione, modifica o eliminazione che riguarda qualcuno (non chi l'ha fatta) resta una riga nell'inbox, anche dopo il ricaricamento. Si elencano e si segnano lette o non lette. La creazione arriva anche sulla socket di quell'utente. **Da fare:** badge e centro notifiche nel frontend.
 
-- [ ] Concludere notifiche persistenti per tutte le azioni CRUD previste, con destinatari e accessi corretti.
-- [ ] Concludere consegna in tempo reale, conteggio e centro notifiche con letto/non letto, mantenendo la cronologia.
+- [ ] Badge aggiornato in tempo reale e centro notifiche nel frontend.
 
 **Conclusa quando:** per ogni tipo di creazione/modifica/eliminazione rilevante il destinatario corretto riceve una notifica consultabile anche dopo ricaricamento; altri utenti non la vedono.
 
@@ -138,12 +137,11 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 
 **Previsto e requisito:** più tipi di file, validazione client/server di tipo/dimensione/formato, storage con controllo accessi, anteprime ove applicabili, avanzamento upload ed eliminazione (**Minor file**). Allegati ai task con controllo dei magic bytes e download riservato ai membri sono scelte concordate. Avatar contribuisce anche al Major utenti.
 
-**Già svolto — parziale per avatar:** upload PNG/JPEG fino a 2 MiB, verifica firma e decodifica immagine, conversione PNG, nomi casuali, volume persistente, sostituzione del vecchio file, recupero e avatar predefinito; GET avatar pubblico nel codice attuale. **Allegati task — da fare:** nessun modello Attachment o sistema dedicato individuato. L'avatar da solo non copre gestione documenti, UI, progresso, anteprime e cancellazione richiesti dal Minor.
+**Già svolto — avatar:** upload PNG/JPEG fino a 2 MiB, verifica firma e decodifica immagine, conversione PNG, nomi casuali, volume persistente, sostituzione del vecchio file, recupero e avatar predefinito; GET avatar pubblico. **Allegati task — backend fatto:** PNG, JPEG, GIF, WebP e PDF fino a 10 MiB e 20 per task; le immagini devono decodificarsi, il PDF deve avere il trailer, l'estensione del nome segue il tipo rilevato; download e anteprima solo per i membri; cancellazione del file e della riga anche quando spariscono task, progetto o organizzazione. Manca il frontend (avanzamento, anteprima, eliminazione).
 
-**Contributrice avatar:** Francesca (`8a5a198`, `cb993e9`, `ac4b6f9`, `01b18bb`). **Futuro allegati:** nessuna assegnazione esplicita individuata.
+**Contributrice avatar:** Francesca (`8a5a198`, `cb993e9`, `ac4b6f9`, `01b18bb`). **Allegati:** Antonio.
 
-- [ ] Concludere allegati immagini/documenti ai task con controlli FE/BE e download limitato ai membri autorizzati.
-- [ ] Concludere avanzamento, anteprime immagini/PDF ed eliminazione con rimozione coerente di file e metadati.
+- [ ] Concludere sul frontend avanzamento, anteprime immagini/PDF ed eliminazione.
 
 **Conclusa quando:** un membro carica, visualizza, scarica ed elimina i tipi previsti; file invalidi e utenti estranei vengono rifiutati. La visibilità pubblica degli avatar va distinta dalla riservatezza degli allegati.
 
@@ -194,7 +192,7 @@ Nomi riportati dal subject v21.2, ricomponendo le sole interruzioni di riga. Maj
 | A complete notification system for all creation, update, and deletion actions. | Minor | 1 | Copertura completa delle azioni CRUD tramite sistema notifiche. **Da fare**; cronologia, badge e letto/non letto sono il completamento concordato. |
 | Real-time collaborative features (shared workspaces, live editing, collaborative drawing, etc.). | Minor | 1 | Lavoro condiviso concretamente sincronizzato sulla board. **Backend fatto** (eventi di task e commenti nella stanza della board); manca il FE. |
 | Implement advanced search functionality with filters, sorting, and pagination. | Minor | 1 | Ricerca con filtri, ordinamento e paginazione. **Parziale**: API per organizzazione presente, pagina da fare. |
-| File upload and management system. | Minor | 1 | Più tipi, validazione FE/BE, storage protetto, anteprime, avanzamento e cancellazione. **Parziale**: solo backend avatar, allegati assenti. |
+| File upload and management system. | Minor | 1 | Più tipi, validazione FE/BE, storage protetto, anteprime, avanzamento e cancellazione. **Parziale**: backend avatar e allegati ai task presenti; mancano avanzamento, anteprime ed eliminazione nel frontend. |
 | Support for multiple languages (at least 3 languages). | Minor | 1 | Sistema i18n, tre traduzioni complete, selettore e tutti i testi traducibili. **Parziale**: it/en/es configurati; copertura finale non dimostrata. |
 | Standard user management and authentication. | Major | 2 | Profilo modificabile e pagina profilo, upload/default avatar, amici e stato online. **Parziale**: API profilo/avatar e auth presenti; UI utenti e amici/presenza mancanti. |
 | Implement remote authentication with OAuth 2.0 (Google, GitHub, 42, etc.). | Minor | 1 | Accesso OAuth remoto funzionante. **Da fare**; provider da confermare, collegamento account concordato nel backlog. |

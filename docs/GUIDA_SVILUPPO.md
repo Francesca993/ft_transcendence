@@ -399,7 +399,18 @@ export class ProjectsController {
 - Una route che usa il guard senza `@OrgPermission(...)` risponde `500`: è un errore di configurazione, non un permesso mancante.
 - `@CurrentUser()` (in `backend/src/auth/decorators/`) restituisce l'id dell'utente autenticato.
 - Il servizio non decide chi può fare cosa: cerca sempre la risorsa insieme alla sua organizzazione (`where: { id, orgId }`), quindi una risorsa di un'altra organizzazione risulta "non trovata".
-- Unica regola che dipende dalla risorsa: eliminare un commento. La rotta usa `comment:delete-own` (moderatori e membri) e poi `CommentsService.remove` lascia passare solo l'autore del commento o chi ha `comment:delete` (i moderatori).
+- Due regole dipendono dalla risorsa, non solo dal ruolo. Eliminare un commento: la rotta usa `comment:delete-own` (moderatori e membri) e poi `CommentsService.remove` lascia passare l'autore oppure chi ha `comment:delete` (i moderatori). Stessa cosa per un allegato, con `attachment:delete-own` e `attachment:delete`. Un ospite può scaricare e vedere l'anteprima, non caricare né eliminare.
+
+### Allegati
+
+`/api/organizations/:orgId/projects/:projectId/tasks/:taskId/attachments`
+
+- `GET` elenco, dal più vecchio.
+- `POST` multipart, campo `file`. PNG, JPEG, GIF, WebP o PDF, fino a 10 MiB e al massimo 20 per task. Il tipo si decide dai magic bytes e poi da una decodifica (immagine) o dal trailer `%%EOF` (PDF), non dall'estensione né dal `Content-Type` inviato. L'estensione del nome mostrato segue il tipo rilevato.
+- `GET :attachmentId/content` restituisce i byte originali. Senza query è un'anteprima (`Content-Disposition: inline`); `?download=true` forza il download. La risposta porta `nosniff` e `Content-Security-Policy: sandbox`.
+- `DELETE :attachmentId` toglie il file e la riga. Eliminare il task, il progetto o l'organizzazione toglie anche i file di quei task dal disco, dopo il commit. Le directory rimaste vuote vengono tolte.
+
+Il file sta in `ATTACHMENT_UPLOAD_DIR/<orgId>/<projectId>/<taskId>/<attachmentId>`. Il percorso non è una colonna: l'id è il nome sul disco. I byte passano da `.incoming` e vengono spostati lì solo dopo la riga. All'avvio un file in `.incoming` con riga viene completato, uno senza riga viene cancellato, e un file finale senza riga viene cancellato.
 
 ## 9. Eventi di dominio e registro delle attività
 
@@ -410,6 +421,19 @@ I servizi che modificano dati emettono un evento **dopo** la scrittura riuscita,
 - Il modulo `analytics` scrive una riga di `ActivityLog` per ogni evento: chi (`userId`), dove (`orgId`), che azione su che tipo di entità (`action`, `entityType`, `entityId`) e i dati extra dell'evento in `details` (per esempio la colonna di partenza e di arrivo di un `task.moved`). Un evento nuovo entra nel registro senza modifiche. Le statistiche si leggono con `GET /api/organizations/:orgId/analytics/activity` (periodo `from` incluso e `to` escluso, fuso orario `timeZone`), contano le righe del registro, quindi un nuovo tipo di conteggio va aggiunto in `analytics.service.ts`.
 - Il gateway `realtime` li inoltra ai client collegati, ognuno nella stanza dell'organizzazione o della board (sezione 10).
 - Il registro non ha vincoli verso l'organizzazione (le righe restano dopo che è stata eliminata) e perde solo il riferimento all'utente se l'utente viene eliminato.
+- `notifyUserIds`, quando c'è, è la lista di account da avvisare dopo che la loro riga non c'è più (organizzazione eliminata, task eliminato, autore di un commento cancellato, chi aveva caricato un allegato). Non finisce nel registro: è una lista di account.
+
+### Notifiche
+
+`NotificationsService` ascolta tutti gli eventi e salva una riga per chi è coinvolto, mai per chi ha compiuto l'azione.
+
+- Aggiungere o togliere un membro avvisa quella persona. Assegnare un task avvisa l'assegnatario. Un commento, un allegato o uno spostamento avvisano l'assegnatario del task. Modificare un task avvisa l'assegnatario; se l'assegnatario cambia, la notifica di modifica va a chi c'era prima e quella di assegnazione a chi arriva.
+- Creare, rinominare o eliminare un progetto, e rinominare l'organizzazione, avvisa gli altri membri. Eliminare l'organizzazione li avvisa lo stesso, perché gli id sono stati letti prima della cancellazione.
+- Creare un task o un'organizzazione non avvisa nessuno di per sé: nel primo caso conta l'assegnazione, nel secondo l'unico membro è chi l'ha creata.
+
+`GET /api/notifications` è l'inbox di chi è autenticato, dalla più recente, con `page` e `pageSize`. `unread=true` tiene solo quelle non lette. `PATCH /api/notifications/:id` con `{ "read": true | false }` segna la riga; quella di un altro è `NOTIFICATION_NOT_FOUND`. Le righe restano dopo l'organizzazione. Cancellare l'account le toglie. `entityId` è la cosa dell'evento: il task per un evento di task (`taskId` resta vuoto), il progetto per un evento di progetto, il commento o l'allegato quando c'è anche `taskId`.
+
+Alla creazione il server manda `notification.created` alle schede di quell'utente, e `notification.updated` quando cambia il letto. Non sono eventi di dominio.
 
 ## 10. Tempo reale (Socket.IO)
 
@@ -449,6 +473,16 @@ await socket.emitWithAck('board:leave', { projectId });
 
 Dopo una riconnessione le organizzazioni tornano da sole, le board vanno riaperte.
 
+Chi è sulla board riceve `board.viewers` ogni volta che qualcuno la apre, la chiude, si scollega o viene tolto dall'organizzazione:
+
+```typescript
+socket.on('board.viewers', ({ orgId, projectId, viewers }) => {
+  // viewers: { id, displayName }[], ordinati per nome e poi per id, una voce per utente anche con più schede
+});
+```
+
+Lo riceve anche chi ha appena aperto la board, prima dell'ack. Non è un evento di dominio: non entra nel registro attività e non viene ripetuto dopo una riconnessione. Alla `ready` si riapre la board e arriva la lista aggiornata. Se il progetto o l'organizzazione vengono eliminati arriva il loro evento e la board non c'è più.
+
 ### Eventi
 
 Il nome dell'evento è quello del catalogo in `src/events/domain-events.ts`, il contenuto è il payload così come lo emette il servizio. Tutti hanno `actorId` (chi ha agito, utile per ignorare le proprie azioni) e `orgId`.
@@ -462,8 +496,11 @@ Il nome dell'evento è quello del catalogo in `src/events/domain-events.ts`, il 
 | `task.assigned` | board | `projectId`, `entityId`, `assigneeId` |
 | `task.moved` | board | `projectId`, `entityId`, `from`, `to` |
 | `comment.created`, `comment.updated`, `comment.deleted` | board | `projectId`, `taskId`, `entityId` |
+| `attachment.created`, `attachment.deleted` | board | `projectId`, `taskId`, `entityId` |
 
 Chi viene tolto da un'organizzazione riceve ancora `member.removed` e poi più nulla da quell'organizzazione e dalle sue board.
+
+`notification.created` e `notification.updated` non passano da queste stanze: arrivano solo alle schede di chi ha la notifica.
 
 ### Dal backend
 

@@ -9,12 +9,14 @@ import { AnalyticsModule } from './analytics/analytics.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { TasksModule } from './tasks/tasks.module.js';
 import { CommentsModule } from './comments/comments.module.js';
+import { FilesModule } from './files/files.module.js';
 import { SearchModule } from './search/search.module.js';
 import { DataToolsModule } from './data-tools/data-tools.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
 import { RealtimeModule } from './realtime/realtime.module.js';
 
 @Module({
-  imports: [HealthModule, PrismaModule, AuthModule, ProjectsModule, TasksModule, CommentsModule, SearchModule, AnalyticsModule, DataToolsModule, RealtimeModule],
+  imports: [HealthModule, PrismaModule, AuthModule, ProjectsModule, TasksModule, CommentsModule, FilesModule, SearchModule, AnalyticsModule, DataToolsModule, RealtimeModule, NotificationsModule],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
     { provide: APP_PIPE, useFactory: createValidationPipe },

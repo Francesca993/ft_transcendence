@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import {
   ConnectedSocket,
@@ -15,9 +16,10 @@ import { EventBus } from '../events/event-bus.js';
 import { canInOrg } from '../permissions/permissions.matrix.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RealtimeService } from './realtime.service.js';
-import { boardRoom, isBoard, isInOrg, orgRoom, userRoom } from './rooms.js';
+import { boardRoom, isBoard, isInOrg, orgRoom, parseBoard, userRoom } from './rooms.js';
 
 export const MAX_BOARDS_PER_SOCKET = 5;
+export const BOARD_VIEWERS = 'board.viewers';
 
 interface SocketData {
   userId?: string;
@@ -46,6 +48,8 @@ const ROUTES: { [N in EventName]: (payload: DomainEvents[N]) => string } = {
   'comment.created': toBoard,
   'comment.updated': toBoard,
   'comment.deleted': toBoard,
+  'attachment.created': toBoard,
+  'attachment.deleted': toBoard,
 };
 
 const roomOf = <N extends EventName>(name: N, payload: DomainEvents[N]) => ROUTES[name](payload);
@@ -62,6 +66,8 @@ const projectIdOf = (body: unknown) => {
 // Organization rooms follow the memberships on their own, boards are joined by the client.
 @WebSocketGateway()
 export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
+  private readonly logger = new Logger(RealtimeGateway.name);
+  private readonly viewersVersion = new Map<string, number>();
   private server!: Server;
 
   constructor(
@@ -75,6 +81,14 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
     this.server = server;
     this.realtime.attach(server);
     this.events.onAny((event) => this.relay(event));
+    // `disconnect` runs after the socket has left its rooms, so the boards it was on are read here.
+    server.on('connection', (socket) => {
+      socket.on('disconnecting', () => {
+        for (const room of socket.rooms) {
+          if (isBoard(room)) this.publishViewers(room, [socket.id]);
+        }
+      });
+    });
   }
 
   async handleConnection(client: Socket) {
@@ -134,6 +148,7 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
       await client.leave(room);
       return refuse('PROJECT_NOT_FOUND');
     }
+    await this.emitViewers(room);
     return { ok: true };
   }
 
@@ -142,9 +157,9 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
     if (!(client.data as SocketData).userId) return refuse('NOT_READY');
     const projectId = projectIdOf(body);
     if (!projectId) return refuse('INVALID_PAYLOAD');
-    for (const room of client.rooms) {
-      if (room.endsWith(`:project:${projectId}`)) await client.leave(room);
-    }
+    const rooms = [...client.rooms].filter((room) => room.endsWith(`:project:${projectId}`));
+    for (const room of rooms) await client.leave(room);
+    for (const room of rooms) await this.emitViewers(room);
     return { ok: true };
   }
 
@@ -161,13 +176,23 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
   }
 
   private leaveOrg(room: string, orgId: string) {
+    const boards = new Map<string, string[]>();
     for (const socketId of this.server.sockets.adapter.rooms.get(room) ?? []) {
       const socket = this.server.sockets.sockets.get(socketId);
       if (!socket) continue;
       for (const joined of socket.rooms) {
-        if (isInOrg(joined, orgId)) void socket.leave(joined);
+        if (!isInOrg(joined, orgId)) continue;
+        if (isBoard(joined)) boards.set(joined, [...(boards.get(joined) ?? []), socket.id]);
+        void socket.leave(joined);
       }
     }
+    for (const [board, gone] of boards) this.publishViewers(board, gone);
+  }
+
+  private publishViewers(room: string, skip: readonly string[] = []) {
+    void this.emitViewers(room, skip).catch((error: unknown) => {
+      this.logger.error(`Failed to publish viewers of ${room}`, error instanceof Error ? error.stack : undefined);
+    });
   }
 
   private async orgIdsOf(userId: string) {
@@ -181,6 +206,34 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
       select: { orgId: true, role: true },
     });
     return membership && canInOrg(membership.role, 'task:read') ? membership.orgId : undefined;
+  }
+
+  // Not a domain event: the activity log records those, and this is only who is looking right now.
+  // A slower read must not replace the list a later join or leave already sent.
+  private async emitViewers(room: string, skip: readonly string[] = []): Promise<void> {
+    const where = parseBoard(room);
+    if (!where) return;
+    const version = (this.viewersVersion.get(room) ?? 0) + 1;
+    this.viewersVersion.set(room, version);
+    const skipped = new Set(skip);
+    const userIds = new Set<string>();
+    for (const socketId of this.server.sockets.adapter.rooms.get(room) ?? []) {
+      if (skipped.has(socketId)) continue;
+      const userId = (this.server.sockets.sockets.get(socketId)?.data as SocketData | undefined)?.userId;
+      if (userId) userIds.add(userId);
+    }
+    const viewers =
+      userIds.size === 0
+        ? []
+        : await this.prisma.user.findMany({
+            where: { id: { in: [...userIds] } },
+            select: { id: true, displayName: true },
+            orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
+          });
+    if (this.viewersVersion.get(room) !== version) return;
+    if (viewers.length === 0) this.viewersVersion.delete(room);
+    const broadcast = skip.length > 0 ? this.server.to(room).except([...skip]) : this.server.to(room);
+    broadcast.emit(BOARD_VIEWERS, { ...where, viewers });
   }
 
   private async authenticate(token: unknown) {

@@ -5,12 +5,14 @@ export function toActivityRecord({ name, payload }: DomainEvent): Prisma.Activit
   const [entityType, action] = name.split('.') as [string, string];
   const { actorId, orgId, ...rest } = payload;
   // Entity events carry `entityId`, member events the `userId` they are about. The ids of people go to columns that
-  // a deleted account empties, never to `details`, which takes everything else so new fields are logged as they are.
-  const { entityId, userId, assigneeId, ...details } = rest as {
+  // a deleted account empties, never to `details`. `notifyUserIds` is such a list, so it is not logged.
+  const { entityId, userId, assigneeId, notifyUserIds, ...details } = rest as {
     entityId?: string;
     userId?: string;
     assigneeId?: string;
+    notifyUserIds?: string[];
   } & Record<string, unknown>;
+  void notifyUserIds;
   if (!entityId && !userId) throw new Error(`The event "${name}" carries neither entityId nor userId`);
   return {
     userId: actorId,

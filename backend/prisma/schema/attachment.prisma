@@ -1,0 +1,16 @@
+// Rows go away with the task. The file on disk is removed by AttachmentStorage, because the database cannot see it.
+// A deleted account keeps the attachment and loses the uploader.
+model Attachment {
+  id         String   @id @default(uuid())
+  taskId     String
+  uploaderId String?
+  fileName   String
+  mimeType   String
+  size       Int
+  createdAt  DateTime @default(now())
+  task       Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  uploader   User?    @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
+
+  @@index([taskId, createdAt])
+  @@index([uploaderId])
+}

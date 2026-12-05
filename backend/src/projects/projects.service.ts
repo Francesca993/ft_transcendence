@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { organizationNotFound, projectNotFound } from '../common/domain-errors.js';
 import { hasPrismaCode } from '../common/prisma-errors.js';
 import { EventBus } from '../events/event-bus.js';
+import { AttachmentStorage } from '../files/attachment-storage.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 export interface ProjectInput {
@@ -17,6 +18,7 @@ export class ProjectsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly events: EventBus,
+    private readonly attachments: AttachmentStorage,
   ) {}
 
   async create(actorId: string, orgId: string, input: ProjectInput) {
@@ -59,5 +61,6 @@ export class ProjectsService {
       throw error;
     }
     this.events.emit('project.deleted', { actorId, orgId, entityId: projectId });
+    await this.attachments.removeProject(orgId, projectId);
   }
 }

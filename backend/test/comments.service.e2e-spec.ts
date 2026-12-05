@@ -143,7 +143,7 @@ describe('CommentsService with PostgreSQL', () => {
 
     expect(await prisma.comment.findUnique({ where: { id: comment.id } })).toBeNull();
     expect(seen).toEqual([
-      { name: 'comment.deleted', payload: { actorId: member.id, orgId, projectId, taskId, entityId: comment.id } },
+      { name: 'comment.deleted', payload: { actorId: member.id, orgId, projectId, taskId, entityId: comment.id, notifyUserIds: [member.id] } },
     ]);
   });
 

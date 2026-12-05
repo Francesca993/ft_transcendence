@@ -62,7 +62,14 @@ export class CommentsService {
       if (hasPrismaCode(error, 'P2025')) throw commentNotFound();
       throw error;
     });
-    this.events.emit('comment.deleted', { actorId, orgId, projectId, taskId, entityId: commentId });
+    this.events.emit('comment.deleted', {
+      actorId,
+      orgId,
+      projectId,
+      taskId,
+      entityId: commentId,
+      ...(comment.authorId ? { notifyUserIds: [comment.authorId] } : {}),
+    });
   }
 
   private async assertCanDeleteOthers(actorId: string, orgId: string) {
