@@ -18,11 +18,33 @@ describe('toActivityRecord', () => {
 
   it('keeps what an event carries beyond the common data in details', () => {
     const assigned: DomainEvent = { name: 'task.assigned', payload: { ...base, projectId: 'p1', entityId: 't1', assigneeId: 'u2' } };
-    const moved: DomainEvent = { name: 'task.moved', payload: { ...base, projectId: 'p1', entityId: 't1', from: 'TODO', to: 'DONE' } };
+    const moved: DomainEvent = { name: 'task.moved', payload: { ...base, projectId: 'p1', entityId: 't1', from: 'TODO', to: 'DONE', position: 1, version: 2 } };
 
     expect(toActivityRecord(assigned)).toMatchObject({ entityType: 'task', action: 'assigned', entityId: 't1', subjectId: 'u2' });
     expect(toActivityRecord(assigned).details).toEqual({ projectId: 'p1' });
     expect(toActivityRecord(moved)).toMatchObject({ entityType: 'task', action: 'moved', entityId: 't1', details: { projectId: 'p1', from: 'TODO', to: 'DONE' } });
+  });
+
+  it('does not duplicate a task snapshot in the activity details', () => {
+    const task = {
+      id: 't1',
+      projectId: 'p1',
+      title: 'Task',
+      description: 'Long description',
+      status: 'TODO' as const,
+      dueDate: null,
+      assigneeId: null,
+      position: 0,
+      version: 1,
+      createdAt: '2026-01-01T00:00:00.000Z',
+    };
+
+    const record = toActivityRecord({
+      name: 'task.created',
+      payload: { ...base, projectId: 'p1', entityId: 't1', task },
+    });
+
+    expect(record.details).toEqual({ projectId: 'p1' });
   });
 
   it('logs a member event on the user it is about, who is not the actor', () => {
@@ -70,7 +92,7 @@ describe('toActivityRecord', () => {
       'task.updated': task,
       'task.deleted': task,
       'task.assigned': { ...task, assigneeId: 'person-assignee' },
-      'task.moved': { ...task, from: 'TODO', to: 'DONE' },
+      'task.moved': { ...task, from: 'TODO', to: 'DONE', position: 0, version: 2 },
       'comment.created': comment,
       'comment.updated': comment,
       'comment.deleted': comment,

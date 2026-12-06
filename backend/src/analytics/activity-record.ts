@@ -4,15 +4,21 @@ import type { Prisma } from '../generated/prisma/client.js';
 export function toActivityRecord({ name, payload }: DomainEvent): Prisma.ActivityLogUncheckedCreateInput {
   const [entityType, action] = name.split('.') as [string, string];
   const { actorId, orgId, ...rest } = payload;
-  // Entity events carry `entityId`, member events the `userId` they are about. The ids of people go to columns that
-  // a deleted account empties, never to `details`. `notifyUserIds` is such a list, so it is not logged.
-  const { entityId, userId, assigneeId, notifyUserIds, ...details } = rest as {
+  // Entity events carry `entityId`, member events the `userId` they are about. People ids go to columns that
+  // a deleted account empties, never to `details`. Snapshots and move versions are transport data, not activity details.
+  const { entityId, userId, assigneeId, notifyUserIds, task, position, version, ...details } = rest as {
     entityId?: string;
     userId?: string;
     assigneeId?: string;
     notifyUserIds?: string[];
+    task?: unknown;
+    position?: number;
+    version?: number;
   } & Record<string, unknown>;
   void notifyUserIds;
+  void task;
+  void position;
+  void version;
   if (!entityId && !userId) throw new Error(`The event "${name}" carries neither entityId nor userId`);
   return {
     userId: actorId,

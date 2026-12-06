@@ -73,7 +73,21 @@ describe('TasksService with PostgreSQL', () => {
     expect(await column(projectId, 'TODO')).toEqual(['first:0', 'second:1']);
     expect(await column(projectId, 'IN_PROGRESS')).toEqual(['doing:0']);
     expect(seen.map((event) => event.name)).toEqual(['task.created', 'task.created', 'task.created']);
-    expect(seen[0]).toEqual({ name: 'task.created', payload: { actorId, orgId, projectId, entityId: first.id } });
+    expect(seen[0]).toMatchObject({ name: 'task.created', payload: { actorId, orgId, projectId, entityId: first.id,
+        task: {
+          id: first.id,
+          projectId,
+          title: 'first',
+          description: 'text',
+          status: 'TODO',
+          dueDate: null,
+          assigneeId: null,
+          position: 0,
+          version: 1,
+          createdAt: first.createdAt.toISOString(),
+        },
+      },
+    });
   });
 
   it('keeps the due date and emits task.assigned when it is created with a member of the organization as assignee', async () => {
@@ -85,7 +99,16 @@ describe('TasksService with PostgreSQL', () => {
 
     expect(task).toMatchObject({ assigneeId: member.id, dueDate });
     expect(seen).toEqual([
-      { name: 'task.created', payload: { actorId, orgId, projectId, entityId: task.id } },
+      expect.objectContaining({
+        name: 'task.created',
+        payload: expect.objectContaining({
+          actorId,
+          orgId,
+          projectId,
+          entityId: task.id,
+          task: expect.objectContaining({ id: task.id, title: 'assigned', assigneeId: member.id }),
+        }),
+      }),
       { name: 'task.assigned', payload: { actorId, orgId, projectId, entityId: task.id, assigneeId: member.id } },
     ]);
   });
@@ -151,8 +174,26 @@ describe('TasksService with PostgreSQL', () => {
     const cleared = await service.update(actorId, orgId, projectId, task.id, 2, { description: null, dueDate: null });
     expect(cleared).toMatchObject({ title: 'two', description: null, dueDate: null, version: 3 });
     expect(seen).toEqual([
-      { name: 'task.updated', payload: { actorId, orgId, projectId, entityId: task.id } },
-      { name: 'task.updated', payload: { actorId, orgId, projectId, entityId: task.id } },
+      expect.objectContaining({
+        name: 'task.updated',
+        payload: expect.objectContaining({
+          actorId,
+          orgId,
+          projectId,
+          entityId: task.id,
+          task: expect.objectContaining({ id: task.id, title: 'two', version: 2, description: 'text' }),
+        }),
+      }),
+      expect.objectContaining({
+        name: 'task.updated',
+        payload: expect.objectContaining({
+          actorId,
+          orgId,
+          projectId,
+          entityId: task.id,
+          task: expect.objectContaining({ id: task.id, title: 'two', version: 3, description: null, dueDate: null }),
+        }),
+      }),
     ]);
   });
 
@@ -218,7 +259,7 @@ describe('TasksService with PostgreSQL', () => {
     seen = [];
 
     await service.move(actorId, orgId, projectId, todo.id, 1, { status: 'IN_PROGRESS', position: 1 });
-    expect(seen).toEqual([{ name: 'task.moved', payload: { actorId, orgId, projectId, entityId: todo.id, from: 'TODO', to: 'IN_PROGRESS' } }]);
+    expect(seen).toEqual([{ name: 'task.moved', payload: { actorId, orgId, projectId, entityId: todo.id, from: 'TODO', to: 'IN_PROGRESS', position: 1, version: 2 } }]);
 
     expect(await column(projectId, 'TODO')).toEqual([]);
     expect(await column(projectId, 'IN_PROGRESS')).toEqual(['doing-1:0', 'todo:1', 'doing-2:2']);
