@@ -1,12 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { FriendUserDto, RELATIONSHIP_STATUSES, type RelationshipStatus } from '../../friends/dto/friendship-response.dto.js';
 
-export class SearchUserResponseDto {
-    @ApiProperty()
-    id!: string;
+export class SearchUserResponseDto extends FriendUserDto {
+  @ApiProperty({ enum: [...RELATIONSHIP_STATUSES] })
+  relationshipStatus!: RelationshipStatus;
 
-    @ApiProperty()
-    displayName!: string;
-
-    @ApiProperty()
-    avatarUrl!: string;
+  @ApiProperty({ type: String, format: 'uuid', nullable: true })
+  friendRequestId!: string | null;
 }
