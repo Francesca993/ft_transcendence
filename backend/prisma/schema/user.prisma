@@ -22,4 +22,6 @@ model User {
   notifications     Notification[] @relation("notificationRecipient")
   notificationsSent Notification[] @relation("notificationActor")
   oauthAccounts     OAuthAccount[]
+  sentFriendships     Friendship[] @relation("SentFriendships")
+  receivedFriendships Friendship[] @relation("ReceivedFriendships")
 }

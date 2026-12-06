@@ -4,6 +4,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { MeResponseDto } from './dto/me-response.dto.js';
 import type { AuthenticatedRequest } from '../auth/types/authenticated-request.type.js';
 import { OrganizationsService } from '../organizations/organizations.service.js';
+import { FriendsService } from '../friends/friends.service.js';
 import { UsersService } from './users.service.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -19,6 +20,7 @@ export class UsersController {
         private readonly users: UsersService,
         private readonly organizations: OrganizationsService,
         private readonly avatarService: AvatarService,
+        private readonly friends: FriendsService,
     ) { }
 
     @Get('me')
@@ -119,11 +121,12 @@ export class UsersController {
     @UseGuards(JwtAuthGuard)
     @ApiBearerAuth()
     @ApiOkResponse({ type: SearchUserResponseDto, isArray: true })
-    searchUsers(
+    async searchUsers(
         @CurrentUser() userId: string,
         @Query() query: SearchUsersQueryDto,
     ) {
-        return this.users.searchUsers(userId, query.q);
+        const results = await this.users.searchUsers(userId, query.q);
+        return this.friends.addRelationshipStatuses(userId, results);
     }
 
 }
