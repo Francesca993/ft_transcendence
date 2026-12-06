@@ -102,6 +102,20 @@ h3 {
   overflow-wrap: anywhere;
 }
 
+.task-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.task-delete-button {
+  color: var(--mat-sys-error);
+}
+
+.task-delete-button:hover:not(:disabled) {
+  background-color: var(--mat-sys-error-container);
+}
+
 .task-menu {
   flex: none;
 }

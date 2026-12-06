@@ -10,7 +10,7 @@
   @if (viewerNames()) {
     <p class="viewers">{{ 'board.watching' | transloco }} {{ viewerNames() }}</p>
   }
-  @if (creating() || moving()) {
+  @if (creating() || moving() || deletingTaskId()) {
     <mat-progress-bar mode="indeterminate" />
   }
   <mat-card-content>
@@ -48,34 +48,53 @@
               role="list"
               cdkDropList
               [cdkDropListData]="column.status"
-              [cdkDropListDisabled]="!canMove() || moving()"
+              [cdkDropListDisabled]="!canMove() || moving() || deletingTaskId() !== null"
               (cdkDropListDropped)="drop($event)"
             >
               @for (task of column.tasks; track task.id) {
                 <div class="task" role="listitem" cdkDrag [cdkDragData]="task">
                   <span class="task-title">{{ task.title }}</span>
-                  @if (canMove()) {
-                    <button
-                      mat-icon-button
-                      type="button"
-                      class="task-menu"
-                      [matMenuTriggerFor]="moveMenu"
-                      [attr.aria-label]="'board.moveLabel' | transloco: { title: task.title }"
-                    >
-                      <mat-icon aria-hidden="true">more_vert</mat-icon>
-                    </button>
-                    <mat-menu #moveMenu="matMenu">
-                      @for (status of statuses; track status) {
-                        @if (status !== task.status) {
-                          <button mat-menu-item type="button" (click)="moveToEnd(task, status)">
-                            {{
-                              'board.moveTo'
-                                | transloco: { column: ('board.columns.' + status | transloco) }
-                            }}
-                          </button>
-                        }
+                  @if (canMove() || canDelete()) {
+                    <div class="task-actions">
+                      @if (canDelete()) {
+                        <button
+                          mat-icon-button
+                          type="button"
+                          class="task-delete-button"
+                          [disabled]="moving() || deletingTaskId() !== null"
+                          [matTooltip]="'board.delete.action' | transloco"
+                          matTooltipPosition="above"
+                          [attr.aria-label]="'board.delete.label' | transloco: { title: task.title }"
+                          (click)="deleteTask(task)"
+                        >
+                          <mat-icon aria-hidden="true">delete_outline</mat-icon>
+                        </button>
                       }
-                    </mat-menu>
+                      @if (canMove()) {
+                        <button
+                          mat-icon-button
+                          type="button"
+                          class="task-menu"
+                          [matMenuTriggerFor]="moveMenu"
+                          [disabled]="moving() || deletingTaskId() !== null"
+                          [attr.aria-label]="'board.actionsLabel' | transloco: { title: task.title }"
+                        >
+                          <mat-icon aria-hidden="true">more_vert</mat-icon>
+                        </button>
+                        <mat-menu #moveMenu="matMenu">
+                          @for (status of statuses; track status) {
+                            @if (status !== task.status) {
+                              <button mat-menu-item type="button" (click)="moveToEnd(task, status)">
+                                {{
+                                  'board.moveTo'
+                                    | transloco: { column: ('board.columns.' + status | transloco) }
+                                }}
+                              </button>
+                            }
+                          }
+                        </mat-menu>
+                      }
+                    </div>
                   }
                 </div>
               } @empty {

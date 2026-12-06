@@ -1,10 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { OrgRole, Task, TaskStatus } from '../../core/api/models';
 import { BoardTaskEvent, BoardViewers, MembershipRemoved, Realtime } from '../../core/realtime/realtime';
+import { ConfirmDialog } from '../../shared/ui/confirm-dialog/confirm-dialog';
 import { Notifier } from '../../shared/ui/notifier';
 import { Board, placed } from './board';
 
@@ -70,7 +72,11 @@ describe('Board', () => {
           translocoConfig: { availableLangs: ['it', 'en', 'es'], defaultLang: 'it' },
         }),
       ],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of(false) }) } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Board);
@@ -95,10 +101,11 @@ describe('Board', () => {
     expect(titlesIn(el, 'DONE')).toEqual(['Task c']);
   });
 
-  it('lets a guest look but not create or move', async () => {
+  it('lets a guest look but not create, move, or delete', async () => {
     await setup('GUEST', [task('a', 'TODO', 0)]);
     expect(el.querySelector('form')).toBeNull();
     expect(el.querySelector('.task-menu')).toBeNull();
+    expect(el.querySelector('.task-delete-button')).toBeNull();
   });
 
   it('creates a task and shows it in the first column', async () => {
@@ -172,6 +179,9 @@ describe('Board updates from the socket', () => {
 
   async function setupBoard(initialTasks?: Task[]) {
     const realtime = new BoardSocket();
+    const dialog = {
+      open: vi.fn().mockReturnValue({ afterClosed: () => of(true) }),
+    };
     await TestBed.configureTestingModule({
       imports: [
         Board,
@@ -183,6 +193,7 @@ describe('Board updates from the socket', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        { provide: MatDialog, useValue: dialog },
         { provide: Realtime, useValue: realtime },
       ],
     }).compileComponents();
@@ -199,7 +210,7 @@ describe('Board updates from the socket', () => {
       initialLoad.flush(initialTasks);
       await fixture.whenStable();
     }
-    return { fixture, http, el, realtime, initialLoad };
+    return { fixture, http, el, realtime, initialLoad, dialog };
   }
 
   it('shows a created task received from another board session without moving it', async () => {
@@ -331,6 +342,67 @@ describe('Board updates from the socket', () => {
     });
     fixture.detectChanges();
     expect(el.textContent).toContain('Bea');
+  });
+
+  it('confirms task deletion and removes the card after the API succeeds', async () => {
+    const { fixture, http, el, dialog } = await setupBoard([task('a', 'TODO', 0)]);
+    const notifySuccess = vi.spyOn(TestBed.inject(Notifier), 'success');
+
+    el.querySelector<HTMLButtonElement>('.task-delete-button')!.click();
+
+    expect(dialog.open).toHaveBeenCalledWith(ConfirmDialog, {
+      data: {
+        titleKey: 'board.delete.confirmTitle',
+        messageKey: 'board.delete.confirmText',
+        params: { title: 'Task a' },
+        confirmKey: 'board.delete.submit',
+        danger: true,
+      },
+    });
+    const request = http.expectOne(`${URL}/a`);
+    expect(request.request.method).toBe('DELETE');
+    request.flush(null, { status: 204, statusText: 'No Content' });
+    await fixture.whenStable();
+
+    expect(titlesIn(el, 'TODO')).toEqual([]);
+    expect(notifySuccess).toHaveBeenCalledWith('board.delete.done', { title: 'Task a' });
+  });
+
+  it('does not delete a task when the confirmation is cancelled', async () => {
+    const { fixture, http, el, dialog } = await setupBoard([task('a', 'TODO', 0)]);
+    dialog.open.mockReturnValue({ afterClosed: () => of(false) });
+
+    el.querySelector<HTMLButtonElement>('.task-delete-button')!.click();
+
+    http.expectNone(`${URL}/a`);
+    expect(titlesIn(el, 'TODO')).toEqual(['Task a']);
+  });
+
+  it('keeps the task visible and reports an API error when deletion fails', async () => {
+    const { fixture, http, el } = await setupBoard([task('a', 'TODO', 0)]);
+    const notifyError = vi.spyOn(TestBed.inject(Notifier), 'error');
+
+    el.querySelector<HTMLButtonElement>('.task-delete-button')!.click();
+    http.expectOne(`${URL}/a`).flush({ code: 'TASK_NOT_FOUND' }, { status: 404, statusText: 'Not Found' });
+
+    expect(titlesIn(el, 'TODO')).toEqual(['Task a']);
+    expect(notifyError).toHaveBeenCalledWith('errors.TASK_NOT_FOUND');
+  });
+
+  it('removes a task deleted by another board session without reloading the list', async () => {
+    const { fixture, http, el, realtime } = await setupBoard([task('a', 'TODO', 0)]);
+
+    realtime.tasks.next({
+      name: 'task.deleted',
+      actorId: 'u2',
+      orgId: 'o1',
+      projectId: 'p1',
+      entityId: 'a',
+    });
+
+    http.expectNone(URL);
+    fixture.detectChanges();
+    expect(titlesIn(el, 'TODO')).toEqual([]);
   });
 
   it('keeps a newer remote update when an older move response arrives later', async () => {

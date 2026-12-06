@@ -33,6 +33,10 @@ export class TasksApi {
     return this.http.patch<Task>(`${this.url(orgId, projectId)}/${taskId}/move`, body);
   }
 
+  remove(orgId: string, projectId: string, taskId: string): Observable<void> {
+    return this.http.delete<void>(`${this.url(orgId, projectId)}/${taskId}`);
+  }
+
   private url(orgId: string, projectId: string): string {
     return `/api/organizations/${orgId}/projects/${projectId}/tasks`;
   }

@@ -5,11 +5,13 @@ import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cd
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { filter } from 'rxjs';
 import { apiErrorKey } from '../../core/api/api-error';
@@ -18,6 +20,7 @@ import { TASK_STATUSES, TASK_TITLE_MAX, TasksApi } from '../../core/api/tasks-ap
 import { canInOrg } from '../../core/auth/permissions';
 import { Session } from '../../core/auth/session';
 import { BoardTaskEvent, Realtime } from '../../core/realtime/realtime';
+import { ConfirmDialog, ConfirmDialogData } from '../../shared/ui/confirm-dialog/confirm-dialog';
 import { Notifier } from '../../shared/ui/notifier';
 
 function byPosition(a: Task, b: Task): number {
@@ -55,6 +58,7 @@ export function placed(
     MatInputModule,
     MatMenuModule,
     MatProgressBarModule,
+    MatTooltipModule,
     TranslocoPipe,
   ],
   selector: 'app-board',
@@ -63,6 +67,7 @@ export function placed(
 })
 export class Board {
   private readonly api = inject(TasksApi);
+  private readonly dialog = inject(MatDialog);
   private readonly notifier = inject(Notifier);
   private readonly realtime = inject(Realtime);
   private readonly session = inject(Session);
@@ -85,12 +90,14 @@ export class Board {
 
   protected readonly canCreate = computed(() => canInOrg(this.role(), 'task:create'));
   protected readonly canMove = computed(() => canInOrg(this.role(), 'task:update'));
+  protected readonly canDelete = computed(() => canInOrg(this.role(), 'task:delete'));
 
   protected readonly tasks = signal<Task[] | null>(null);
   protected readonly loadErrorKey = signal<string | null>(null);
   protected readonly creating = signal(false);
   protected readonly createErrorKey = signal<string | null>(null);
   protected readonly moving = signal(false);
+  protected readonly deletingTaskId = signal<string | null>(null);
   protected readonly viewers = signal<{ id: string; displayName: string }[]>([]);
   protected readonly viewerNames = computed(() => this.viewers().map((viewer) => viewer.displayName).join(', '));
 
@@ -267,6 +274,43 @@ export class Board {
       });
   }
 
+  protected deleteTask(task: Task): void {
+    if (!this.canDelete() || this.moving() || this.deletingTaskId()) return;
+
+    const data: ConfirmDialogData = {
+      titleKey: 'board.delete.confirmTitle',
+      messageKey: 'board.delete.confirmText',
+      params: { title: task.title },
+      confirmKey: 'board.delete.submit',
+      danger: true,
+    };
+    this.dialog
+      .open(ConfirmDialog, { data })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((confirmed) => {
+        if (confirmed !== true || this.moving() || this.deletingTaskId()) return;
+
+        this.deletingTaskId.set(task.id);
+        this.api.remove(this.orgId(), this.projectId(), task.id).subscribe({
+          next: () => {
+            this.deletingTaskId.set(null);
+            if (!this.tasks()) {
+              this.refresh();
+            } else {
+              this.listGen++;
+              this.tasks.update((tasks) => tasks?.filter((item) => item.id !== task.id) ?? null);
+            }
+            this.notifier.success('board.delete.done', { title: task.title });
+          },
+          error: (error: unknown) => {
+            this.deletingTaskId.set(null);
+            this.notifier.error(apiErrorKey(error));
+          },
+        });
+      });
+  }
+
   protected drop(event: CdkDragDrop<TaskStatus, TaskStatus, Task>): void {
     if (event.previousContainer === event.container && event.previousIndex === event.currentIndex) {
       return;
@@ -280,7 +324,7 @@ export class Board {
 
   private move(task: Task, status: TaskStatus, position: number): void {
     const before = this.tasks();
-    if (!before || this.moving()) {
+    if (!before || this.moving() || this.deletingTaskId()) {
       return;
     }
     this.listGen++;
