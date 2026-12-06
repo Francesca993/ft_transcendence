@@ -11,6 +11,7 @@
     "logout": "Esci",
     "account": "Account",
     "organizations": "Organizzazioni",
+    "search": "Ricerca",
     "dataTools": "Import / export",
     "profile": "Profilo"
   },
@@ -298,6 +299,52 @@
       "done": "Importazione completata: {{projects}} progetti e {{tasks}} task",
       "guest": "Il tuo ruolo in questa organizzazione permette solo l'esportazione."
     }
+  },
+  "search": {
+    "title": "Ricerca",
+    "intro": "Cerca i task di un'organizzazione. Il link conserva i filtri, l'ordine e la pagina.",
+    "organization": "Organizzazione",
+    "noOrganizations": "Non fai ancora parte di nessuna organizzazione.",
+    "choose": "Scegli",
+    "chooseOrganization": "Scegli un'organizzazione per cercare i suoi task.",
+    "q": "Testo",
+    "qHint": "Ogni parola deve comparire nel titolo o nella descrizione, senza distinzione tra maiuscole e minuscole.",
+    "status": "Stato",
+    "assignee": "Assegnatario",
+    "project": "Progetto",
+    "any": "Tutti",
+    "dueFrom": "Scadenza dal",
+    "dueTo": "Scadenza fino al",
+    "sort": "Ordina per",
+    "order": "Ordine",
+    "sortOptions": {
+      "createdDesc": "Creazione, più recenti",
+      "createdAsc": "Creazione, meno recenti",
+      "dueAsc": "Scadenza, prima le prossime",
+      "dueDesc": "Scadenza, prima le lontane",
+      "titleAsc": "Titolo, A-Z",
+      "titleDesc": "Titolo, Z-A"
+    },
+    "sorts": {
+      "createdAt": "Data di creazione",
+      "dueDate": "Scadenza",
+      "title": "Titolo"
+    },
+    "orders": {
+      "asc": "Crescente",
+      "desc": "Decrescente"
+    },
+    "pageSize": "Per pagina",
+    "clear": "Azzera filtri",
+    "total": "{{total}} task",
+    "pageOf": "Pagina {{page}} di {{pages}}",
+    "previous": "Pagina precedente",
+    "next": "Pagina successiva",
+    "empty": "Nessun task corrisponde alla ricerca.",
+    "invalid": "Questo link contiene un filtro non valido.",
+    "noDue": "Senza scadenza",
+    "results": "Risultati della ricerca",
+    "pagination": "Pagine dei risultati"
   },
   "notFound": {
     "title": "Pagina non trovata",

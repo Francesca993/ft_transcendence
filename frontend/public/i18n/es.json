@@ -11,6 +11,7 @@
     "logout": "Cerrar sesión",
     "account": "Cuenta",
     "organizations": "Organizaciones",
+    "search": "Búsqueda",
     "dataTools": "Importar / exportar",
     "profile": "Perfil"
   },
@@ -298,6 +299,52 @@
       "done": "Importación completada: {{projects}} proyectos y {{tasks}} tareas",
       "guest": "Tu rol en esta organización solo permite exportar."
     }
+  },
+  "search": {
+    "title": "Búsqueda",
+    "intro": "Busca las tareas de una organización. El enlace conserva los filtros, el orden y la página.",
+    "organization": "Organización",
+    "noOrganizations": "Todavía no perteneces a ninguna organización.",
+    "choose": "Elegir",
+    "chooseOrganization": "Elige una organización para buscar sus tareas.",
+    "q": "Texto",
+    "qHint": "Cada palabra debe aparecer en el título o en la descripción, sin distinguir mayúsculas.",
+    "status": "Estado",
+    "assignee": "Persona asignada",
+    "project": "Proyecto",
+    "any": "Todos",
+    "dueFrom": "Vencimiento desde",
+    "dueTo": "Vencimiento hasta",
+    "sort": "Ordenar por",
+    "order": "Orden",
+    "sortOptions": {
+      "createdDesc": "Creación, más recientes",
+      "createdAsc": "Creación, más antiguas",
+      "dueAsc": "Vencimiento, más próximos",
+      "dueDesc": "Vencimiento, más lejanos",
+      "titleAsc": "Título, A-Z",
+      "titleDesc": "Título, Z-A"
+    },
+    "sorts": {
+      "createdAt": "Fecha de creación",
+      "dueDate": "Vencimiento",
+      "title": "Título"
+    },
+    "orders": {
+      "asc": "Ascendente",
+      "desc": "Descendente"
+    },
+    "pageSize": "Por página",
+    "clear": "Quitar filtros",
+    "total": "{{total}} tareas",
+    "pageOf": "Página {{page}} de {{pages}}",
+    "previous": "Página anterior",
+    "next": "Página siguiente",
+    "empty": "Ninguna tarea coincide con la búsqueda.",
+    "invalid": "Este enlace contiene un filtro que no es válido.",
+    "noDue": "Sin vencimiento",
+    "results": "Resultados de la búsqueda",
+    "pagination": "Páginas de resultados"
   },
   "notFound": {
     "title": "Página no encontrada",

@@ -70,6 +70,7 @@ h3 {
 
 .list {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 8px;
   min-height: 64px;
