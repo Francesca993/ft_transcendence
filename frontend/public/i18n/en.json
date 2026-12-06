@@ -11,6 +11,7 @@
     "logout": "Log out",
     "account": "Account",
     "organizations": "Organizations",
+    "search": "Search",
     "dataTools": "Import / export",
     "profile": "Profile"
   },
@@ -298,6 +299,53 @@
       "done": "Import completed: {{projects}} projects and {{tasks}} tasks",
       "guest": "Your role in this organization only allows exporting."
     }
+  },
+  "search": {
+    "title": "Search",
+    "intro": "Search the tasks of one organization. The link keeps the filters, the order and the page.",
+    "organization": "Organization",
+    "noOrganizations": "You are not a member of any organization yet.",
+    "choose": "Choose",
+    "chooseOrganization": "Choose an organization to search its tasks.",
+    "q": "Text",
+    "qHint": "Every word must appear in the title or the description. Capital letters do not matter.",
+    "status": "Status",
+    "assignee": "Assignee",
+    "project": "Project",
+    "any": "Any",
+    "dueFrom": "Due from",
+    "dueTo": "Due until",
+    "sort": "Sort by",
+    "order": "Order",
+    "sortOptions": {
+      "createdDesc": "Created, newest first",
+      "createdAsc": "Created, oldest first",
+      "dueAsc": "Due date, soonest first",
+      "dueDesc": "Due date, latest first",
+      "titleAsc": "Title, A-Z",
+      "titleDesc": "Title, Z-A"
+    },
+    "sorts": {
+      "createdAt": "Creation date",
+      "dueDate": "Due date",
+      "title": "Title"
+    },
+    "orders": {
+      "asc": "Ascending",
+      "desc": "Descending"
+    },
+    "pageSize": "Per page",
+    "submit": "Search",
+    "clear": "Clear filters",
+    "total": "{{total}} tasks",
+    "pageOf": "Page {{page}} of {{pages}}",
+    "previous": "Previous page",
+    "next": "Next page",
+    "empty": "No task matches this search.",
+    "invalid": "This link contains a filter that is not valid.",
+    "noDue": "No due date",
+    "results": "Search results",
+    "pagination": "Result pages"
   },
   "notFound": {
     "title": "Page not found",

@@ -127,9 +127,9 @@ Le checklist indicano risultati da raggiungere, non singoli interventi tecnici. 
 
 **Previsto e requisito:** testo, filtri, ordinamento e paginazione (**Minor ricerca**); filtri su stato, assegnatario, progetto e scadenza, parametri condivisibili nell'URL secondo backlog.
 
-**Già svolto — parziale:** `GET /api/organizations/:orgId/search/tasks` cerca i task di una organizzazione per parole nel titolo o nella descrizione, con filtri su stato, assegnatario, progetto e intervallo di scadenza, ordinamento (creazione, scadenza, titolo) e paginazione. La ricerca è per organizzazione, non su tutte quelle dell'utente. **Da fare:** la pagina di ricerca con i parametri nell'URL. **Contributore:** Antonio.
+**Già svolto:** `GET /api/organizations/:orgId/search/tasks` cerca i task di una organizzazione per parole nel titolo o nella descrizione, con filtri su stato, assegnatario, progetto e intervallo di scadenza, ordinamento (creazione, scadenza, titolo) e paginazione. La ricerca è per organizzazione, non su tutte quelle dell'utente. La pagina mette gli stessi filtri, l'ordinamento, la pagina e l'organizzazione nei query param. **Contributore:** Antonio.
 
-- [ ] Concludere ricerca API e pagina con i filtri previsti, ordinamento, paginazione e stato nell'URL, entro le organizzazioni accessibili.
+- [x] Concludere ricerca API e pagina con i filtri previsti, ordinamento, paginazione e stato nell'URL, entro le organizzazioni accessibili.
 
 **Conclusa quando:** un link riproduce la ricerca e i risultati cambiano correttamente con testo, filtri, ordine e pagina, senza mostrare dati non autorizzati.
 
@@ -191,7 +191,7 @@ Nomi riportati dal subject v21.2, ricomponendo le sole interruzioni di riga. Maj
 | Use an ORM for the database. | Minor | 1 | Prisma utilizzato da servizi, schema e migrazioni. **Da verificare** con migrazione e lettura/scrittura sul riferimento consegnato; implementazione riscontrata. |
 | A complete notification system for all creation, update, and deletion actions. | Minor | 1 | Copertura completa delle azioni CRUD tramite sistema notifiche. **Da fare**; cronologia, badge e letto/non letto sono il completamento concordato. |
 | Real-time collaborative features (shared workspaces, live editing, collaborative drawing, etc.). | Minor | 1 | Lavoro condiviso concretamente sincronizzato sulla board. **Backend fatto** (eventi di task e commenti nella stanza della board); manca il FE. |
-| Implement advanced search functionality with filters, sorting, and pagination. | Minor | 1 | Ricerca con filtri, ordinamento e paginazione. **Parziale**: API per organizzazione presente, pagina da fare. |
+| Implement advanced search functionality with filters, sorting, and pagination. | Minor | 1 | Ricerca con filtri, ordinamento e paginazione. API per organizzazione e pagina con filtri, ordinamento, paginazione e stato nell'URL. |
 | File upload and management system. | Minor | 1 | Più tipi, validazione FE/BE, storage protetto, anteprime, avanzamento e cancellazione. **Parziale**: backend avatar e allegati ai task presenti; mancano avanzamento, anteprime ed eliminazione nel frontend. |
 | Support for multiple languages (at least 3 languages). | Minor | 1 | Sistema i18n, tre traduzioni complete, selettore e tutti i testi traducibili. **Parziale**: it/en/es configurati; copertura finale non dimostrata. |
 | Standard user management and authentication. | Major | 2 | Profilo modificabile e pagina profilo, upload/default avatar, amici e stato online. **Parziale**: API profilo/avatar e auth presenti; UI utenti e amici/presenza mancanti. |
