@@ -80,7 +80,13 @@ describe('GET /api/users/search', () => {
       .expect(200);
 
     expect(response.body).toEqual([
-      { id: targetId, displayName: targetName, avatarUrl: 'default.png' },
+      {
+        id: targetId,
+        displayName: targetName,
+        avatarUrl: 'default.png',
+        relationshipStatus: 'NONE',
+        friendRequestId: null,
+      },
     ]);
   });
 
