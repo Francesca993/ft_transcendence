@@ -67,7 +67,7 @@ describe('EventBus', () => {
   it('keeps the subscribers of one event and of all of them apart, and logs a failing one of all of them', () => {
     const specific = vi.fn();
     const after = vi.fn();
-    const moved = { ...created, from: 'TODO', to: 'DONE' } as const;
+    const moved = { ...created, from: 'TODO', to: 'DONE', position: 0, version: 2 } as const;
     bus.on('task.moved', specific);
     bus.onAny(() => {
       throw new Error('boom');

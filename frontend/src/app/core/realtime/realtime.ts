@@ -1,0 +1,129 @@
+import { effect, inject, Injectable, InjectionToken, untracked } from '@angular/core';
+import { Observable, Subject } from 'rxjs';
+import { io, Socket } from 'socket.io-client';
+import { Task, TaskStatus } from '../api/models';
+import { Session } from '../auth/session';
+
+type SocketFactory = typeof io;
+
+export const SOCKET_FACTORY = new InjectionToken<SocketFactory>('SOCKET_FACTORY', {
+  factory: () => io,
+});
+
+const TASK_EVENTS = ['task.created', 'task.updated', 'task.deleted', 'task.assigned', 'task.moved'] as const;
+
+export interface BoardTaskEvent {
+  name: (typeof TASK_EVENTS)[number] | 'project.deleted';
+  actorId: string;
+  orgId: string;
+  projectId: string;
+  entityId: string;
+  from?: TaskStatus;
+  to?: TaskStatus;
+  position?: number;
+  version?: number;
+  task?: Task;
+}
+
+export interface MembershipRemoved {
+  orgId: string;
+  userId: string;
+}
+
+export interface BoardViewers {
+  orgId: string;
+  projectId: string;
+  viewers: { id: string; displayName: string }[];
+}
+
+// One socket for the whole app. Organization rooms are joined by the server.
+// Board rooms are opened here and opened again after every `ready`, including a reconnect.
+@Injectable({ providedIn: 'root' })
+export class Realtime {
+  private readonly session = inject(Session);
+  private readonly openSocket = inject(SOCKET_FACTORY);
+  private socket: Socket | null = null;
+  private ready = false;
+  private readonly boards = new Set<string>();
+
+  private readonly taskSubject = new Subject<BoardTaskEvent>();
+  private readonly removedSubject = new Subject<MembershipRemoved>();
+  private readonly viewerSubject = new Subject<BoardViewers>();
+  private readonly boardReadySubject = new Subject<string>();
+
+  readonly tasks: Observable<BoardTaskEvent> = this.taskSubject.asObservable();
+  readonly removals: Observable<MembershipRemoved> = this.removedSubject.asObservable();
+  readonly viewers: Observable<BoardViewers> = this.viewerSubject.asObservable();
+  readonly boardReady: Observable<string> = this.boardReadySubject.asObservable();
+
+  constructor() {
+    effect(() => {
+      const token = this.session.token();
+      untracked(() => this.connect(token));
+    });
+  }
+
+  watchBoard(projectId: string): void {
+    if (!projectId) return;
+    this.boards.add(projectId);
+    if (this.ready && this.socket) this.joinBoard(this.socket, projectId);
+  }
+
+  leaveBoard(projectId: string): void {
+    this.boards.delete(projectId);
+    if (this.ready) void this.socket?.emitWithAck('board:leave', { projectId });
+  }
+
+  private connect(token: string | null): void {
+    this.ready = false;
+    this.socket?.disconnect();
+    this.socket = null;
+    if (!token) return;
+
+    const socket = this.openSocket({
+      auth: (done) => done({ token: this.session.token() }),
+      transports: ['websocket'],
+    });
+    this.socket = socket;
+
+    socket.on('ready', () => {
+      this.ready = true;
+      for (const projectId of this.boards) this.joinBoard(socket, projectId);
+    });
+    socket.on('unauthorized', () => socket.disconnect());
+    socket.on('too_many_connections', () => socket.disconnect());
+
+    for (const name of TASK_EVENTS) {
+      socket.on(name, (payload: Omit<BoardTaskEvent, 'name'>) => {
+        this.taskSubject.next({ ...payload, name });
+      });
+    }
+    socket.on('project.deleted', (payload: { actorId: string; orgId: string; entityId: string }) => {
+      this.taskSubject.next({
+        name: 'project.deleted',
+        actorId: payload.actorId,
+        orgId: payload.orgId,
+        projectId: payload.entityId,
+        entityId: payload.entityId,
+      });
+    });
+    socket.on('member.removed', (payload: MembershipRemoved) => this.removedSubject.next(payload));
+    socket.on('board.viewers', (payload: BoardViewers) => this.viewerSubject.next(payload));
+  }
+
+  private joinBoard(socket: Socket, projectId: string): void {
+    socket.emit('board:join', { projectId }, (reply: unknown) => {
+      if (
+        typeof reply === 'object' &&
+        reply !== null &&
+        'ok' in reply &&
+        reply.ok === true &&
+        this.socket === socket &&
+        this.ready &&
+        this.boards.has(projectId)
+      ) {
+        this.boardReadySubject.next(projectId);
+      }
+    });
+  }
+}

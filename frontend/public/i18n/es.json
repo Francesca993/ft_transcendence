@@ -267,8 +267,17 @@
       "submit": "Añadir tarea",
       "done": "Tarea \"{{title}}\" añadida"
     },
-    "moveLabel": "Mover \"{{title}}\"",
-    "moveTo": "Mover a {{column}}"
+    "moveTo": "Mover a {{column}}",
+    "actionsLabel": "Acciones para \"{{title}}\"",
+    "delete": {
+      "action": "Eliminar tarea",
+      "label": "Eliminar \"{{title}}\"",
+      "confirmTitle": "¿Eliminar \"{{title}}\"?",
+      "confirmText": "La tarea, sus comentarios y sus archivos adjuntos se eliminarán permanentemente. Esta acción no se puede deshacer.",
+      "submit": "Eliminar tarea",
+      "done": "Tarea \"{{title}}\" eliminada"
+    },
+    "watching": "Mirando:"
   },
   "dataTools": {
     "title": "Importar y exportar",

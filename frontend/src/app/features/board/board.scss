@@ -41,6 +41,12 @@ mat-card-content {
   }
 }
 
+.viewers {
+  margin: 0 16px;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
 .column {
   display: flex;
   flex-direction: column;
@@ -94,6 +100,20 @@ h3 {
 
 .task-title {
   overflow-wrap: anywhere;
+}
+
+.task-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.task-delete-button {
+  color: var(--mat-sys-error);
+}
+
+.task-delete-button:hover:not(:disabled) {
+  background-color: var(--mat-sys-error-container);
 }
 
 .task-menu {

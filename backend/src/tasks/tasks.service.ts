@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, Injectable } from '@nestjs/comm
 import { projectNotFound, taskNotFound } from '../common/domain-errors.js';
 import { hasPrismaCode } from '../common/prisma-errors.js';
 import { EventBus } from '../events/event-bus.js';
+import type { TaskSnapshot } from '../events/domain-events.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { TaskStatus } from '../generated/prisma/enums.js';
 import { AttachmentStorage } from '../files/attachment-storage.js';
@@ -45,7 +46,7 @@ export class TasksService {
       const last = await tx.task.aggregate({ where: { projectId, status }, _max: { position: true } });
       return tx.task.create({ data: { ...input, projectId, status, position: (last._max.position ?? -1) + 1 } });
     });
-    this.events.emit('task.created', { actorId, orgId, projectId, entityId: task.id });
+    this.events.emit('task.created', { actorId, orgId, projectId, entityId: task.id, task: snapshot(task) });
     if (task.assigneeId) this.events.emit('task.assigned', { actorId, orgId, projectId, entityId: task.id, assigneeId: task.assigneeId });
     return task;
   }
@@ -81,6 +82,7 @@ export class TasksService {
       orgId,
       projectId,
       entityId: taskId,
+      task: snapshot(task),
       ...(previousAssigneeId ? { notifyUserIds: [previousAssigneeId] } : {}),
     });
     if (changes.assigneeId && changes.assigneeId !== previous.assigneeId) {
@@ -116,7 +118,7 @@ export class TasksService {
       }
       return { task: moved, from: current.status };
     });
-    this.events.emit('task.moved', { actorId, orgId, projectId, entityId: taskId, from, to: task.status });
+    this.events.emit('task.moved', { actorId, orgId, projectId, entityId: taskId, from, to: task.status, position: task.position, version: task.version, });
     return task;
   }
 
@@ -175,4 +177,30 @@ export class TasksService {
       throw new BadRequestException({ code: 'ASSIGNEE_NOT_MEMBER', message: 'The assignee is not a member of the organization' });
     }
   }
+}
+
+function snapshot(task: {
+  id: string;
+  projectId: string;
+  title: string;
+  description: string | null;
+  status: TaskSnapshot['status'];
+  dueDate: Date | null;
+  assigneeId: string | null;
+  position: number;
+  version: number;
+  createdAt: Date;
+}): TaskSnapshot {
+  return {
+    id: task.id,
+    projectId: task.projectId,
+    title: task.title,
+    description: task.description,
+    status: task.status,
+    dueDate: task.dueDate?.toISOString() ?? null,
+    assigneeId: task.assigneeId,
+    position: task.position,
+    version: task.version,
+    createdAt: task.createdAt.toISOString(),
+  };
 }

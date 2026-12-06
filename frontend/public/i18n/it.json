@@ -267,8 +267,17 @@
       "submit": "Aggiungi task",
       "done": "Task \"{{title}}\" aggiunto"
     },
-    "moveLabel": "Sposta \"{{title}}\"",
-    "moveTo": "Sposta in {{column}}"
+    "moveTo": "Sposta in {{column}}",
+    "actionsLabel": "Azioni per \"{{title}}\"",
+    "delete": {
+      "action": "Elimina task",
+      "label": "Elimina \"{{title}}\"",
+      "confirmTitle": "Eliminare \"{{title}}\"?",
+      "confirmText": "Il task, i commenti e gli allegati associati saranno eliminati definitivamente. L'operazione non si può annullare.",
+      "submit": "Elimina task",
+      "done": "Task \"{{title}}\" eliminato"
+    },
+    "watching": "Stanno guardando:"
   },
   "dataTools": {
     "title": "Import ed export",

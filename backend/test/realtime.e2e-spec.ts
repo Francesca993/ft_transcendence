@@ -236,8 +236,19 @@ describe('realtime', () => {
       expect(await join(viewing, { projectId })).toEqual({ ok: true });
 
       const created = received(viewing, 'task.created');
-      const taskId = await makeTask(owner, orgId, projectId);
-      expect(await created).toEqual({ actorId: owner.id, orgId, projectId, entityId: taskId });
+      const taskResponse = await t.api()
+        .post(`/api/organizations/${orgId}/projects/${projectId}/tasks`)
+        .set(t.as(owner))
+        .send({ title: 'Realtime task' })
+        .expect(201);
+      const taskId = taskResponse.body.id as string;
+      expect(await created).toEqual({
+        actorId: owner.id,
+        orgId,
+        projectId,
+        entityId: taskId,
+        task: taskResponse.body,
+      });
 
       const renamed = received(standing, 'project.updated');
       await t.api().patch(`/api/organizations/${orgId}/projects/${projectId}`).set(t.as(owner)).send({ name: 'Renamed' }).expect(200);

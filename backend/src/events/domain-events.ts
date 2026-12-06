@@ -19,6 +19,20 @@ interface TaskEvent extends EntityEvent {
   projectId: string;
 }
 
+// What another open board needs to show the card without reading it again
+export interface TaskSnapshot {
+  id: string;
+  projectId: string;
+  title: string;
+  description: string | null;
+  status: TaskStatus;
+  dueDate: string | null;
+  assigneeId: string | null;
+  position: number;
+  version: number;
+  createdAt: string;
+}
+
 interface CommentEvent extends TaskEvent {
   taskId: string;
 }
@@ -32,9 +46,11 @@ export type DomainEvents = Record<`${Entity}.${Change}`, EntityEvent> &
   Record<`task.${Change}`, TaskEvent> &
   Record<`comment.${Change}`, CommentEvent> &
   Record<'attachment.created' | 'attachment.deleted', AttachmentEvent> & {
+  'task.created': TaskEvent & { task?: TaskSnapshot };
+  'task.updated': TaskEvent & { task?: TaskSnapshot };
   'task.assigned': TaskEvent & { assigneeId: string };
   // Also sent when only the place in the column changes: `from` then equals `to`.
-  'task.moved': TaskEvent & { from: TaskStatus; to: TaskStatus };
+  'task.moved': TaskEvent & { from: TaskStatus; to: TaskStatus; position: number; version: number };
   'member.added': EventBase & { userId: string };
   'member.removed': EventBase & { userId: string };
 };

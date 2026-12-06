@@ -1,8 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { of, Subject } from 'rxjs';
 import { OrgRole, Task, TaskStatus } from '../../core/api/models';
+import { BoardTaskEvent, BoardViewers, MembershipRemoved, Realtime } from '../../core/realtime/realtime';
+import { ConfirmDialog } from '../../shared/ui/confirm-dialog/confirm-dialog';
+import { Notifier } from '../../shared/ui/notifier';
 import { Board, placed } from './board';
 
 const URL = '/api/organizations/o1/projects/p1/tasks';
@@ -22,7 +27,21 @@ function task(id: string, status: TaskStatus, position: number): Task {
   };
 }
 
+function titlesIn(element: HTMLElement, status: TaskStatus): string[] {
+  const column = element.querySelector(`[aria-labelledby="column-${status}"]`)!;
+  return Array.from(column.querySelectorAll('.task-title')).map((item) => item.textContent!.trim());
+}
+
 describe('placed', () => {
+  it('inserts a missing task at its server position without shifting around out-of-order arrivals', () => {
+    const tasks = [task('c', 'TODO', 2)];
+
+    const result = placed(tasks, task('a', 'TODO', 0), 'TODO', 0);
+
+    expect(result.sort((a, b) => a.position - b.position).map((item) => item.id)).toEqual(['a', 'c']);
+    expect(result.find((item) => item.id === 'c')?.position).toBe(2);
+  });
+
   it('puts the task in the new column and numbers that column again', () => {
     const tasks = [task('a', 'TODO', 0), task('b', 'TODO', 1), task('c', 'DONE', 0)];
     const result = placed(tasks, tasks[1], 'DONE', 0);
@@ -53,7 +72,11 @@ describe('Board', () => {
           translocoConfig: { availableLangs: ['it', 'en', 'es'], defaultLang: 'it' },
         }),
       ],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of(false) }) } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Board);
@@ -71,22 +94,18 @@ describe('Board', () => {
     http.verify();
   });
 
-  function titlesIn(status: TaskStatus): string[] {
-    const column = el.querySelector(`[aria-labelledby="column-${status}"]`)!;
-    return Array.from(column.querySelectorAll('.task-title')).map((t) => t.textContent!.trim());
-  }
-
   it('shows every task in its column, in order', async () => {
     await setup('MEMBER', [task('b', 'TODO', 1), task('a', 'TODO', 0), task('c', 'DONE', 0)]);
-    expect(titlesIn('TODO')).toEqual(['Task a', 'Task b']);
-    expect(titlesIn('IN_PROGRESS')).toEqual([]);
-    expect(titlesIn('DONE')).toEqual(['Task c']);
+    expect(titlesIn(el, 'TODO')).toEqual(['Task a', 'Task b']);
+    expect(titlesIn(el, 'IN_PROGRESS')).toEqual([]);
+    expect(titlesIn(el, 'DONE')).toEqual(['Task c']);
   });
 
-  it('lets a guest look but not create or move', async () => {
+  it('lets a guest look but not create, move, or delete', async () => {
     await setup('GUEST', [task('a', 'TODO', 0)]);
     expect(el.querySelector('form')).toBeNull();
     expect(el.querySelector('.task-menu')).toBeNull();
+    expect(el.querySelector('.task-delete-button')).toBeNull();
   });
 
   it('creates a task and shows it in the first column', async () => {
@@ -101,7 +120,7 @@ describe('Board', () => {
     expect(request.request.body).toEqual({ title: 'New task' });
     request.flush({ ...task('n', 'TODO', 0), title: 'New task' });
     await fixture.whenStable();
-    expect(titlesIn('TODO')).toEqual(['New task']);
+    expect(titlesIn(el, 'TODO')).toEqual(['New task']);
   });
 
   it('moves a task from the menu to the end of another column', async () => {
@@ -116,8 +135,8 @@ describe('Board', () => {
     expect(request.request.body).toEqual({ version: 1, status: 'DONE', position: 1 });
     request.flush({ ...task('a', 'DONE', 1), version: 2 });
     await fixture.whenStable();
-    expect(titlesIn('TODO')).toEqual([]);
-    expect(titlesIn('DONE')).toEqual(['Task c', 'Task a']);
+    expect(titlesIn(el, 'TODO')).toEqual([]);
+    expect(titlesIn(el, 'DONE')).toEqual(['Task c', 'Task a']);
   });
 
   it('reloads the board when the server refuses the move', async () => {
@@ -131,6 +150,311 @@ describe('Board', () => {
       .flush({ code: 'TASK_VERSION_CONFLICT' }, { status: 409, statusText: 'Conflict' });
     http.expectOne(URL).flush([{ ...task('a', 'DONE', 0), version: 2 }]);
     await fixture.whenStable();
-    expect(titlesIn('DONE')).toEqual(['Task a']);
+    expect(titlesIn(el, 'DONE')).toEqual(['Task a']);
+  });
+});
+
+class BoardSocket {
+  readonly tasks = new Subject<BoardTaskEvent>();
+  readonly removals = new Subject<MembershipRemoved>();
+  readonly viewers = new Subject<BoardViewers>();
+  readonly boardReady = new Subject<string>();
+  readonly watchBoard = vi.fn();
+  readonly leaveBoard = vi.fn();
+}
+
+function taskCreated(card: Task, actorId = 'u2'): BoardTaskEvent {
+  return {
+    name: 'task.created',
+    actorId,
+    orgId: 'o1',
+    projectId: 'p1',
+    entityId: card.id,
+    task: card,
+  };
+}
+
+describe('Board updates from the socket', () => {
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
+
+  async function setupBoard(initialTasks?: Task[]) {
+    const realtime = new BoardSocket();
+    const dialog = {
+      open: vi.fn().mockReturnValue({ afterClosed: () => of(true) }),
+    };
+    await TestBed.configureTestingModule({
+      imports: [
+        Board,
+        TranslocoTestingModule.forRoot({
+          langs: { it: {}, en: {}, es: {} },
+          translocoConfig: { availableLangs: ['it', 'en', 'es'], defaultLang: 'it' },
+        }),
+      ],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: MatDialog, useValue: dialog },
+        { provide: Realtime, useValue: realtime },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(Board);
+    fixture.componentRef.setInput('orgId', 'o1');
+    fixture.componentRef.setInput('projectId', 'p1');
+    fixture.componentRef.setInput('role', 'MEMBER');
+    const http = TestBed.inject(HttpTestingController);
+    const el: HTMLElement = fixture.nativeElement;
+    fixture.detectChanges();
+    const initialLoad = http.expectOne(URL);
+    if (initialTasks) {
+      initialLoad.flush(initialTasks);
+      await fixture.whenStable();
+    }
+    return { fixture, http, el, realtime, initialLoad, dialog };
+  }
+
+  it('shows a created task received from another board session without moving it', async () => {
+    const { fixture, http, el, realtime } = await setupBoard([task('a', 'TODO', 0)]);
+    const created = task('new', 'TODO', 1);
+
+    realtime.tasks.next(taskCreated(created));
+
+    http.expectNone(URL);
+    fixture.detectChanges();
+    expect(el.querySelector('[aria-labelledby="column-TODO"]')?.textContent).toContain('Task new');
+    expect(titlesIn(el, 'TODO')).toEqual(['Task a', 'Task new']);
+  });
+
+  it('does not duplicate a task when its socket event arrives before the create response', async () => {
+    const { fixture, http, el, realtime } = await setupBoard([]);
+    const input = el.querySelector<HTMLInputElement>('input')!;
+    input.value = 'New task';
+    input.dispatchEvent(new Event('input'));
+    el.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    const request = http.expectOne(URL);
+    const created = { ...task('new', 'TODO', 0), title: 'New task' };
+
+    realtime.tasks.next(taskCreated(created));
+    realtime.tasks.next({
+      ...taskCreated({ ...created, title: 'Updated remotely', version: 2 }),
+      name: 'task.updated',
+    });
+    fixture.detectChanges();
+    request.flush(created);
+    await fixture.whenStable();
+
+    expect(titlesIn(el, 'TODO')).toEqual(['Updated remotely']);
+  });
+
+  it('keeps a successful create when the initial board response is still pending', async () => {
+    const { fixture, http, el, initialLoad } = await setupBoard();
+    const input = el.querySelector<HTMLInputElement>('input')!;
+    input.value = 'Created task';
+    input.dispatchEvent(new Event('input'));
+    el.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+
+    http.expectOne((request) => request.method === 'POST').flush(task('new', 'TODO', 1));
+    http.expectOne(URL).flush([task('old', 'TODO', 0), task('new', 'TODO', 1)]);
+    initialLoad.flush([]);
+    await fixture.whenStable();
+
+    expect(titlesIn(el, 'TODO')).toEqual(['Task old', 'Task new']);
+  });
+
+  it('does not lose a creation received while the initial board load is pending', async () => {
+    const { fixture, http, el, realtime, initialLoad } = await setupBoard();
+    const created = task('new', 'TODO', 0);
+
+    realtime.tasks.next(taskCreated(created));
+
+    http.expectOne(URL).flush([created]);
+    initialLoad.flush([]);
+    await fixture.whenStable();
+
+    expect(titlesIn(el, 'TODO')).toEqual(['Task new']);
+  });
+
+  it('does not get stuck loading when a deletion arrives before the initial list', async () => {
+    const { fixture, http, el, realtime, initialLoad } = await setupBoard();
+
+    realtime.tasks.next({
+      name: 'task.deleted',
+      actorId: 'u2',
+      orgId: 'o1',
+      projectId: 'p1',
+      entityId: 'deleted',
+    });
+
+    http.expectOne(URL).flush([]);
+    initialLoad.flush([task('deleted', 'TODO', 0)]);
+    await fixture.whenStable();
+
+    expect(titlesIn(el, 'TODO')).toEqual([]);
+  });
+
+  it('refreshes after joining the board room to catch events missed during the initial load', async () => {
+    const { fixture, http, el, realtime, initialLoad } = await setupBoard();
+    initialLoad.flush([]);
+    await fixture.whenStable();
+
+    realtime.boardReady.next('p1');
+    http.expectOne(URL).flush([task('created-during-join', 'TODO', 0)]);
+    await fixture.whenStable();
+
+    expect(titlesIn(el, 'TODO')).toEqual(['Task created-during-join']);
+  });
+
+  it('keeps concurrent creations ordered by their server positions when events arrive out of order', async () => {
+    const { fixture, el, realtime } = await setupBoard([]);
+
+    realtime.tasks.next(taskCreated(task('c', 'TODO', 2), 'user-c'));
+    realtime.tasks.next(taskCreated(task('b', 'TODO', 1), 'user-b'));
+    realtime.tasks.next(taskCreated(task('a', 'TODO', 0), 'user-a'));
+
+    fixture.detectChanges();
+    expect(titlesIn(el, 'TODO')).toEqual(['Task a', 'Task b', 'Task c']);
+  });
+
+  it('keeps move updates working and shows who is watching', async () => {
+    const { fixture, http, el, realtime } = await setupBoard([task('a', 'TODO', 0)]);
+    expect(realtime.watchBoard).toHaveBeenCalledWith('p1');
+
+    realtime.tasks.next({
+      name: 'task.moved',
+      actorId: 'someone-else',
+      orgId: 'o1',
+      projectId: 'p1',
+      entityId: 'a',
+      from: 'TODO',
+      to: 'DONE',
+      position: 0,
+      version: 2,
+    });
+    http.expectNone(URL);
+    fixture.detectChanges();
+    expect(el.querySelector('[aria-labelledby="column-DONE"]')?.textContent).toContain('Task a');
+    expect(el.querySelector('[aria-labelledby="column-TODO"]')?.textContent).not.toContain('Task a');
+
+    realtime.viewers.next({
+      orgId: 'o1',
+      projectId: 'p1',
+      viewers: [{ id: 'u2', displayName: 'Bea' }],
+    });
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Bea');
+  });
+
+  it('confirms task deletion and removes the card after the API succeeds', async () => {
+    const { fixture, http, el, dialog } = await setupBoard([task('a', 'TODO', 0)]);
+    const notifySuccess = vi.spyOn(TestBed.inject(Notifier), 'success');
+
+    el.querySelector<HTMLButtonElement>('.task-delete-button')!.click();
+
+    expect(dialog.open).toHaveBeenCalledWith(ConfirmDialog, {
+      data: {
+        titleKey: 'board.delete.confirmTitle',
+        messageKey: 'board.delete.confirmText',
+        params: { title: 'Task a' },
+        confirmKey: 'board.delete.submit',
+        danger: true,
+      },
+    });
+    const request = http.expectOne(`${URL}/a`);
+    expect(request.request.method).toBe('DELETE');
+    request.flush(null, { status: 204, statusText: 'No Content' });
+    await fixture.whenStable();
+
+    expect(titlesIn(el, 'TODO')).toEqual([]);
+    expect(notifySuccess).toHaveBeenCalledWith('board.delete.done', { title: 'Task a' });
+  });
+
+  it('does not delete a task when the confirmation is cancelled', async () => {
+    const { fixture, http, el, dialog } = await setupBoard([task('a', 'TODO', 0)]);
+    dialog.open.mockReturnValue({ afterClosed: () => of(false) });
+
+    el.querySelector<HTMLButtonElement>('.task-delete-button')!.click();
+
+    http.expectNone(`${URL}/a`);
+    expect(titlesIn(el, 'TODO')).toEqual(['Task a']);
+  });
+
+  it('keeps the task visible and reports an API error when deletion fails', async () => {
+    const { fixture, http, el } = await setupBoard([task('a', 'TODO', 0)]);
+    const notifyError = vi.spyOn(TestBed.inject(Notifier), 'error');
+
+    el.querySelector<HTMLButtonElement>('.task-delete-button')!.click();
+    http.expectOne(`${URL}/a`).flush({ code: 'TASK_NOT_FOUND' }, { status: 404, statusText: 'Not Found' });
+
+    expect(titlesIn(el, 'TODO')).toEqual(['Task a']);
+    expect(notifyError).toHaveBeenCalledWith('errors.TASK_NOT_FOUND');
+  });
+
+  it('removes a task deleted by another board session without reloading the list', async () => {
+    const { fixture, http, el, realtime } = await setupBoard([task('a', 'TODO', 0)]);
+
+    realtime.tasks.next({
+      name: 'task.deleted',
+      actorId: 'u2',
+      orgId: 'o1',
+      projectId: 'p1',
+      entityId: 'a',
+    });
+
+    http.expectNone(URL);
+    fixture.detectChanges();
+    expect(titlesIn(el, 'TODO')).toEqual([]);
+  });
+
+  it('keeps a newer remote update when an older move response arrives later', async () => {
+    const { fixture, http, el, realtime } = await setupBoard([task('a', 'TODO', 0)]);
+    el.querySelector<HTMLButtonElement>('.task-menu')!.click();
+    await fixture.whenStable();
+    document.querySelectorAll<HTMLButtonElement>('[mat-menu-item]')[1].click();
+    const move = http.expectOne(`${URL}/a/move`);
+
+    realtime.tasks.next({
+      ...taskCreated({ ...task('a', 'TODO', 0), title: 'Updated remotely', version: 3 }),
+      name: 'task.updated',
+    });
+    move.flush({ ...task('a', 'DONE', 0), version: 2 });
+    await fixture.whenStable();
+
+    expect(titlesIn(el, 'TODO')).toEqual(['Updated remotely']);
+    expect(titlesIn(el, 'DONE')).toEqual([]);
+  });
+
+  it('notifies about a failed realtime refresh without hiding the current board', async () => {
+    const { fixture, http, el, realtime } = await setupBoard([task('a', 'TODO', 0)]);
+    const notifyError = vi.spyOn(TestBed.inject(Notifier), 'error');
+
+    realtime.boardReady.next('p1');
+    http.expectOne(URL).flush({ code: 'TEMPORARY_FAILURE' }, { status: 500, statusText: 'Error' });
+
+    expect(notifyError).toHaveBeenCalledWith('errors.TEMPORARY_FAILURE');
+    expect(titlesIn(el, 'TODO')).toEqual(['Task a']);
+  });
+
+  it('ignores stale task and move events instead of regressing the task version', async () => {
+    const current = { ...task('a', 'DONE', 0), title: 'Current', version: 3 };
+    const { fixture, el, realtime } = await setupBoard([current]);
+
+    realtime.tasks.next({
+      name: 'task.moved',
+      actorId: 'u2',
+      orgId: 'o1',
+      projectId: 'p1',
+      entityId: 'a',
+      to: 'TODO',
+      position: 0,
+      version: 2,
+    });
+    realtime.tasks.next({
+      ...taskCreated({ ...task('a', 'TODO', 0), title: 'Stale', version: 1 }),
+      name: 'task.updated',
+    });
+
+    fixture.detectChanges();
+    expect(titlesIn(el, 'DONE')).toEqual(['Current']);
+    expect(titlesIn(el, 'TODO')).toEqual([]);
   });
 });

@@ -267,8 +267,17 @@
       "submit": "Add task",
       "done": "Task \"{{title}}\" added"
     },
-    "moveLabel": "Move \"{{title}}\"",
-    "moveTo": "Move to {{column}}"
+    "moveTo": "Move to {{column}}",
+    "actionsLabel": "Actions for \"{{title}}\"",
+    "delete": {
+      "action": "Delete task",
+      "label": "Delete \"{{title}}\"",
+      "confirmTitle": "Delete \"{{title}}\"?",
+      "confirmText": "This task and its comments and attachments will be permanently deleted. This cannot be undone.",
+      "submit": "Delete task",
+      "done": "Task \"{{title}}\" deleted"
+    },
+    "watching": "Watching:"
   },
   "dataTools": {
     "title": "Import and export",
