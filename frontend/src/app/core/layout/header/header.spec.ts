@@ -38,7 +38,9 @@ describe('Header', () => {
     );
     expect(hrefs).toContain('/login');
     expect(hrefs).toContain('/register');
-    expect(hrefs).not.toContain('/data-tools');  });
+    expect(hrefs).not.toContain('/data-tools');
+    expect(hrefs).not.toContain('/search');
+  });
 
   it('shows the user menu and logs out', async () => {
     sessionStorage.setItem('accessToken', 'abc');
@@ -48,6 +50,7 @@ describe('Header', () => {
 
     expect(el.querySelector('a[href="/login"]')).toBeNull();
     expect(el.querySelector('a[href="/data-tools"]')).not.toBeNull();
+    expect(el.querySelector('a[href="/search"]')).not.toBeNull();
 
     el.querySelector<HTMLButtonElement>('button.user-menu')!.click();
     await fixture.whenStable();

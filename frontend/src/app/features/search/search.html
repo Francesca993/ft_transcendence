@@ -1,0 +1,221 @@
+<section class="search">
+  <h1>{{ 'search.title' | transloco }}</h1>
+  <p class="intro">{{ 'search.intro' | transloco }}</p>
+
+  @if (!profileReady()) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'common.loading' | transloco" />
+  } @else if (organizations().length === 0 && !orgId()) {
+    <p class="empty" role="status">{{ 'search.noOrganizations' | transloco }}</p>
+  } @else {
+    <form role="search" [formGroup]="form" (ngSubmit)="apply()" novalidate>
+      <mat-card appearance="outlined">
+        <mat-card-content>
+          <div class="filters">
+            <div class="query-row">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'search.organization' | transloco }}</mat-label>
+                <select matNativeControl formControlName="org" name="org">
+                  <option value="">{{ 'search.choose' | transloco }}</option>
+                  @if (orgId() && !knownOrg()) {
+                    <option [value]="orgId()">{{ orgId() }}</option>
+                  }
+                  @for (org of organizations(); track org.id) {
+                    <option [value]="org.id">{{ org.name }}</option>
+                  }
+                </select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'search.q' | transloco }}</mat-label>
+                <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+                <input
+                  matInput
+                  name="q"
+                  formControlName="q"
+                  [maxlength]="qMax"
+                  autocomplete="off"
+                  (blur)="blurQuery()"
+                />
+                <mat-error>{{ 'validation.maxLength' | transloco: { max: qMax } }}</mat-error>
+              </mat-form-field>
+            </div>
+            <p class="hint">{{ 'search.qHint' | transloco }}</p>
+
+            <div class="filter-row">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'search.status' | transloco }}</mat-label>
+                <select matNativeControl formControlName="status" name="status">
+                  <option value="">{{ 'search.any' | transloco }}</option>
+                  @for (status of statuses; track status) {
+                    <option [value]="status">{{ 'board.columns.' + status | transloco }}</option>
+                  }
+                </select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'search.assignee' | transloco }}</mat-label>
+                <select matNativeControl formControlName="assigneeId" name="assigneeId">
+                  <option value="">{{ 'search.any' | transloco }}</option>
+                  @if (unknownAssignee(); as id) {
+                    <option [value]="id">{{ id }}</option>
+                  }
+                  @for (member of members(); track member.userId) {
+                    <option [value]="member.userId">{{ member.displayName }}</option>
+                  }
+                </select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'search.project' | transloco }}</mat-label>
+                <select matNativeControl formControlName="projectId" name="projectId">
+                  <option value="">{{ 'search.any' | transloco }}</option>
+                  @if (unknownProject(); as id) {
+                    <option [value]="id">{{ id }}</option>
+                  }
+                  @for (project of projects(); track project.id) {
+                    <option [value]="project.id">{{ project.name }}</option>
+                  }
+                </select>
+              </mat-form-field>
+            </div>
+
+            <div class="date-row">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'search.dueFrom' | transloco }}</mat-label>
+                <input matInput type="date" formControlName="dueFrom" name="dueFrom" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'search.dueTo' | transloco }}</mat-label>
+                <input matInput type="date" formControlName="dueTo" name="dueTo" />
+              </mat-form-field>
+            </div>
+
+            @if (filtersActive()) {
+              <div class="actions">
+                <button mat-button type="button" (click)="clearFilters()">
+                  {{ 'search.clear' | transloco }}
+                </button>
+              </div>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      @if (loading()) {
+        <mat-progress-bar mode="indeterminate" [attr.aria-label]="'common.loading' | transloco" />
+      }
+
+      @if (invalid()) {
+        <p class="form-error" role="alert">{{ 'search.invalid' | transloco }}</p>
+      } @else if (!orgId()) {
+        <p class="empty" role="status">{{ 'search.chooseOrganization' | transloco }}</p>
+      } @else if (errorKey(); as key) {
+        <div class="form-error" role="alert">
+          <p>{{ key | transloco }}</p>
+          <button mat-stroked-button type="button" (click)="retry()">
+            {{ 'common.retry' | transloco }}
+          </button>
+        </div>
+      } @else {
+        <div class="toolbar">
+          @if (result(); as page) {
+            <p class="total" role="status">{{ 'search.total' | transloco: { total: page.total } }}</p>
+          } @else {
+            <p class="total">{{ 'common.loading' | transloco }}</p>
+          }
+          <div class="toolbar-fields">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'search.sort' | transloco }}</mat-label>
+              <select matNativeControl name="sort" [value]="sortChoice()" (change)="chooseSort($event)">
+                @for (choice of sortChoices; track choice.value) {
+                  <option [value]="choice.value">{{ 'search.sortOptions.' + choice.key | transloco }}</option>
+                }
+              </select>
+            </mat-form-field>
+            <mat-form-field class="compact" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'search.pageSize' | transloco }}</mat-label>
+              <select matNativeControl formControlName="pageSize" name="pageSize">
+                @for (size of pageSizes(); track size) {
+                  <option [value]="size">{{ size }}</option>
+                }
+              </select>
+            </mat-form-field>
+          </div>
+        </div>
+
+        @if (result(); as page) {
+          <div class="outcome" [class.busy]="loading()">
+            @if (page.items.length === 0) {
+              <p class="empty" role="status">{{ 'search.empty' | transloco }}</p>
+            } @else {
+              <ul class="results" [attr.aria-label]="'search.results' | transloco" [attr.aria-busy]="loading()">
+                @for (task of page.items; track task.id) {
+                  <li>
+                    <div class="result-top">
+                      <a [routerLink]="['/organizations', orgId(), 'projects', task.projectId]">
+                        {{ task.title }}
+                      </a>
+                      <span class="status" [attr.data-status]="task.status">
+                        {{ 'board.columns.' + task.status | transloco }}
+                      </span>
+                    </div>
+                    <p class="meta">
+                      @if (projectName(task.projectId); as name) {
+                        <span>
+                          <mat-icon aria-hidden="true">folder</mat-icon>
+                          {{ name }}
+                        </span>
+                      }
+                      @if (memberName(task.assigneeId); as name) {
+                        <span>
+                          <mat-icon aria-hidden="true">person</mat-icon>
+                          {{ name }}
+                        </span>
+                      }
+                      @if (task.dueDate) {
+                        <time [attr.datetime]="task.dueDate">
+                          <mat-icon aria-hidden="true">event</mat-icon>
+                          {{ formatDue(task.dueDate) }}
+                        </time>
+                      } @else {
+                        <span>
+                          <mat-icon aria-hidden="true">event_busy</mat-icon>
+                          {{ 'search.noDue' | transloco }}
+                        </span>
+                      }
+                    </p>
+                    @if (task.description) {
+                      <p class="description">{{ task.description }}</p>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+            @if (pageCount(page) > 1) {
+              <nav class="pager" [attr.aria-label]="'search.pagination' | transloco">
+                <button
+                  mat-stroked-button
+                  type="button"
+                  (click)="apply(page.page - 1)"
+                  [disabled]="page.page <= 1 || loading()"
+                >
+                  {{ 'search.previous' | transloco }}
+                </button>
+                <span>{{ 'search.pageOf' | transloco: { page: page.page, pages: pageCount(page) } }}</span>
+                <button
+                  mat-stroked-button
+                  type="button"
+                  (click)="apply(page.page + 1)"
+                  [disabled]="page.page >= pageCount(page) || loading()"
+                >
+                  {{ 'search.next' | transloco }}
+                </button>
+              </nav>
+            }
+          </div>
+        }
+      }
+    </form>
+  }
+</section>

@@ -22,6 +22,14 @@
         </a>
         <a
           mat-button
+          routerLink="/search"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+        >
+          {{ 'nav.search' | transloco }}
+        </a>
+        <a
+          mat-button
           routerLink="/data-tools"
           routerLinkActive="active"
           ariaCurrentWhenActive="page"
