@@ -7,6 +7,9 @@
       <mat-card-subtitle>{{ 'board.hint' | transloco }}</mat-card-subtitle>
     }
   </mat-card-header>
+  @if (viewerNames()) {
+    <p class="viewers">{{ 'board.watching' | transloco }} {{ viewerNames() }}</p>
+  }
   @if (creating() || moving()) {
     <mat-progress-bar mode="indeterminate" />
   }

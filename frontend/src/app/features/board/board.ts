@@ -1,4 +1,6 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -9,10 +11,13 @@ import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { filter } from 'rxjs';
 import { apiErrorKey } from '../../core/api/api-error';
 import { OrgRole, Task, TaskStatus } from '../../core/api/models';
 import { TASK_STATUSES, TASK_TITLE_MAX, TasksApi } from '../../core/api/tasks-api';
 import { canInOrg } from '../../core/auth/permissions';
+import { Session } from '../../core/auth/session';
+import { BoardTaskEvent, Realtime } from '../../core/realtime/realtime';
 import { Notifier } from '../../shared/ui/notifier';
 
 function byPosition(a: Task, b: Task): number {
@@ -25,6 +30,10 @@ export function placed(
   status: TaskStatus,
   position: number,
 ): Task[] {
+  if (!tasks.some((other) => other.id === task.id)) {
+    return [...tasks, { ...task, status, position }];
+  }
+
   const column = tasks
     .filter((other) => other.status === status && other.id !== task.id)
     .sort(byPosition);
@@ -55,7 +64,11 @@ export function placed(
 export class Board {
   private readonly api = inject(TasksApi);
   private readonly notifier = inject(Notifier);
+  private readonly realtime = inject(Realtime);
+  private readonly session = inject(Session);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(NonNullableFormBuilder);
+  private listGen = 0;
 
   readonly orgId = input.required<string>();
   readonly projectId = input.required<string>();
@@ -78,6 +91,8 @@ export class Board {
   protected readonly creating = signal(false);
   protected readonly createErrorKey = signal<string | null>(null);
   protected readonly moving = signal(false);
+  protected readonly viewers = signal<{ id: string; displayName: string }[]>([]);
+  protected readonly viewerNames = computed(() => this.viewers().map((viewer) => viewer.displayName).join(', '));
 
   protected readonly columns = computed(() => {
     const tasks = this.tasks() ?? [];
@@ -93,14 +108,124 @@ export class Board {
       const projectId = this.projectId();
       untracked(() => this.load(orgId, projectId));
     });
+    effect((onCleanup) => {
+      const projectId = this.projectId();
+      this.viewers.set([]);
+      this.realtime.watchBoard(projectId);
+      onCleanup(() => this.realtime.leaveBoard(projectId));
+    });
+    this.realtime.tasks
+      .pipe(
+        filter((event) => event.projectId === this.projectId()),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((event) => this.applyRemote(event));
+    this.realtime.removals
+      .pipe(
+        filter((event) => event.orgId === this.orgId() && event.userId === this.session.user()?.id),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.refresh());
+    this.realtime.boardReady
+      .pipe(
+        filter((projectId) => projectId === this.projectId()),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.refresh());
+    this.realtime.viewers
+      .pipe(
+        filter((event) => event.projectId === this.projectId()),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((event) => this.viewers.set(event.viewers));
   }
 
   protected load(orgId = this.orgId(), projectId = this.projectId()): void {
+    const gen = ++this.listGen;
     this.tasks.set(null);
     this.loadErrorKey.set(null);
     this.api.list(orgId, projectId).subscribe({
-      next: (tasks) => this.tasks.set(tasks),
-      error: (error: unknown) => this.loadErrorKey.set(apiErrorKey(error)),
+      next: (tasks) => {
+        if (gen === this.listGen) this.tasks.set(tasks);
+      },
+      error: (error: unknown) => {
+        if (gen === this.listGen) this.loadErrorKey.set(apiErrorKey(error));
+      },
+    });
+  }
+
+  // The socket carries the card. The list is read again only when that is not enough, or after a reconnect.
+  private applyRemote(event: BoardTaskEvent): void {
+    if (event.name === 'project.deleted') {
+      this.refresh();
+      return;
+    }
+    if (event.name === 'task.deleted') {
+      const tasks = this.tasks();
+      if (!tasks) {
+        this.refresh();
+        return;
+      }
+      this.listGen++;
+      this.tasks.set(tasks.filter((task) => task.id !== event.entityId));
+      return;
+    }
+    if (
+      event.name === 'task.moved' &&
+      event.to &&
+      typeof event.position === 'number' &&
+      typeof event.version === 'number'
+    ) {
+      const tasks = this.tasks();
+      const current = tasks?.find((task) => task.id === event.entityId);
+      if (!tasks || !current) {
+        this.refresh();
+        return;
+      }
+      if (current.version >= event.version) return;
+      this.listGen++;
+      this.tasks.set(placed(tasks, { ...current, version: event.version }, event.to, event.position));
+      return;
+    }
+    if ((event.name === 'task.created' || event.name === 'task.updated') && event.task) {
+      const card = event.task;
+      const tasks = this.tasks();
+      if (!tasks) {
+        this.refresh();
+        return;
+      }
+      if (tasks.some((task) => task.id === card.id && task.version > card.version)) return;
+      this.listGen++;
+      const without = tasks.filter((task) => task.id !== card.id);
+      this.tasks.set(placed(without, card, card.status, card.position));
+      return;
+    }
+    if (event.name === 'task.assigned') return;
+    this.refresh();
+  }
+
+  // Keeps the cards on screen. A slow reply must not replace a newer one.
+  private refresh(): void {
+    const gen = ++this.listGen;
+    const orgId = this.orgId();
+    const projectId = this.projectId();
+    this.api.list(orgId, projectId).subscribe({
+      next: (tasks) => {
+        if (gen === this.listGen) this.tasks.set(tasks);
+      },
+      error: (error: unknown) => {
+        if (gen !== this.listGen) return;
+        if (error instanceof HttpErrorResponse && (error.status === 404 || error.status === 403)) {
+          this.tasks.set(null);
+          this.loadErrorKey.set(apiErrorKey(error));
+          return;
+        }
+        if (!this.tasks()) {
+          this.loadErrorKey.set(apiErrorKey(error));
+          return;
+        }
+        this.notifier.error(apiErrorKey(error));
+      },
     });
   }
 
@@ -119,7 +244,19 @@ export class Board {
       .subscribe({
         next: (task) => {
           this.creating.set(false);
-          this.tasks.update((tasks) => [...(tasks ?? []), task]);
+          if (!this.tasks()) {
+            this.refresh();
+          } else {
+            this.listGen++;
+            this.tasks.update((tasks) => {
+              const current = tasks ?? [];
+              const existing = current.find((item) => item.id === task.id);
+              if (existing && existing.version > task.version) return current;
+              return existing
+                ? current.map((item) => (item.id === task.id ? task : item))
+                : [...current, task];
+            });
+          }
           this.form.reset();
           this.notifier.success('board.create.done', { title: task.title });
         },
@@ -146,6 +283,7 @@ export class Board {
     if (!before || this.moving()) {
       return;
     }
+    this.listGen++;
     this.tasks.set(placed(before, task, status, position));
     this.moving.set(true);
     this.api
@@ -154,7 +292,7 @@ export class Board {
         next: (moved) => {
           this.moving.set(false);
           this.tasks.update(
-            (tasks) => tasks?.map((other) => (other.id === moved.id ? moved : other)) ?? null,
+            (tasks) => tasks?.map((other) => other.id === moved.id && other.version <= moved.version ? moved : other) ?? null,
           );
         },
         error: (error: unknown) => {

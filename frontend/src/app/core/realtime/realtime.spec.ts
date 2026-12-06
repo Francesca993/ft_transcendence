@@ -1,0 +1,91 @@
+import { TestBed } from '@angular/core/testing';
+import { Socket } from 'socket.io-client';
+import { Session } from '../auth/session';
+import { Realtime, SOCKET_FACTORY } from './realtime';
+
+describe('Realtime', () => {
+  const handlers = new Map<string, ((...args: unknown[]) => void)[]>();
+  let auth: ((done: (data: { token: string | null }) => void) => void) | undefined;
+  let boardJoinAck: ((reply: unknown) => void) | undefined;
+  const socket = {
+    on(event: string, handler: (...args: unknown[]) => void) {
+      handlers.set(event, [...(handlers.get(event) ?? []), handler]);
+      return socket;
+    },
+    emit: vi.fn(),
+    emitWithAck: vi.fn().mockResolvedValue({ ok: true }),
+    disconnect: vi.fn(),
+  };
+
+  function trigger(event: string, payload?: unknown): void {
+    for (const handler of handlers.get(event) ?? []) handler(payload);
+  }
+
+  beforeEach(() => {
+    handlers.clear();
+    auth = undefined;
+    boardJoinAck = undefined;
+    socket.disconnect.mockClear();
+    socket.emit.mockClear();
+    socket.emitWithAck.mockClear();
+    socket.emit.mockImplementation((event: string, _payload: unknown, ack?: (reply: unknown) => void) => {
+      if (event === 'board:join') boardJoinAck = ack;
+      return socket;
+    });
+    sessionStorage.setItem('accessToken', 'abc');
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: SOCKET_FACTORY,
+          useValue: (options: { auth: (done: (data: { token: string | null }) => void) => void }) => {
+            auth = options.auth;
+            return socket as unknown as Socket;
+          },
+        },
+      ],
+    });
+  });
+
+  afterEach(() => {
+    sessionStorage.clear();
+    TestBed.resetTestingModule();
+  });
+
+  function start(): Realtime {
+    const realtime = TestBed.inject(Realtime);
+    TestBed.flushEffects();
+    return realtime;
+  }
+
+  it('connects with the access token and reopens a board after ready', () => {
+    const realtime = start();
+    const received: { token: string | null }[] = [];
+    auth?.((data) => received.push(data));
+    expect(received).toEqual([{ token: 'abc' }]);
+
+    realtime.watchBoard('p1');
+    expect(socket.emit).not.toHaveBeenCalled();
+
+    trigger('ready');
+    expect(socket.emit).toHaveBeenCalledWith('board:join', { projectId: 'p1' }, expect.any(Function));
+
+    const joined: string[] = [];
+    realtime.boardReady.subscribe((projectId) => joined.push(projectId));
+    expect(joined).toEqual([]);
+    boardJoinAck?.({ ok: true });
+    expect(joined).toEqual(['p1']);
+  });
+
+  it('closes the socket when the session ends', () => {
+    start();
+    TestBed.inject(Session).logout();
+    TestBed.flushEffects();
+    expect(socket.disconnect).toHaveBeenCalled();
+  });
+
+  it('does not keep retrying after the server refuses the token', () => {
+    start();
+    trigger('unauthorized');
+    expect(socket.disconnect).toHaveBeenCalled();
+  });
+});

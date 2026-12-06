@@ -41,6 +41,12 @@ mat-card-content {
   }
 }
 
+.viewers {
+  margin: 0 16px;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
 .column {
   display: flex;
   flex-direction: column;

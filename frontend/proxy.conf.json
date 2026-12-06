@@ -3,5 +3,11 @@
         "target": "https://localhost:443",
         "secure": false,
         "changeOrigin": true
+    },
+    "/socket.io": {
+        "target": "https://localhost:443",
+        "secure": false,
+        "changeOrigin": true,
+        "ws": true
     }
 }

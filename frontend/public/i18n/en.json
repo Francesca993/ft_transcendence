@@ -268,7 +268,8 @@
       "done": "Task \"{{title}}\" added"
     },
     "moveLabel": "Move \"{{title}}\"",
-    "moveTo": "Move to {{column}}"
+    "moveTo": "Move to {{column}}",
+    "watching": "Watching:"
   },
   "dataTools": {
     "title": "Import and export",
