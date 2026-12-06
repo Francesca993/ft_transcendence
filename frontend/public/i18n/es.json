@@ -335,7 +335,6 @@
       "desc": "Descendente"
     },
     "pageSize": "Por página",
-    "submit": "Buscar",
     "clear": "Quitar filtros",
     "total": "{{total}} tareas",
     "pageOf": "Página {{page}} de {{pages}}",

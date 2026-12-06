@@ -91,17 +91,13 @@
               </mat-form-field>
             </div>
 
-            <div class="actions">
-              @if (filtersActive()) {
+            @if (filtersActive()) {
+              <div class="actions">
                 <button mat-button type="button" (click)="clearFilters()">
                   {{ 'search.clear' | transloco }}
                 </button>
-              }
-              <button mat-flat-button type="submit">
-                <mat-icon aria-hidden="true">search</mat-icon>
-                {{ 'search.submit' | transloco }}
-              </button>
-            </div>
+              </div>
+            }
           </div>
         </mat-card-content>
       </mat-card>

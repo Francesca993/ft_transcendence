@@ -136,7 +136,7 @@ export class Search {
       this.result.set(page);
     });
 
-    // Typing waits a moment. The other controls search at once, and the button does not wait.
+    // Typing waits a moment. The other controls search at once. Enter in the text field does not wait.
     merge(
       this.form.controls.q.valueChanges.pipe(debounceTime(300), distinctUntilChanged()),
       this.form.controls.org.valueChanges,

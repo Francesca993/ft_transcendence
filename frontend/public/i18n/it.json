@@ -335,7 +335,6 @@
       "desc": "Decrescente"
     },
     "pageSize": "Per pagina",
-    "submit": "Cerca",
     "clear": "Azzera filtri",
     "total": "{{total}} task",
     "pageOf": "Pagina {{page}} di {{pages}}",
