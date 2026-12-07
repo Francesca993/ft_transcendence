@@ -2,8 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { Subject } from 'rxjs';
 import { OrgRole, TaskComment } from '../../../core/api/models';
 import { Session } from '../../../core/auth/session';
+import { BoardCommentEvent, Realtime } from '../../../core/realtime/realtime';
 import { TaskComments } from './task-comments';
 
 const URL = '/api/organizations/o1/projects/p1/tasks/t1/comments';
@@ -18,12 +20,23 @@ function comment(id: string, authorId: string | null): TaskComment {
   };
 }
 
+class CommentSocket {
+  readonly comments = new Subject<BoardCommentEvent>();
+  readonly boardReady = new Subject<string>();
+}
+
+function commentEvent(entityId: string, taskId = 't1'): BoardCommentEvent {
+  return { projectId: 'p1', taskId, entityId };
+}
+
 describe('TaskComments', () => {
+  let realtime: CommentSocket;
   let fixture: ComponentFixture<TaskComments>;
   let http: HttpTestingController;
   let el: HTMLElement;
 
   async function setup(role: OrgRole, comments: TaskComment[]): Promise<void> {
+    realtime = new CommentSocket();
     await TestBed.configureTestingModule({
       imports: [
         TaskComments,
@@ -36,6 +49,7 @@ describe('TaskComments', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: Session, useValue: { user: () => ({ id: 'me' }) } },
+        { provide: Realtime, useValue: realtime },
       ],
     }).compileComponents();
 
@@ -92,5 +106,64 @@ describe('TaskComments', () => {
     await fixture.whenStable();
     const texts = Array.from(el.querySelectorAll('.text')).map((t) => t.textContent!.trim());
     expect(texts).toEqual(['Comment a', 'Hello']);
+  });
+
+  const texts = () => Array.from(el.querySelectorAll('.text')).map((t) => t.textContent!.trim());
+
+  function write(value: string): HTMLTextAreaElement {
+    const textarea = el.querySelector<HTMLTextAreaElement>('textarea')!;
+    textarea.value = value;
+    textarea.dispatchEvent(new Event('input'));
+    return textarea;
+  }
+
+  it('shows what others write and delete, without losing the draft', async () => {
+    await setup('MEMBER', [comment('a', 'other')]);
+    const textarea = write('half a sentence');
+
+    realtime.comments.next(commentEvent('b'));
+    http.expectOne(URL).flush([comment('a', 'other'), comment('b', 'other')]);
+    await fixture.whenStable();
+    expect(texts()).toEqual(['Comment a', 'Comment b']);
+
+    realtime.comments.next(commentEvent('a'));
+    http.expectOne(URL).flush([comment('b', 'other')]);
+    await fixture.whenStable();
+    expect(texts()).toEqual(['Comment b']);
+    expect(textarea.value).toBe('half a sentence');
+  });
+
+  it('ignores other tasks and reads again after a reconnect', async () => {
+    await setup('MEMBER', []);
+    realtime.comments.next(commentEvent('x', 't2'));
+    realtime.boardReady.next('p2');
+    http.expectNone(URL);
+    realtime.boardReady.next('p1');
+    http.expectOne(URL).flush([comment('a', 'other')]);
+    await fixture.whenStable();
+    expect(texts()).toEqual(['Comment a']);
+  });
+
+  it('shows a new comment once when the socket is faster than the reply', async () => {
+    await setup('MEMBER', []);
+    write('Hello');
+    el.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    const create = http.expectOne(URL);
+    realtime.comments.next(commentEvent('n'));
+    http.expectOne(URL).flush([comment('n', 'me'), comment('o', 'other')]);
+    create.flush(comment('n', 'me'));
+    await fixture.whenStable();
+    expect(texts()).toEqual(['Comment n', 'Comment o']);
+  });
+
+  it('keeps the newest list when an older reply comes last', async () => {
+    await setup('MEMBER', []);
+    realtime.comments.next(commentEvent('a'));
+    const slow = http.expectOne(URL);
+    realtime.comments.next(commentEvent('b'));
+    http.expectOne(URL).flush([comment('a', 'other'), comment('b', 'other')]);
+    slow.flush([comment('a', 'other')]);
+    await fixture.whenStable();
+    expect(texts()).toEqual(['Comment a', 'Comment b']);
   });
 });

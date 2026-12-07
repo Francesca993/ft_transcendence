@@ -11,6 +11,7 @@ export const SOCKET_FACTORY = new InjectionToken<SocketFactory>('SOCKET_FACTORY'
 });
 
 const TASK_EVENTS = ['task.created', 'task.updated', 'task.deleted', 'task.assigned', 'task.moved'] as const;
+const COMMENT_EVENTS = ['comment.created', 'comment.updated', 'comment.deleted'] as const;
 
 export interface BoardTaskEvent {
   name: (typeof TASK_EVENTS)[number] | 'project.deleted';
@@ -23,6 +24,12 @@ export interface BoardTaskEvent {
   position?: number;
   version?: number;
   task?: Task;
+}
+
+export interface BoardCommentEvent {
+  projectId: string;
+  taskId: string;
+  entityId: string;
 }
 
 export interface MembershipRemoved {
@@ -47,11 +54,13 @@ export class Realtime {
   private readonly boards = new Set<string>();
 
   private readonly taskSubject = new Subject<BoardTaskEvent>();
+  private readonly commentSubject = new Subject<BoardCommentEvent>();
   private readonly removedSubject = new Subject<MembershipRemoved>();
   private readonly viewerSubject = new Subject<BoardViewers>();
   private readonly boardReadySubject = new Subject<string>();
 
   readonly tasks: Observable<BoardTaskEvent> = this.taskSubject.asObservable();
+  readonly comments: Observable<BoardCommentEvent> = this.commentSubject.asObservable();
   readonly removals: Observable<MembershipRemoved> = this.removedSubject.asObservable();
   readonly viewers: Observable<BoardViewers> = this.viewerSubject.asObservable();
   readonly boardReady: Observable<string> = this.boardReadySubject.asObservable();
@@ -97,6 +106,9 @@ export class Realtime {
       socket.on(name, (payload: Omit<BoardTaskEvent, 'name'>) => {
         this.taskSubject.next({ ...payload, name });
       });
+    }
+    for (const name of COMMENT_EVENTS) {
+      socket.on(name, (payload: BoardCommentEvent) => this.commentSubject.next(payload));
     }
     socket.on('project.deleted', (payload: { actorId: string; orgId: string; entityId: string }) => {
       this.taskSubject.next({
