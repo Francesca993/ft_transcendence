@@ -12,9 +12,11 @@ Questa guida raccoglie i comandi utilizzati per configurare, avviare, verificare
 bash scripts/start.sh -d
 ```
 
-Da un clone pulito crea `.env` se manca (con `scripts/gen-env.sh`), costruisce le immagini e avvia lo stack in background. Senza `-d` resta in primo piano e mostra i log. Gli argomenti in più vanno a `docker compose up`.
+Da un clone pulito crea `.env` se manca (con `scripts/gen-env.sh`) e il certificato HTTPS (con `scripts/gen-cert.sh`), costruisce le immagini e avvia lo stack in background. Senza `-d` resta in primo piano e mostra i log. Gli argomenti in più vanno a `docker compose up`.
 
-Servono Docker con Compose e `openssl`. Applicazione: `https://localhost` (certificato locale autofirmato). Gli stessi passaggi, uno alla volta, sono nelle sezioni seguenti.
+Servono Docker con Compose e `openssl`. Applicazione: `https://localhost`. Gli stessi passaggi, uno alla volta, sono nelle sezioni seguenti.
+
+Il certificato è firmato da un'autorità locale creata sul momento, la cui chiave viene cancellata subito dopo. Se c'è `certutil` (pacchetto `libnss3-tools`), `gen-cert.sh` la registra per Firefox, Chrome, Chromium e i browser derivati dell'utente (basta riavviare quelli aperti); altrimenti si importa a mano `certs/ca.crt` tra le autorità. I file stanno in `certs/` e non vanno versionati. Avviando con `docker compose` senza lo script, il gateway usa un certificato autofirmato e il browser mostra l'avviso.
 
 ### Generare il file `.env`
 
@@ -40,7 +42,7 @@ Costruisce le immagini Docker e avvia lo stack in background, applicando le migr
 
 Da utilizzare al primo avvio e quando cambiano codice, configurazioni o dipendenze che richiedono una nuova build.
 
-Applicazione: `https://localhost` (certificato locale autofirmato).
+Applicazione: `https://localhost`.
 
 ### Verificare i container
 
