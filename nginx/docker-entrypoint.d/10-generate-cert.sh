@@ -1,6 +1,6 @@
 #!/bin/sh
-# Self-signed certificate for the gateway, created on first start.
-# Never versioned: it lives only inside the container.
+# scripts/start.sh provides the certificate in the mounted certs/ folder. A stack started without it
+# gets a self-signed one, so that it still serves HTTPS.
 set -eu
 
 CERT_DIR=/etc/nginx/certs

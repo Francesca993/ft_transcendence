@@ -12,9 +12,10 @@ Più il job one-shot `migrate`, che applica le migrazioni Prisma all'avvio.
 
 ## Radice
 
+- `certs/` — Certificato HTTPS locale e autorità che lo firma, creati da `scripts/gen-cert.sh` e montati nel gateway; versionato solo `.gitkeep`.
 - `nginx/` — Gateway, unico servizio esposto: termina TLS, serve la build di Angular e inoltra `/api` e `/socket.io` (upgrade WebSocket) al backend.
   - `templates/` — Template di configurazione Nginx (`*.template`), renderizzati con `envsubst` all'avvio.
-  - `docker-entrypoint.d/` — Script eseguiti all'avvio prima di Nginx; qui la generazione del certificato self-signed (da non versionare).
+  - `docker-entrypoint.d/` — Script eseguiti all'avvio prima di Nginx; qui il certificato self-signed di riserva, quando `certs/` è vuota.
 - `frontend/` — SPA Angular.
 - `backend/` — API REST e gateway WebSocket NestJS; unico accesso al database, tramite Prisma.
 - `scripts/` — Script di supporto all'avvio con un solo comando e alla verifica dello stack (es. generazione di `.env` con secrets casuali).
