@@ -9,7 +9,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 die() { echo "$*" >&2; exit 1; }
 
-# runs the command every 3 seconds until it succeeds, for at most a minute
+# runs the command until it succeeds, at most 20 times, 3 seconds apart
 retry() {
     local attempt
     for attempt in $(seq 20); do
@@ -26,6 +26,14 @@ pr_field()        { gh pr view "$pr" --json "$1" --jq "$2"; }
 pr_shows_head()   { [ "$(pr_field headRefOid .headRefOid)" = "$head" ]; }
 mergeable_known() { [ "$(pr_field mergeable .mergeable)" != UNKNOWN ]; }
 checks_started()  { [ "$(pr_field statusCheckRollup '.statusCheckRollup | length')" -gt 0 ]; }
+a_check_failed()  { [ "$(pr_field statusCheckRollup 'any(.statusCheckRollup[]; .conclusion // .state | IN("FAILURE", "ERROR", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE"))')" = true ]; }
+
+# gh exits with the same status for a failed check and for an API error, so the pull request decides which it was
+watch_checks() {
+    gh pr checks "$pr" --watch --fail-fast && return 0
+    a_check_failed && die "checks failed: 'gh pr checks $pr' shows which one, 'gh run view --log-failed' why"
+    return 1
+}
 
 [ $# -le 1 ] || die "usage: scripts/merge_branch.sh [\"pull request title\"]"
 branch="$(git branch --show-current)"
@@ -44,7 +52,7 @@ retry pr_shows_head || die "GitHub does not show the pushed commit on pull reque
 retry mergeable_known || true
 [ "$(pr_field mergeable .mergeable)" != CONFLICTING ] || die "pull request #$pr conflicts with main: rebase on it, push with --force-with-lease and try again"
 retry checks_started || die "the CI reported no checks for pull request #$pr: see the Actions tab"
-gh pr checks "$pr" --watch --fail-fast || die "checks failed: 'gh pr checks $pr' shows which one, 'gh run view --log-failed' why"
+retry watch_checks || die "could not follow the checks of #$pr: run the script again"
 
 answer=
 [ -t 0 ] && read -r -t 0.1 -N 1000 || true   # discard the keys pressed while waiting
