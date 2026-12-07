@@ -277,7 +277,46 @@
       "submit": "Delete task",
       "done": "Task \"{{title}}\" deleted"
     },
-    "watching": "Watching:"
+    "watching": "Watching:",
+    "overdue": "overdue"
+  },
+  "tasks": {
+    "back": "Back to the board",
+    "edit": {
+      "title": "Details",
+      "saved": "Changes saved",
+      "conflict": "Someone else changed this task while you were editing it. Reload to see the latest version: your unsaved changes will be lost.",
+      "reload": "Reload the task"
+    },
+    "fields": {
+      "title": "Title",
+      "description": "Description",
+      "dueDate": "Due date",
+      "dueDateHint": "mm/dd/yyyy",
+      "clearDueDate": "Remove the due date",
+      "invalidDate": "Invalid date",
+      "assignee": "Assignee",
+      "noAssignee": "Nobody"
+    },
+    "delete": {
+      "title": "Delete task",
+      "text": "The task will be permanently deleted, together with its comments and attachments.",
+      "submit": "Delete task",
+      "confirmTitle": "Delete the task?",
+      "confirmText": "\"{{title}}\" will be permanently deleted, together with its comments and attachments.",
+      "done": "Task \"{{title}}\" deleted"
+    },
+    "comments": {
+      "title": "Comments",
+      "empty": "No comments yet",
+      "label": "Write a comment",
+      "submit": "Comment",
+      "deletedUser": "Deleted user",
+      "deleteLabel": "Delete the comment",
+      "confirmTitle": "Delete the comment?",
+      "confirmText": "The comment will be permanently deleted.",
+      "deleted": "Comment deleted"
+    }
   },
   "dataTools": {
     "title": "Import and export",

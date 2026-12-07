@@ -12,14 +12,18 @@ import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { filter } from 'rxjs';
 import { apiErrorKey } from '../../core/api/api-error';
+import { isOverdue } from '../../core/api/due-date';
 import { OrgRole, Task, TaskStatus } from '../../core/api/models';
 import { TASK_STATUSES, TASK_TITLE_MAX, TasksApi } from '../../core/api/tasks-api';
 import { canInOrg } from '../../core/auth/permissions';
+import { activeLang } from '../../core/i18n/language';
 import { Session } from '../../core/auth/session';
 import { BoardTaskEvent, Realtime } from '../../core/realtime/realtime';
+import { LocalDatePipe } from '../../shared/pipes/local-date-pipe';
 import { ConfirmDialog, ConfirmDialogData } from '../../shared/ui/confirm-dialog/confirm-dialog';
 import { Notifier } from '../../shared/ui/notifier';
 
@@ -50,6 +54,8 @@ export function placed(
     CdkDrag,
     CdkDropList,
     CdkDropListGroup,
+    LocalDatePipe,
+    RouterLink,
     ReactiveFormsModule,
     MatButtonModule,
     MatCardModule,
@@ -79,6 +85,7 @@ export class Board {
   readonly projectId = input.required<string>();
   readonly role = input<OrgRole | null>(null);
 
+  protected readonly lang = activeLang();
   protected readonly titleMax = TASK_TITLE_MAX;
   protected readonly statuses = TASK_STATUSES;
   protected readonly form = this.fb.group({
@@ -108,6 +115,14 @@ export class Board {
       tasks: tasks.filter((task) => task.status === status).sort(byPosition),
     }));
   });
+
+  protected taskLink(task: Task): string[] {
+    return ['/organizations', this.orgId(), 'projects', this.projectId(), 'tasks', task.id];
+  }
+
+  protected overdue(task: Task): boolean {
+    return task.status !== 'DONE' && isOverdue(task.dueDate);
+  }
 
   constructor() {
     effect(() => {

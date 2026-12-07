@@ -277,7 +277,46 @@
       "submit": "Elimina task",
       "done": "Task \"{{title}}\" eliminato"
     },
-    "watching": "Stanno guardando:"
+    "watching": "Stanno guardando:",
+    "overdue": "scaduto"
+  },
+  "tasks": {
+    "back": "Torna alla board",
+    "edit": {
+      "title": "Dettagli",
+      "saved": "Modifiche salvate",
+      "conflict": "Qualcun altro ha modificato questo task mentre lo stavi modificando. Ricarica per vedere la versione aggiornata: le tue modifiche non salvate andranno perse.",
+      "reload": "Ricarica il task"
+    },
+    "fields": {
+      "title": "Titolo",
+      "description": "Descrizione",
+      "dueDate": "Scadenza",
+      "dueDateHint": "gg/mm/aaaa",
+      "clearDueDate": "Togli la scadenza",
+      "invalidDate": "Data non valida",
+      "assignee": "Assegnatario",
+      "noAssignee": "Nessuno"
+    },
+    "delete": {
+      "title": "Elimina task",
+      "text": "Il task verrà eliminato definitivamente, insieme ai suoi commenti e allegati.",
+      "submit": "Elimina task",
+      "confirmTitle": "Eliminare il task?",
+      "confirmText": "\"{{title}}\" verrà eliminato definitivamente, insieme ai suoi commenti e allegati.",
+      "done": "Task \"{{title}}\" eliminato"
+    },
+    "comments": {
+      "title": "Commenti",
+      "empty": "Ancora nessun commento",
+      "label": "Scrivi un commento",
+      "submit": "Commenta",
+      "deletedUser": "Utente eliminato",
+      "deleteLabel": "Elimina il commento",
+      "confirmTitle": "Eliminare il commento?",
+      "confirmText": "Il commento verrà eliminato definitivamente.",
+      "deleted": "Commento eliminato"
+    }
   },
   "dataTools": {
     "title": "Import ed export",

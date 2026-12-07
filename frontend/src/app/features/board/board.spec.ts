@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { MatDialog } from '@angular/material/dialog';
+import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of, Subject } from 'rxjs';
 import { OrgRole, Task, TaskStatus } from '../../core/api/models';
@@ -75,6 +76,7 @@ describe('Board', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of(false) }) } },
       ],
     }).compileComponents();
@@ -152,6 +154,22 @@ describe('Board', () => {
     await fixture.whenStable();
     expect(titlesIn(el, 'DONE')).toEqual(['Task a']);
   });
+
+  it('links each task to its page', async () => {
+    await setup('GUEST', [task('a', 'TODO', 0)]);
+    const link = el.querySelector<HTMLAnchorElement>('a.task-title')!;
+    expect(link.getAttribute('href')).toBe('/organizations/o1/projects/p1/tasks/a');
+  });
+
+  it('marks a late task, unless it is done', async () => {
+    const late = '2020-01-01T00:00:00.000Z';
+    await setup('MEMBER', [
+      { ...task('a', 'TODO', 0), dueDate: late },
+      { ...task('b', 'DONE', 0), dueDate: late },
+    ]);
+    expect(el.querySelectorAll('.due')).toHaveLength(2);
+    expect(el.querySelectorAll('.due.overdue')).toHaveLength(1);
+  });
 });
 
 class BoardSocket {
@@ -193,6 +211,7 @@ describe('Board updates from the socket', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         { provide: MatDialog, useValue: dialog },
         { provide: Realtime, useValue: realtime },
       ],
