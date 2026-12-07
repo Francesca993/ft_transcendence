@@ -1,5 +1,6 @@
-import { DOCUMENT, inject, Service } from '@angular/core';
+import { DOCUMENT, inject, Service, Signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 const STORAGE_KEY = 'lang';
 export const LANGS = ['it', 'en', 'es'] as const;
@@ -8,6 +9,11 @@ export const DEFAULT_LANG: Lang = 'it';
 
 export function isLang(value: unknown): value is Lang {
   return typeof value === 'string' && (LANGS as readonly string[]).includes(value);
+}
+
+export function activeLang(): Signal<string> {
+  const transloco = inject(TranslocoService);
+  return toSignal(transloco.langChanges$, { initialValue: transloco.getActiveLang() });
 }
 
 @Service()

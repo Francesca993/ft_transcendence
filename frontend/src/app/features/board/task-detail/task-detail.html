@@ -1,0 +1,140 @@
+<section class="task-page">
+  <a mat-button class="back" [routerLink]="['/organizations', orgId(), 'projects', projectId()]">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    {{ 'tasks.back' | transloco }}
+  </a>
+
+  @if (task(); as current) {
+    <header class="title">
+      <h1>{{ current.title }}</h1>
+      <span class="status">{{ 'board.columns.' + current.status | transloco }}</span>
+    </header>
+
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>
+          <h2>{{ 'tasks.edit.title' | transloco }}</h2>
+        </mat-card-title>
+      </mat-card-header>
+      @if (saving()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      <mat-card-content>
+        <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'tasks.fields.title' | transloco }}</mat-label>
+            <input matInput formControlName="title" [maxlength]="titleMax" required />
+            @if (form.controls.title.hasError('maxlength')) {
+              <mat-error>{{ 'validation.maxLength' | transloco: { max: titleMax } }}</mat-error>
+            } @else {
+              <mat-error>{{ 'validation.required' | transloco }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'tasks.fields.description' | transloco }}</mat-label>
+            <textarea
+              matInput
+              formControlName="description"
+              rows="6"
+              [maxlength]="descriptionMax"
+            ></textarea>
+            <mat-error>{{ 'validation.maxLength' | transloco: { max: descriptionMax } }}</mat-error>
+          </mat-form-field>
+
+          <div class="row">
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'tasks.fields.dueDate' | transloco }}</mat-label>
+              <input matInput formControlName="dueDate" [matDatepicker]="picker" />
+              <mat-hint>{{ 'tasks.fields.dueDateHint' | transloco }}</mat-hint>
+              @if (form.controls.dueDate.value && canEdit()) {
+                <button
+                  matIconSuffix
+                  mat-icon-button
+                  type="button"
+                  [attr.aria-label]="'tasks.fields.clearDueDate' | transloco"
+                  (click)="clearDueDate()"
+                >
+                  <mat-icon aria-hidden="true">close</mat-icon>
+                </button>
+              }
+              <mat-datepicker-toggle matIconSuffix [for]="picker" />
+              <mat-datepicker #picker />
+              <mat-error>{{ 'tasks.fields.invalidDate' | transloco }}</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'tasks.fields.assignee' | transloco }}</mat-label>
+              <mat-select formControlName="assigneeId">
+                <mat-option [value]="null">{{ 'tasks.fields.noAssignee' | transloco }}</mat-option>
+                @for (member of members(); track member.userId) {
+                  <mat-option [value]="member.userId">{{ member.displayName }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          @if (conflict()) {
+            <div class="form-error" role="alert">
+              <p>{{ 'tasks.edit.conflict' | transloco }}</p>
+              <button mat-stroked-button type="button" (click)="load()">
+                {{ 'tasks.edit.reload' | transloco }}
+              </button>
+            </div>
+          }
+          @if (saveErrorKey(); as key) {
+            <p class="form-error" role="alert">{{ key | transloco }}</p>
+          }
+          @if (canEdit()) {
+            <div>
+              <button mat-flat-button type="submit" [disabled]="saving() || form.pristine">
+                {{ 'common.save' | transloco }}
+              </button>
+            </div>
+          }
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <app-task-comments
+      [orgId]="orgId()"
+      [projectId]="projectId()"
+      [taskId]="current.id"
+      [role]="role()"
+    />
+
+    @if (canDelete()) {
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>
+            <h2>{{ 'tasks.delete.title' | transloco }}</h2>
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p>{{ 'tasks.delete.text' | transloco }}</p>
+        </mat-card-content>
+        <mat-card-actions>
+          <button
+            mat-flat-button
+            type="button"
+            class="danger"
+            [disabled]="deleting()"
+            (click)="deleteTask()"
+          >
+            <mat-icon aria-hidden="true">delete_forever</mat-icon>
+            {{ 'tasks.delete.submit' | transloco }}
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    }
+  } @else if (loadErrorKey(); as key) {
+    <div class="form-error" role="alert">
+      <p>{{ key | transloco }}</p>
+      <button mat-stroked-button type="button" (click)="load()">
+        {{ 'common.retry' | transloco }}
+      </button>
+    </div>
+  } @else {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'common.loading' | transloco" />
+  }
+</section>

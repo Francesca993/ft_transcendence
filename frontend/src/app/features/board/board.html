@@ -53,7 +53,18 @@
             >
               @for (task of column.tasks; track task.id) {
                 <div class="task" role="listitem" cdkDrag [cdkDragData]="task">
-                  <span class="task-title">{{ task.title }}</span>
+                  <div class="task-body">
+                    <a class="task-title" [routerLink]="taskLink(task)">{{ task.title }}</a>
+                    @if (task.dueDate) {
+                      <span class="due" [class.overdue]="overdue(task)">
+                        <mat-icon aria-hidden="true">event</mat-icon>
+                        {{ task.dueDate | localDate: lang() : 'day' }}
+                        @if (overdue(task)) {
+                          · {{ 'board.overdue' | transloco }}
+                        }
+                      </span>
+                    }
+                  </div>
                   @if (canMove() || canDelete()) {
                     <div class="task-actions">
                       @if (canDelete()) {

@@ -1,0 +1,87 @@
+<mat-card appearance="outlined">
+  <mat-card-header>
+    <mat-card-title>
+      <h2>{{ 'tasks.comments.title' | transloco }}</h2>
+    </mat-card-title>
+  </mat-card-header>
+  @if (sending()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <mat-card-content>
+    @if (comments(); as list) {
+      <ul class="comments">
+        @for (comment of list; track comment.id) {
+          <li class="comment">
+            @if (comment.author; as author) {
+              <app-avatar [userId]="author.id" [size]="32" />
+            } @else {
+              <mat-icon class="ghost" aria-hidden="true">person_off</mat-icon>
+            }
+            <div class="body">
+              <p class="meta">
+                <strong class="author">{{
+                  comment.author?.displayName ?? ('tasks.comments.deletedUser' | transloco)
+                }}</strong>
+                <time [attr.datetime]="comment.createdAt">{{
+                  comment.createdAt | localDate: lang()
+                }}</time>
+              </p>
+              <p class="text">{{ comment.text }}</p>
+            </div>
+            @if (canDelete(comment)) {
+              <button
+                mat-icon-button
+                type="button"
+                class="delete"
+                [attr.aria-label]="'tasks.comments.deleteLabel' | transloco"
+                (click)="remove(comment)"
+              >
+                <mat-icon aria-hidden="true">delete</mat-icon>
+              </button>
+            }
+          </li>
+        } @empty {
+          <li class="empty">{{ 'tasks.comments.empty' | transloco }}</li>
+        }
+      </ul>
+    } @else if (loadErrorKey(); as key) {
+      <div class="form-error" role="alert">
+        <p>{{ key | transloco }}</p>
+        <button mat-stroked-button type="button" (click)="load()">
+          {{ 'common.retry' | transloco }}
+        </button>
+      </div>
+    } @else {
+      <mat-progress-bar mode="indeterminate" [attr.aria-label]="'common.loading' | transloco" />
+    }
+
+    @if (canCreate()) {
+      <form [formGroup]="form" (ngSubmit)="send()" novalidate>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'tasks.comments.label' | transloco }}</mat-label>
+          <textarea
+            matInput
+            formControlName="text"
+            rows="3"
+            [maxlength]="textMax"
+            required
+          ></textarea>
+          @if (form.controls.text.hasError('maxlength')) {
+            <mat-error>{{ 'validation.maxLength' | transloco: { max: textMax } }}</mat-error>
+          } @else {
+            <mat-error>{{ 'validation.required' | transloco }}</mat-error>
+          }
+        </mat-form-field>
+        @if (sendErrorKey(); as key) {
+          <p class="form-error" role="alert">{{ key | transloco }}</p>
+        }
+        <div>
+          <button mat-flat-button type="submit" [disabled]="sending()">
+            <mat-icon aria-hidden="true">send</mat-icon>
+            {{ 'tasks.comments.submit' | transloco }}
+          </button>
+        </div>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

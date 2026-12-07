@@ -49,6 +49,12 @@ export const routes: Routes = [
       import('./features/projects/project-detail/project-detail').then((m) => m.ProjectDetail),
   },
   {
+    path: 'organizations/:orgId/projects/:projectId/tasks/:taskId',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/board/task-detail/task-detail').then((m) => m.TaskDetail),
+  },
+  {
     path: 'search',
     canActivate: [authGuard],
     loadComponent: () => import('./features/search/search').then((m) => m.Search),

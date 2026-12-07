@@ -277,7 +277,46 @@
       "submit": "Eliminar tarea",
       "done": "Tarea \"{{title}}\" eliminada"
     },
-    "watching": "Mirando:"
+    "watching": "Mirando:",
+    "overdue": "vencida"
+  },
+  "tasks": {
+    "back": "Volver al tablero",
+    "edit": {
+      "title": "Detalles",
+      "saved": "Cambios guardados",
+      "conflict": "Otra persona ha modificado esta tarea mientras la editabas. Recarga para ver la versión actualizada: se perderán tus cambios sin guardar.",
+      "reload": "Recargar la tarea"
+    },
+    "fields": {
+      "title": "Título",
+      "description": "Descripción",
+      "dueDate": "Fecha de vencimiento",
+      "dueDateHint": "dd/mm/aaaa",
+      "clearDueDate": "Quitar la fecha de vencimiento",
+      "invalidDate": "Fecha no válida",
+      "assignee": "Responsable",
+      "noAssignee": "Nadie"
+    },
+    "delete": {
+      "title": "Eliminar tarea",
+      "text": "La tarea se eliminará definitivamente, junto con sus comentarios y adjuntos.",
+      "submit": "Eliminar tarea",
+      "confirmTitle": "¿Eliminar la tarea?",
+      "confirmText": "\"{{title}}\" se eliminará definitivamente, junto con sus comentarios y adjuntos.",
+      "done": "Tarea \"{{title}}\" eliminada"
+    },
+    "comments": {
+      "title": "Comentarios",
+      "empty": "Todavía no hay comentarios",
+      "label": "Escribe un comentario",
+      "submit": "Comentar",
+      "deletedUser": "Usuario eliminado",
+      "deleteLabel": "Eliminar el comentario",
+      "confirmTitle": "¿Eliminar el comentario?",
+      "confirmText": "El comentario se eliminará definitivamente.",
+      "deleted": "Comentario eliminado"
+    }
   },
   "dataTools": {
     "title": "Importar y exportar",
