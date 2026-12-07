@@ -11,31 +11,44 @@ NAME="$(sed -n 's/^SERVER_NAME=//p' "$ROOT/.env")"
 NAME="${NAME:-localhost}"
 
 still_good() {
-    openssl verify -CAfile "$CERTS/ca.crt" -verify_hostname "$NAME" "$CERTS/server.crt" >/dev/null 2>&1 &&
-        openssl x509 -in "$CERTS/server.crt" -noout -checkend 86400 >/dev/null
+    openssl verify -CAfile "$CERTS/ca.crt" "$CERTS/server.crt" >/dev/null 2>&1 &&
+        openssl x509 -in "$CERTS/server.crt" -noout -checkend 86400 >/dev/null &&
+        openssl x509 -in "$CERTS/server.crt" -noout -text | tr ', ' '\n\n' | grep -xF "DNS:$NAME" >/dev/null
 }
 
 create() (
     umask 077
     tmp="$(mktemp -d)"
     trap 'rm -rf "$tmp"' EXIT
-    new_cert() {
-        openssl req -x509 -newkey rsa:2048 -nodes -days 825 "$@" 2>"$tmp/log" || { cat "$tmp/log" >&2; return 1; }
+
+    quietly() {
+        "$@" 2>"$tmp/log" || { cat "$tmp/log" >&2; return 1; }
     }
-    new_cert -subj "/CN=$CA_NAME" -addext "keyUsage=critical,keyCertSign,cRLSign" \
-        -keyout "$tmp/ca.key" -out "$tmp/ca.crt"
-    new_cert -subj "/CN=$NAME" -CA "$tmp/ca.crt" -CAkey "$tmp/ca.key" \
-        -addext "subjectAltName=DNS:$NAME,DNS:localhost,IP:127.0.0.1" \
-        -addext "basicConstraints=critical,CA:FALSE" \
-        -addext "extendedKeyUsage=serverAuth" \
-        -keyout "$tmp/server.key" -out "$tmp/server.crt"
+    # new_cert <file name> <common name> <extensions> <signing options...>
+    new_cert() {
+        local file="$tmp/$1" subject="$2" extensions="$3"
+        shift 3
+        printf '%s\n' "$extensions" >"$file.ext"
+        quietly openssl req -new -newkey rsa:2048 -nodes -subj "/CN=$subject" -keyout "$file.key" -out "$file.csr"
+        quietly openssl x509 -req -sha256 -days 825 -set_serial "0x$(openssl rand -hex 16)" \
+            -in "$file.csr" -extfile "$file.ext" -out "$file.crt" "$@"
+    }
+
+    new_cert ca "$CA_NAME" "basicConstraints=critical,CA:TRUE
+keyUsage=critical,keyCertSign,cRLSign
+subjectKeyIdentifier=hash" -signkey "$tmp/ca.key"
+    new_cert server "$NAME" "subjectAltName=DNS:$NAME,DNS:localhost,IP:127.0.0.1
+basicConstraints=critical,CA:FALSE
+extendedKeyUsage=serverAuth
+authorityKeyIdentifier=keyid" -CA "$tmp/ca.crt" -CAkey "$tmp/ca.key"
+
     mv -f "$tmp/ca.crt" "$tmp/server.crt" "$tmp/server.key" "$CERTS/"
 )
 
 # Firefox keeps one certificate database per profile. Chrome, Chromium and the browsers built on them share one.
 trust_in_browsers() {
     if ! command -v certutil >/dev/null; then
-        echo "to avoid the browser warning, install libnss3-tools or import $CERTS/ca.crt as a certificate authority"
+        echo "to avoid the browser warning, import $CERTS/ca.crt as a trusted authority, or install certutil (libnss3-tools) and start again"
         return
     fi
     local db profile shared="$HOME/.pki/nssdb"
