@@ -17,7 +17,7 @@ export class FriendsService implements OnModuleInit {
   constructor(
     private readonly prisma: PrismaService,
     private readonly realtime: RealtimeService,
-  ) {}
+  ) { }
 
   onModuleInit(): void {
     this.realtime.onPresenceChange((userId, online) => this.publishPresence(userId, online));
@@ -89,9 +89,13 @@ export class FriendsService implements OnModuleInit {
     }
   }
 
-  async rejectRequest(userId: string, requestId: string): Promise<void> {
+  async deletePendingRequest(userId: string, requestId: string): Promise<void> {
     const { count } = await this.prisma.friendship.deleteMany({
-      where: { id: requestId, recipientId: userId, status: 'PENDING' },
+      where: {
+        id: requestId,
+        status: 'PENDING',
+        OR: [{ requesterId: userId }, { recipientId: userId }],
+      },
     });
 
     if (count === 0) throw this.missingPendingRequest();

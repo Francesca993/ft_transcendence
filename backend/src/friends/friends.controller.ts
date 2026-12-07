@@ -31,7 +31,7 @@ import { FriendsService } from './friends.service.js';
 @ApiBearerAuth()
 @ApiUnauthorizedResponse({ description: 'Missing, invalid or expired access token' })
 export class FriendsController {
-  constructor(private readonly friends: FriendsService) {}
+  constructor(private readonly friends: FriendsService) { }
 
   @Post('requests')
   @ApiCreatedResponse({ type: FriendshipResponseDto })
@@ -62,10 +62,12 @@ export class FriendsController {
 
   @Delete('requests/:requestId')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiNoContentResponse()
+  @ApiNoContentResponse({
+    description: 'Pending request cancelled by the sender or rejected by the recipient',
+  })
   @ApiNotFoundResponse({ description: 'Pending request for the current user not found' })
-  rejectRequest(@CurrentUser() userId: string, @Param('requestId', ParseUUIDPipe) requestId: string) {
-    return this.friends.rejectRequest(userId, requestId);
+  deletePendingRequest(@CurrentUser() userId: string, @Param('requestId', ParseUUIDPipe) requestId: string) {
+    return this.friends.deletePendingRequest(userId, requestId);
   }
 
   @Get()
