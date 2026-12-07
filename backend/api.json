@@ -1352,7 +1352,7 @@
     },
     "/api/friends/requests/{requestId}": {
       "delete": {
-        "operationId": "FriendsController_rejectRequest",
+        "operationId": "FriendsController_deletePendingRequest",
         "parameters": [
           {
             "name": "requestId",
@@ -1365,7 +1365,7 @@
         ],
         "responses": {
           "204": {
-            "description": ""
+            "description": "Pending request cancelled by the sender or rejected by the recipient"
           },
           "401": {
             "description": "Missing, invalid or expired access token"

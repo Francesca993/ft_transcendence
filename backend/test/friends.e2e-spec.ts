@@ -39,7 +39,7 @@ describe('friendships', () => {
   const accept = (user: TestUser, requestId: string) =>
     t.api().patch(`${requestsPath}/${requestId}/accept`).set(t.as(user));
 
-  const reject = (user: TestUser, requestId: string) =>
+  const deleteRequest = (user: TestUser, requestId: string) =>
     t.api().delete(`${requestsPath}/${requestId}`).set(t.as(user));
 
   const list = (user: TestUser) => t.api().get(friendsPath).set(t.as(user));
@@ -151,18 +151,42 @@ describe('friendships', () => {
     await list(bea).expect(200, []);
   });
 
-  it('lets only the recipient reject a request and permits a later request', async () => {
+  it('lets the sender cancel a pending request and permits a later request', async () => {
+    const anna = await t.makeUser('cancel-anna');
+    const bea = await t.makeUser('cancel-bea');
+    const carla = await t.makeUser('cancel-carla');
+    const initial = await send(anna, bea.id).expect(201);
+    const { id: requestId } = initial.body as { id: string };
+
+    await deleteRequest(carla, requestId).expect(404);
+    await deleteRequest(anna, requestId).expect(204);
+    await accept(bea, requestId).expect(404);
+    await t.api().get(`${requestsPath}/sent`).set(t.as(anna)).expect(200, []);
+    await t.api().get(`${requestsPath}/received`).set(t.as(bea)).expect(200, []);
+
+    const again = await send(anna, bea.id).expect(201);
+    expect(again.body.id).not.toBe(requestId);
+  });
+
+  it('lets the recipient reject a pending request and protects an accepted friendship', async () => {
     const anna = await t.makeUser('reject-anna');
     const bea = await t.makeUser('reject-bea');
     const initial = await send(anna, bea.id).expect(201);
     const { id: requestId } = initial.body as { id: string };
 
-    await reject(anna, requestId).expect(404);
-    await reject(bea, requestId).expect(204);
+    await deleteRequest(bea, requestId).expect(204);
     await accept(bea, requestId).expect(404);
-    await t.api().get(requestsPath + '/received').set(t.as(bea)).expect(200, []);
+    await t.api().get(`${requestsPath}/received`).set(t.as(bea)).expect(200, []);
+
     const again = await send(anna, bea.id).expect(201);
-    expect(again.body.id).not.toBe(requestId);
+    const { id: nextRequestId } = again.body as { id: string };
+    await accept(bea, nextRequestId).expect(200);
+    await deleteRequest(anna, nextRequestId).expect(404);
+    await deleteRequest(bea, nextRequestId).expect(404);
+
+    expect((await list(anna).expect(200)).body).toEqual([
+      expect.objectContaining({ id: bea.id }),
+    ]);
   });
 
   it('creates only one row for two concurrent requests in opposite directions', async () => {
