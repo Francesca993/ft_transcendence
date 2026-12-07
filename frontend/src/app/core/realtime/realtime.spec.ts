@@ -76,6 +76,16 @@ describe('Realtime', () => {
     expect(joined).toEqual(['p1']);
   });
 
+  it('passes on the comment events of the open boards', () => {
+    const realtime = start();
+    const received: string[] = [];
+    realtime.comments.subscribe((event) => received.push(event.entityId));
+    for (const name of ['comment.created', 'comment.updated', 'comment.deleted']) {
+      trigger(name, { projectId: 'p1', taskId: 't1', entityId: name });
+    }
+    expect(received).toEqual(['comment.created', 'comment.updated', 'comment.deleted']);
+  });
+
   it('closes the socket when the session ends', () => {
     start();
     TestBed.inject(Session).logout();

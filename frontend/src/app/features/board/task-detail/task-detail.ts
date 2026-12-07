@@ -13,6 +13,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { filter } from 'rxjs';
 import { apiErrorKey } from '../../../core/api/api-error';
 import { dueDateFromApi, dueDateToApi } from '../../../core/api/due-date';
 import { Member, Task } from '../../../core/api/models';
@@ -20,9 +21,19 @@ import { OrganizationsApi } from '../../../core/api/organizations-api';
 import { TASK_DESCRIPTION_MAX, TASK_TITLE_MAX, TasksApi } from '../../../core/api/tasks-api';
 import { canInOrg } from '../../../core/auth/permissions';
 import { Session } from '../../../core/auth/session';
+import { Realtime } from '../../../core/realtime/realtime';
 import { ConfirmDialog, ConfirmDialogData } from '../../../shared/ui/confirm-dialog/confirm-dialog';
 import { Notifier } from '../../../shared/ui/notifier';
 import { TaskComments } from '../task-comments/task-comments';
+
+function sameFields(a: Task, b: Task): boolean {
+  return (
+    a.title === b.title &&
+    a.description === b.description &&
+    a.dueDate === b.dueDate &&
+    a.assigneeId === b.assigneeId
+  );
+}
 
 @Component({
   imports: [
@@ -52,6 +63,9 @@ export class TaskDetail {
   private readonly router = inject(Router);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly realtime = inject(Realtime);
+  private taskGen = 0;
+  private changedWhileWriting = false;
 
   protected readonly titleMax = TASK_TITLE_MAX;
   protected readonly descriptionMax = TASK_DESCRIPTION_MAX;
@@ -103,17 +117,98 @@ export class TaskDetail {
         this.load();
         this.loadMembers();
       });
+    effect((onCleanup) => {
+      const projectId = this.projectId();
+      this.realtime.watchBoard(projectId);
+      onCleanup(() => this.realtime.leaveBoard(projectId));
+    });
+    this.realtime.tasks
+      .pipe(
+        filter(
+          (event) =>
+            event.projectId === this.projectId() &&
+            (event.name === 'project.deleted' || event.entityId === this.taskId()),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.remoteChange());
+    this.realtime.removals
+      .pipe(
+        filter((event) => event.orgId === this.orgId() && event.userId === this.session.user()?.id),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.remoteChange());
+    this.realtime.boardReady
+      .pipe(
+        filter((projectId) => projectId === this.projectId()),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.remoteChange());
   }
 
   protected load(): void {
+    const gen = ++this.taskGen;
+    this.changedWhileWriting = false;
     this.task.set(null);
     this.loadErrorKey.set(null);
     this.saveErrorKey.set(null);
     this.conflict.set(false);
     this.api.get(this.orgId(), this.projectId(), this.taskId()).subscribe({
-      next: (task) => this.show(task),
-      error: (error: unknown) => this.loadErrorKey.set(apiErrorKey(error)),
+      next: (task) => {
+        if (gen === this.taskGen) this.show(task);
+      },
+      error: (error: unknown) => {
+        if (gen === this.taskGen) this.loadErrorKey.set(apiErrorKey(error));
+      },
     });
+  }
+
+  private remoteChange(): void {
+    if (this.saving() || this.deleting()) {
+      this.changedWhileWriting = true;
+      return;
+    }
+    this.refresh();
+  }
+
+  private writeSettled(): void {
+    if (!this.changedWhileWriting) return;
+    this.changedWhileWriting = false;
+    this.refresh();
+  }
+
+  private refresh(): void {
+    const gen = ++this.taskGen;
+    this.api.get(this.orgId(), this.projectId(), this.taskId()).subscribe({
+      next: (task) => {
+        if (gen === this.taskGen) this.takeNewer(task);
+      },
+      error: (error: unknown) => {
+        if (gen !== this.taskGen) return;
+        const gone = error instanceof HttpErrorResponse && (error.status === 404 || error.status === 403);
+        if (!gone && this.task()) {
+          this.notifier.error(apiErrorKey(error));
+          return;
+        }
+        this.task.set(null);
+        this.loadErrorKey.set(apiErrorKey(error));
+      },
+    });
+  }
+
+  private takeNewer(task: Task): void {
+    const current = this.task();
+    if (current && task.version <= current.version) return;
+    if (current && this.form.dirty && !sameFields(current, task)) {
+      this.conflict.set(true);
+      return;
+    }
+    this.conflict.set(false);
+    if (current && this.form.dirty) this.task.set(task);
+    else this.show(task);
+    if (task.assigneeId && !this.members().some((member) => member.userId === task.assigneeId)) {
+      this.loadMembers();
+    }
   }
 
   protected save(): void {
@@ -145,6 +240,7 @@ export class TaskDetail {
           this.saving.set(false);
           this.show(updated);
           this.notifier.success('tasks.edit.saved');
+          this.writeSettled();
         },
         error: (error: unknown) => {
           this.saving.set(false);
@@ -153,6 +249,7 @@ export class TaskDetail {
           } else {
             this.saveErrorKey.set(apiErrorKey(error));
           }
+          this.writeSettled();
         },
       });
   }
@@ -192,6 +289,7 @@ export class TaskDetail {
           error: (error: unknown) => {
             this.deleting.set(false);
             this.notifier.error(apiErrorKey(error));
+            this.writeSettled();
           },
         });
       });
