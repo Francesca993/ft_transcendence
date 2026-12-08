@@ -1,3 +1,5 @@
+import { ApiProperty } from '@nestjs/swagger';
+
 export class NotificationActorDto {
   id!: string;
   displayName!: string;
@@ -6,7 +8,8 @@ export class NotificationActorDto {
 export class NotificationDto {
   id!: string;
   event!: string;
-  orgId!: string;
+  @ApiProperty({ type: String, nullable: true })
+  orgId!: string | null;
   entityId!: string | null;
   projectId!: string | null;
   taskId!: string | null;

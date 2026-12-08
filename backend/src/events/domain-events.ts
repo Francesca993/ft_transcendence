@@ -41,21 +41,37 @@ interface AttachmentEvent extends TaskEvent {
   taskId: string;
 }
 
+interface FriendRequestEvent {
+  actorId: string;
+  recipientId: string;
+  entityId: string;
+}
+
 // The catalog: event name -> payload. Notifications, realtime and analytics subscribe to these.
 export type DomainEvents = Record<`${Entity}.${Change}`, EntityEvent> &
   Record<`task.${Change}`, TaskEvent> &
   Record<`comment.${Change}`, CommentEvent> &
   Record<'attachment.created' | 'attachment.deleted', AttachmentEvent> & {
-  'task.created': TaskEvent & { task?: TaskSnapshot };
-  'task.updated': TaskEvent & { task?: TaskSnapshot };
-  'task.assigned': TaskEvent & { assigneeId: string };
-  // Also sent when only the place in the column changes: `from` then equals `to`.
-  'task.moved': TaskEvent & { from: TaskStatus; to: TaskStatus; position: number; version: number };
-  'member.added': EventBase & { userId: string };
-  'member.removed': EventBase & { userId: string };
-};
+    'task.created': TaskEvent & { task?: TaskSnapshot };
+    'task.updated': TaskEvent & { task?: TaskSnapshot };
+    'task.assigned': TaskEvent & { assigneeId: string };
+    // Also sent when only the place in the column changes: `from` then equals `to`.
+    'task.moved': TaskEvent & { from: TaskStatus; to: TaskStatus; position: number; version: number };
+    'member.added': EventBase & { userId: string };
+    'member.removed': EventBase & { userId: string };
+    'friend.requested': FriendRequestEvent;
+    'friend.accepted': FriendRequestEvent;
+  };
 
 export type EventName = keyof DomainEvents;
 
 // Discriminated union: narrowing on `name` gives the matching payload.
 export type DomainEvent = { [N in EventName]: { name: N; payload: DomainEvents[N] } }[EventName];
+
+export type OrganizationDomainEvent = Extract<DomainEvent, { payload: { orgId: string } }>;
+
+export function isOrganizationDomainEvent(
+  event: DomainEvent,
+): event is OrganizationDomainEvent {
+  return 'orgId' in event.payload;
+}

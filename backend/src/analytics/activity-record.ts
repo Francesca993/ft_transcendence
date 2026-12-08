@@ -1,7 +1,9 @@
-import type { DomainEvent } from '../events/domain-events.js';
+import type { OrganizationDomainEvent } from '../events/domain-events.js';
 import type { Prisma } from '../generated/prisma/client.js';
 
-export function toActivityRecord({ name, payload }: DomainEvent): Prisma.ActivityLogUncheckedCreateInput {
+export function toActivityRecord(
+  { name, payload }: OrganizationDomainEvent,
+): Prisma.ActivityLogUncheckedCreateInput {
   const [entityType, action] = name.split('.') as [string, string];
   const { actorId, orgId, ...rest } = payload;
   // Entity events carry `entityId`, member events the `userId` they are about. People ids go to columns that

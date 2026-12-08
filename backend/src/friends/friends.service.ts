@@ -9,6 +9,7 @@ import { Prisma, type Friendship } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RealtimeService } from '../realtime/realtime.service.js';
 import type { FriendUserDto, RelationshipStatus } from './dto/friendship-response.dto.js';
+import { EventBus } from '../events/event-bus.js';
 
 const userSummary = { id: true, displayName: true, avatarUrl: true } as const;
 
@@ -17,6 +18,7 @@ export class FriendsService implements OnModuleInit {
   constructor(
     private readonly prisma: PrismaService,
     private readonly realtime: RealtimeService,
+    private readonly events: EventBus,
   ) { }
 
   onModuleInit(): void {
@@ -37,7 +39,17 @@ export class FriendsService implements OnModuleInit {
     if (existing) throw this.conflictFor(existing, requesterId);
 
     try {
-      return await this.prisma.friendship.create({ data: { requesterId, recipientId } });
+      const request = await this.prisma.friendship.create({
+        data: { requesterId, recipientId },
+      });
+
+      this.events.emit('friend.requested', {
+        actorId: request.requesterId,
+        recipientId: request.recipientId,
+        entityId: request.id,
+      });
+
+      return request;
     } catch (error) {
       if (!(error instanceof Prisma.PrismaClientKnownRequestError)) throw error;
 
@@ -77,10 +89,17 @@ export class FriendsService implements OnModuleInit {
 
   async acceptRequest(userId: string, requestId: string) {
     try {
-      return await this.prisma.friendship.update({
+      const friendship = await this.prisma.friendship.update({
         where: { id: requestId, recipientId: userId, status: 'PENDING' },
         data: { status: 'ACCEPTED' },
       });
+
+      this.events.emit('friend.accepted', {
+        actorId: friendship.recipientId,
+        recipientId: friendship.requesterId,
+        entityId: friendship.id,
+      });
+      return friendship;
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
         throw this.missingPendingRequest();

@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException, type OnModuleInit } from '@nestjs/common';
-import type { DomainEvent, DomainEvents, EventName } from '../events/domain-events.js';
+import type { DomainEvent, OrganizationDomainEvent } from '../events/domain-events.js';
 import { EventBus } from '../events/event-bus.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -31,7 +31,7 @@ export class NotificationsService implements OnModuleInit {
     private readonly prisma: PrismaService,
     private readonly events: EventBus,
     private readonly realtime: RealtimeService,
-  ) {}
+  ) { }
 
   onModuleInit() {
     this.events.onAny((event) => this.record(event));
@@ -92,7 +92,10 @@ export class NotificationsService implements OnModuleInit {
   }
 
   private async concerned(event: DomainEvent): Promise<string[]> {
-    const named = [...(event.payload.notifyUserIds ?? []), ...(await this.lookedUp(event))];
+    const { payload } = event;
+    const explicitRecipients =
+      'notifyUserIds' in payload ? (payload.notifyUserIds ?? []) : [];
+    const named = [...explicitRecipients, ...(await this.lookedUp(event))];
     const userIds = new Set<string>();
     for (const userId of named) if (userId !== event.payload.actorId) userIds.add(userId);
     return [...userIds];
@@ -107,18 +110,27 @@ export class NotificationsService implements OnModuleInit {
       case 'task.created':
       case 'task.deleted':
         return [];
+
+      case 'friend.requested':
+      case 'friend.accepted':
+        return [event.payload.recipientId];
+
       case 'member.added':
       case 'member.removed':
         return [event.payload.userId];
+
       case 'task.assigned':
         return [event.payload.assigneeId];
+
       case 'organization.updated':
       case 'project.created':
       case 'project.updated':
       case 'project.deleted':
         return this.memberIds(event.payload.orgId);
+
       case 'task.updated':
         return event.payload.notifyUserIds?.length ? [] : this.assigneeOf(event.payload);
+
       case 'task.moved':
       case 'comment.created':
       case 'comment.updated':
@@ -126,6 +138,7 @@ export class NotificationsService implements OnModuleInit {
       case 'attachment.created':
       case 'attachment.deleted':
         return this.assigneeOf(event.payload);
+
       default: {
         const unexpected: never = event;
         throw new Error(`Unexpected event ${(unexpected as DomainEvent).name}`);
@@ -138,7 +151,7 @@ export class NotificationsService implements OnModuleInit {
     return members.map((member) => member.userId);
   }
 
-  private async assigneeOf(payload: DomainEvents[EventName]) {
+  private async assigneeOf(payload: OrganizationDomainEvent['payload']) {
     const taskId = 'taskId' in payload ? payload.taskId : 'projectId' in payload ? payload.entityId : undefined;
     if (!taskId) return [];
     const task = await this.prisma.task.findFirst({
@@ -153,7 +166,7 @@ export class NotificationsService implements OnModuleInit {
     return {
       userId,
       actorId: payload.actorId,
-      orgId: payload.orgId,
+      orgId: 'orgId' in payload ? payload.orgId : null,
       event: event.name,
       entityId: 'entityId' in payload ? payload.entityId : null,
       projectId: 'projectId' in payload ? payload.projectId : null,

@@ -11,7 +11,11 @@ import {
 } from '@nestjs/websockets';
 import { isUUID } from 'class-validator';
 import type { Server, Socket } from 'socket.io';
-import type { DomainEvent, DomainEvents, EventName } from '../events/domain-events.js';
+import {
+  isOrganizationDomainEvent,
+  type DomainEvents,
+  type OrganizationDomainEvent,
+} from '../events/domain-events.js';
 import { EventBus } from '../events/event-bus.js';
 import { canInOrg } from '../permissions/permissions.matrix.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -31,7 +35,7 @@ export type BoardReply = { ok: true } | { ok: false; code: 'NOT_READY' | 'INVALI
 const toOrg = ({ orgId }: { orgId: string }) => orgRoom(orgId);
 const toBoard = ({ orgId, projectId }: { orgId: string; projectId: string }) => boardRoom(orgId, projectId);
 
-const ROUTES: { [N in EventName]: (payload: DomainEvents[N]) => string } = {
+const ROUTES: { [N in OrganizationDomainEvent['name']]: (payload: DomainEvents[N]) => string } = {
   'organization.created': toOrg,
   'organization.updated': toOrg,
   'organization.deleted': toOrg,
@@ -52,7 +56,10 @@ const ROUTES: { [N in EventName]: (payload: DomainEvents[N]) => string } = {
   'attachment.deleted': toBoard,
 };
 
-const roomOf = <N extends EventName>(name: N, payload: DomainEvents[N]) => ROUTES[name](payload);
+const roomOf = <N extends OrganizationDomainEvent['name']>(
+  name: N,
+  payload: DomainEvents[N],
+) => ROUTES[name](payload);
 
 const refuse = (code: Exclude<BoardReply, { ok: true }>['code']): BoardReply => ({ ok: false, code });
 
@@ -75,12 +82,16 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
     private readonly prisma: PrismaService,
     private readonly realtime: RealtimeService,
     private readonly events: EventBus,
-  ) {}
+  ) { }
 
   afterInit(server: Server) {
     this.server = server;
     this.realtime.attach(server);
-    this.events.onAny((event) => this.relay(event));
+    this.events.onAny((event) => {
+      if (isOrganizationDomainEvent(event)) {
+        this.relay(event);
+      }
+    });
     // `disconnect` runs after the socket has left its rooms, so the boards it was on are read here.
     server.on('connection', (socket) => {
       socket.on('disconnecting', () => {
@@ -164,7 +175,7 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
   }
 
   // Runs without awaiting so that rooms change and events go out in the order the services emitted them.
-  private relay(event: DomainEvent) {
+  private relay(event: OrganizationDomainEvent) {
     if (event.name === 'organization.created') this.server.in(userRoom(event.payload.actorId)).socketsJoin(orgRoom(event.payload.orgId));
     if (event.name === 'member.added') this.server.in(userRoom(event.payload.userId)).socketsJoin(orgRoom(event.payload.orgId));
 
@@ -226,10 +237,10 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
       userIds.size === 0
         ? []
         : await this.prisma.user.findMany({
-            where: { id: { in: [...userIds] } },
-            select: { id: true, displayName: true },
-            orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
-          });
+          where: { id: { in: [...userIds] } },
+          select: { id: true, displayName: true },
+          orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
+        });
     if (this.viewersVersion.get(room) !== version) return;
     if (viewers.length === 0) this.viewersVersion.delete(room);
     const broadcast = skip.length > 0 ? this.server.to(room).except([...skip]) : this.server.to(room);

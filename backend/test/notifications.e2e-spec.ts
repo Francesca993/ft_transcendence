@@ -56,6 +56,48 @@ describe('notifications', () => {
     return { projectId, ...created };
   };
 
+  it('sends a personal notification when a friend request is created', async () => {
+    const requester = await t.makeUser('friend-requester');
+    const recipient = await t.makeUser('friend-recipient');
+    const stranger = await t.makeUser('friend-stranger');
+    const socket = await connect(recipient);
+    const seen: unknown[] = [];
+    socket.on(NOTIFICATION_CREATED, (notification: unknown) => seen.push(notification));
+
+    const response = await t.api()
+      .post('/api/friends/requests')
+      .set(t.as(requester))
+      .send({ recipientId: recipient.id })
+      .expect(201);
+
+    const { id: requestId } = response.body as { id: string };
+    const expected = {
+      event: 'friend.requested',
+      orgId: null,
+      entityId: requestId,
+    };
+
+    await vi.waitFor(() => {
+      expect(seen).toEqual([expect.objectContaining(expected)]);
+    });
+
+    socket.disconnect();
+
+    const listed = await t.api().get('/api/notifications').set(t.as(recipient)).expect(200);
+    expect(listed.body.items).toEqual([
+      expect.objectContaining({
+        ...expected,
+        actor: expect.objectContaining({ id: requester.id }),
+      }),
+    ]);
+
+    const requesterInbox = await t.api().get('/api/notifications').set(t.as(requester)).expect(200);
+    expect(requesterInbox.body.total).toBe(0);
+
+    const strangerInbox = await t.api().get('/api/notifications').set(t.as(stranger)).expect(200);
+    expect(strangerInbox.body.total).toBe(0);
+  });
+
   it('tells the person an action concerns, keeps it, and hides it from everyone else', async () => {
     const owner = await t.makeUser('owner');
     const member = await t.makeUser('member');

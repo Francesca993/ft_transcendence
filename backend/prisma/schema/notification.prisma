@@ -4,7 +4,7 @@ model Notification {
   id        String    @id @default(uuid())
   userId    String
   actorId   String?
-  orgId     String
+  orgId     String?
   event     String
   entityId  String?
   projectId String?
