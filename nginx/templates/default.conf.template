@@ -39,6 +39,7 @@ server {
 
     # single page app: unknown paths fall back to the Angular router
     location / {
+        expires -1;
         try_files $uri $uri/ /index.html;
     }
 }

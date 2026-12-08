@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
 import type { Server } from 'socket.io';
-import { userRoom } from './rooms.js';
+import { orgRoom, userRoom } from './rooms.js';
 
 export type PresenceListener = (userId: string, online: boolean) => void | Promise<void>;
 
@@ -34,6 +34,10 @@ export class RealtimeService implements OnModuleDestroy {
 
   emitToUser(userId: string, event: string, data: unknown) {
     this.server?.to(userRoom(userId)).emit(event, data);
+  }
+
+  emitToOrg(orgId: string, event: string, data: unknown) {
+    this.server?.to(orgRoom(orgId)).emit(event, data);
   }
 
   // For when the account goes away, since its open sockets would otherwise live until the token expires.

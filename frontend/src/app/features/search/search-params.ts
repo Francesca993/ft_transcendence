@@ -1,4 +1,5 @@
 import { ParamMap } from '@angular/router';
+import { formatDay, parseDay } from '../../core/api/calendar-day';
 import { TaskStatus } from '../../core/api/models';
 import { TASK_STATUSES } from '../../core/api/tasks-api';
 
@@ -151,29 +152,14 @@ export function sameQuery(next: Record<string, string>, current: ParamMap): bool
 
 export function isoToDateInput(iso: string): string {
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '';
-  const pad = (value: number) => String(value).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  return Number.isNaN(date.getTime()) ? '' : formatDay(date);
 }
 
 // A chosen day becomes the start of that local day, or the end when the field is the upper bound.
 export function dateInputToIso(value: string, endOfDay: boolean): string | undefined {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!match) return undefined;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const date = endOfDay
-    ? new Date(year, month - 1, day, 23, 59, 59, 999)
-    : new Date(year, month - 1, day, 0, 0, 0, 0);
-  if (
-    Number.isNaN(date.getTime()) ||
-    date.getFullYear() !== year ||
-    date.getMonth() !== month - 1 ||
-    date.getDate() !== day
-  ) {
-    return undefined;
-  }
+  const date = parseDay(value);
+  if (!date) return undefined;
+  if (endOfDay) date.setHours(23, 59, 59, 999);
   return date.toISOString();
 }
 

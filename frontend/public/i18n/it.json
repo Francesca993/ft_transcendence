@@ -394,6 +394,49 @@
     "results": "Risultati della ricerca",
     "pagination": "Pagine dei risultati"
   },
+  "analytics": {
+    "title": "Statistiche",
+    "back": "Torna all'organizzazione",
+    "empty": "Nessuna attività in questo periodo.",
+    "period": {
+      "presets": "Periodo",
+      "days": "{{count}} giorni",
+      "range": "Intervallo",
+      "from": "Dal",
+      "to": "Al",
+      "invalid": "Scegli due date in ordine, non oltre oggi, per non più di {{max}} giorni."
+    },
+    "totals": {
+      "activities": "Azioni",
+      "tasksCreated": "Task creati",
+      "tasksTodo": "Task da fare",
+      "tasksStarted": "Task in corso",
+      "tasksCompleted": "Task completati",
+      "commentsCreated": "Commenti"
+    },
+    "chart": {
+      "title": "Andamento dei task",
+      "daily": "Un punto per giorno.",
+      "weekly": "Un punto per settimana, la prima e l'ultima possono essere parziali.",
+      "countsMean": "Contano solo i task che esistono ancora, una volta ciascuno. Da fare sono quelli in «{{todo}}», in corso e completati quelli spostati in «{{progress}}» e in «{{done}}» e ancora lì, alla data in cui ci sono arrivati.",
+      "hint": "Grafico dei task. Le frecce scorrono i valori.",
+      "series": "Linee da mostrare",
+      "table": "Mostra i dati in tabella",
+      "month": "Mese",
+      "quietDays": "I giorni senza task non sono elencati.",
+      "created": "Creati",
+      "todo": "Da fare",
+      "started": "In corso",
+      "completed": "Completati"
+    },
+    "people": {
+      "title": "Per persona",
+      "person": "Persona",
+      "deleted": "Account eliminato",
+      "unassigned": "Non assegnati",
+      "countsMean": "Task creati, commenti e azioni sono di chi li ha fatti. Da fare, in corso e completati sono di chi ha il task assegnato ora: riassegnarlo cambia anche i periodi passati."
+    }
+  },
   "notFound": {
     "title": "Pagina non trovata",
     "text": "La Pagina che cerchi non esiste o è stata spostata",

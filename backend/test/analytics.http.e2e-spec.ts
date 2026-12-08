@@ -85,36 +85,49 @@ describe('analytics routes with PostgreSQL', () => {
 
     for (const actor of [moderator, member]) {
       const response = await api().get(url).set(as(actor)).expect(200);
-      expect(Object.keys(response.body as object).sort()).toEqual(['byDay', 'byUser', 'from', 'timeZone', 'to', 'totals']);
+      expect(Object.keys(response.body as object).sort()).toEqual(['byDay', 'byUser', 'from', 'timeZone', 'to', 'totals', 'unassigned']);
     }
     const refused = await api().get(url).set(as(guest)).expect(403);
     expect(refused.body).toMatchObject({ statusCode: 403, code: 'INSUFFICIENT_ROLE' });
   });
 
-  it('reports what the real routes did for a task created, closed and reordered, and for a comment', async () => {
+  it('reports what the real routes did for a task moved back and forth and then deleted', async () => {
     const worker = await makeUser('flow');
     const created = await api().post('/api/organizations').set(as(worker)).send({ name: `${prefix}-flow` }).expect(201);
     const orgId = created.body.id as string;
     orgIds.push(orgId);
     const project = await api().post(`/api/organizations/${orgId}/projects`).set(as(worker)).send({ name: 'Project' }).expect(201);
     const tasks = `/api/organizations/${orgId}/projects/${project.body.id as string}/tasks`;
-    const task = await api().post(tasks).set(as(worker)).send({ title: 'Ship it' }).expect(201);
-    const done = await api().patch(`${tasks}/${task.body.id as string}/move`).set(as(worker)).send({ version: 1, status: 'DONE', position: 0 }).expect(200);
+    const task = await api().post(tasks).set(as(worker)).send({ title: 'Ship it', assigneeId: worker.id }).expect(201);
+    const started = await api().patch(`${tasks}/${task.body.id as string}/move`).set(as(worker)).send({ version: 1, status: 'IN_PROGRESS', position: 0 }).expect(200);
+    const done = await api().patch(`${tasks}/${task.body.id as string}/move`).set(as(worker)).send({ version: started.body.version, status: 'DONE', position: 0 }).expect(200);
     await api().patch(`${tasks}/${task.body.id as string}/move`).set(as(worker)).send({ version: done.body.version, status: 'DONE', position: 0 }).expect(200);
     await api().post(`${tasks}/${task.body.id as string}/comments`).set(as(worker)).send({ text: 'done' }).expect(201);
 
-    // The log is written after each response, so wait for the six actions.
-    let report: request.Response | undefined;
-    await vi.waitFor(async () => {
-      report = await api().get(`/api/organizations/${orgId}/analytics/activity`).set(as(worker)).expect(200);
-      expect(report.body.totals.activities).toBe(6);
-    });
+    const reportAfter = async (activities: number) => {
+      let report: request.Response | undefined;
+      await vi.waitFor(async () => {
+        report = await api().get(`/api/organizations/${orgId}/analytics/activity`).set(as(worker)).expect(200);
+        expect(report.body.totals.activities).toBe(activities);
+      });
+      return report!.body;
+    };
+    const counts = { tasksCreated: 1, tasksTodo: 0, tasksStarted: 0, tasksCompleted: 1, commentsCreated: 1 };
 
-    expect(report?.body.totals).toEqual({ activities: 6, tasksCreated: 1, tasksCompleted: 1, commentsCreated: 1 });
-    expect(report?.body.byUser).toEqual([
-      { userId: worker.id, displayName: 'User flow', activities: 6, tasksCreated: 1, tasksCompleted: 1, commentsCreated: 1 },
-    ]);
-    expect(report?.body.byDay.at(-1)).toMatchObject({ activities: 6, tasksCompleted: 1 });
+    const report = await reportAfter(8);
+    expect(report.totals).toEqual({ activities: 8, ...counts });
+    expect(report.byUser).toEqual([{ userId: worker.id, displayName: 'User flow', activities: 8, ...counts }]);
+    expect(report.unassigned).toEqual({ tasksTodo: 0, tasksStarted: 0, tasksCompleted: 0 });
+    expect(report.byDay.at(-1)).toMatchObject({ activities: 8, tasksCompleted: 1 });
+
+    let version = done.body.version + 1;
+    for (const status of ['TODO', 'DONE', 'IN_PROGRESS']) {
+      await api().patch(`${tasks}/${task.body.id as string}/move`).set(as(worker)).send({ version: version++, status, position: 0 }).expect(200);
+    }
+    expect((await reportAfter(11)).totals).toEqual({ activities: 11, ...counts, tasksStarted: 1, tasksCompleted: 0 });
+
+    await api().delete(`${tasks}/${task.body.id as string}`).set(as(worker)).expect(204);
+    expect((await reportAfter(12)).totals).toEqual({ activities: 12, tasksCreated: 0, tasksTodo: 0, tasksStarted: 0, tasksCompleted: 0, commentsCreated: 0 });
   });
 
   it('rejects invalid, repeated or unknown parameters and an impossible period with a stable code', async () => {
