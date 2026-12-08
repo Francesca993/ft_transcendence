@@ -113,6 +113,9 @@ export class NotificationsService implements OnModuleInit {
 
       case 'friend.requested':
       case 'friend.accepted':
+      case 'friend.cancelled':
+      case 'friend.rejected':
+      case 'friend.removed':
         return [event.payload.recipientId];
 
       case 'member.added':

@@ -61,6 +61,9 @@ export type DomainEvents = Record<`${Entity}.${Change}`, EntityEvent> &
     'member.removed': EventBase & { userId: string };
     'friend.requested': FriendRequestEvent;
     'friend.accepted': FriendRequestEvent;
+    'friend.cancelled': FriendRequestEvent;
+    'friend.rejected': FriendRequestEvent;
+    'friend.removed': FriendRequestEvent;
   };
 
 export type EventName = keyof DomainEvents;
