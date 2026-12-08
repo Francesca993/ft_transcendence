@@ -1,0 +1,127 @@
+<mat-card appearance="outlined">
+  <mat-card-header>
+    <mat-card-title>
+      <h2>{{ 'tasks.attachments.title' | transloco }}</h2>
+    </mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    @if (attachments(); as list) {
+      <ul class="attachments">
+        @for (attachment of list; track attachment.id) {
+          <li class="attachment">
+            <mat-icon class="kind" aria-hidden="true">{{
+              isImage(attachment) ? 'image' : 'picture_as_pdf'
+            }}</mat-icon>
+            <div class="body">
+              <p class="name">{{ attachment.fileName }}</p>
+              <p class="meta">
+                <span>{{ fileSize(attachment.size, lang()) }}</span>
+                <span>{{
+                  attachment.uploader?.displayName ?? ('tasks.attachments.deletedUser' | transloco)
+                }}</span>
+                <time [attr.datetime]="attachment.createdAt">{{
+                  attachment.createdAt | localDate: lang()
+                }}</time>
+              </p>
+            </div>
+            <div class="actions">
+              <button
+                mat-icon-button
+                type="button"
+                class="preview"
+                [attr.aria-label]="
+                  'tasks.attachments.previewLabel' | transloco: { name: attachment.fileName }
+                "
+                (click)="preview(attachment)"
+              >
+                <mat-icon aria-hidden="true">visibility</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                type="button"
+                class="download"
+                [attr.aria-label]="
+                  'tasks.attachments.downloadLabel' | transloco: { name: attachment.fileName }
+                "
+                (click)="download(attachment)"
+              >
+                <mat-icon aria-hidden="true">download</mat-icon>
+              </button>
+              @if (canDelete(attachment)) {
+                <button
+                  mat-icon-button
+                  type="button"
+                  class="delete"
+                  [attr.aria-label]="
+                    'tasks.attachments.deleteLabel' | transloco: { name: attachment.fileName }
+                  "
+                  (click)="remove(attachment)"
+                >
+                  <mat-icon aria-hidden="true">delete</mat-icon>
+                </button>
+              }
+            </div>
+          </li>
+        } @empty {
+          <li class="empty">{{ 'tasks.attachments.empty' | transloco }}</li>
+        }
+      </ul>
+    } @else if (loadErrorKey(); as key) {
+      <div class="form-error" role="alert">
+        <p>{{ key | transloco }}</p>
+        <button mat-stroked-button type="button" (click)="load()">
+          {{ 'common.retry' | transloco }}
+        </button>
+      </div>
+    } @else {
+      <mat-progress-bar mode="indeterminate" [attr.aria-label]="'common.loading' | transloco" />
+    }
+
+    @if (uploading(); as name) {
+      <div class="upload" role="status">
+        <p>{{ 'tasks.attachments.uploading' | transloco: { name, percent: progress() } }}</p>
+        <mat-progress-bar
+          mode="determinate"
+          [value]="progress()"
+          [attr.aria-label]="'tasks.attachments.progressLabel' | transloco"
+        />
+        <div>
+          <button mat-button type="button" (click)="cancelUpload()">
+            {{ 'common.cancel' | transloco }}
+          </button>
+        </div>
+      </div>
+    }
+    @if (uploadErrorKey(); as key) {
+      <p class="form-error" role="alert">{{ key | transloco }}</p>
+    }
+
+    @if (canUpload()) {
+      <div class="pick">
+        <input
+          #fileInput
+          class="file-input"
+          type="file"
+          [accept]="accept"
+          (change)="pick(fileInput)"
+        />
+        <button
+          mat-stroked-button
+          type="button"
+          class="choose"
+          [disabled]="uploading() !== null || full()"
+          (click)="fileInput.click()"
+        >
+          <mat-icon aria-hidden="true">attach_file</mat-icon>
+          {{ 'tasks.attachments.choose' | transloco }}
+        </button>
+        <p class="hint">
+          {{
+            (full() ? 'tasks.attachments.full' : 'tasks.attachments.hint')
+              | transloco: { max: maxCount }
+          }}
+        </p>
+      </div>
+    }
+  </mat-card-content>
+</mat-card>

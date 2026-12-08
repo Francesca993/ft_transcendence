@@ -25,6 +25,7 @@ import { Realtime } from '../../../core/realtime/realtime';
 import { ConfirmDialog, ConfirmDialogData } from '../../../shared/ui/confirm-dialog/confirm-dialog';
 import { Notifier } from '../../../shared/ui/notifier';
 import { TaskComments } from '../task-comments/task-comments';
+import { TaskAttachments } from '../task-attachments/task-attachments';
 
 function sameFields(a: Task, b: Task): boolean {
   return (
@@ -49,6 +50,7 @@ function sameFields(a: Task, b: Task): boolean {
     MatProgressBarModule,
     MatSelectModule,
     TranslocoPipe,
+    TaskAttachments,
   ],
   selector: 'app-task-detail',
   styleUrl: './task-detail.scss',
