@@ -1,0 +1,92 @@
+<mat-chip-listbox class="legend" multiple [attr.aria-label]="'analytics.chart.series' | transloco">
+  @for (key of series; track key) {
+    <mat-chip-option
+      [selected]="!hidden().has(key)"
+      (selectionChange)="$event.isUserInput && toggle(key)"
+    >
+      <span class="entry">
+        <span class="swatch" [class]="key"></span>
+        {{ 'analytics.chart.' + key | transloco }}
+      </span>
+    </mat-chip-option>
+  }
+</mat-chip-listbox>
+
+@let view = layout();
+<div
+  class="plot"
+  tabindex="0"
+  role="group"
+  [attr.aria-label]="'analytics.chart.hint' | transloco"
+  (keydown)="press($event)"
+  (focus)="focus()"
+  (blur)="active.set(null)"
+>
+  <div class="canvas">
+    <svg
+      aria-hidden="true"
+      [attr.width]="width()"
+      [attr.height]="height"
+      (pointermove)="point($event)"
+      (pointerdown)="point($event)"
+      (pointerleave)="leave($event)"
+    >
+      @for (tick of view.yTicks; track tick.value) {
+        <line
+          class="grid"
+          [attr.x1]="view.left"
+          [attr.x2]="view.end"
+          [attr.y1]="tick.y"
+          [attr.y2]="tick.y"
+        />
+        <text class="tick" text-anchor="end" [attr.x]="view.left - 8" [attr.y]="tick.y + 4">
+          {{ number().format(tick.value) }}
+        </text>
+      }
+      @for (tick of view.xTicks; track tick.date) {
+        <text class="tick x-tick" text-anchor="middle" [attr.x]="tick.x" [attr.y]="bottom + 20">
+          {{ axisDate(tick.date) }}
+        </text>
+      }
+      @if (selected(); as current) {
+        <line
+          class="crosshair"
+          [attr.x1]="current.x"
+          [attr.x2]="current.x"
+          [attr.y1]="top"
+          [attr.y2]="bottom"
+        />
+      }
+      @for (line of view.lines; track line.key) {
+        <path class="line" [class]="line.key" [attr.d]="line.path" />
+        @for (dot of line.dots; track $index) {
+          <circle class="dot" r="4" [class]="line.key" [attr.cx]="dot.x" [attr.cy]="dot.y" />
+        }
+        @if (active() !== null) {
+          @let mark = line.marks[active()!];
+          <circle class="dot" r="5" [class]="line.key" [attr.cx]="mark.x" [attr.cy]="mark.y" />
+        }
+      }
+      @for (label of view.labels; track label.key) {
+        <text class="end-label" [attr.x]="view.end + 10" [attr.y]="label.y + 4">
+          {{ 'analytics.chart.' + label.key | transloco }}
+        </text>
+      }
+    </svg>
+  </div>
+
+  <div role="status">
+    @if (selected(); as current) {
+      <div class="tooltip" [class.flip]="current.x > width() / 2" [style.left.px]="current.x">
+        <p>{{ title(current.point) }}</p>
+        @for (key of shown(); track key) {
+          <p class="row">
+            <span class="swatch" [class]="key"></span>
+            <strong>{{ number().format(current.point[key]) }}</strong>
+            {{ 'analytics.chart.' + key | transloco }}
+          </p>
+        }
+      </div>
+    }
+  </div>
+</div>

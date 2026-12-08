@@ -58,9 +58,9 @@ describe('realtime', () => {
 
   const record = (socket: Socket) => {
     const seen: string[] = [];
-    // Inbox pushes share this socket and arrive when the row is saved, which is not ordered with the room events
+    // These share the socket and arrive when a row is saved, which is not ordered with the room events
     socket.onAny((event: string) => {
-      if (event === 'notification.created' || event === 'notification.updated') return;
+      if (['notification.created', 'notification.updated', 'activity.recorded'].includes(event)) return;
       seen.push(event);
     });
     return seen;
@@ -367,6 +367,56 @@ describe('realtime', () => {
       await deleted;
 
       expect(await join(socket, { projectId: other })).toEqual({ ok: true });
+    });
+  });
+
+  describe('activity', () => {
+    const collect = (socket: Socket) => {
+      const seen: unknown[] = [];
+      socket.on('activity.recorded', (payload) => seen.push(payload));
+      return seen;
+    };
+
+    it('tells every member that the statistics changed, once the row is there, and nobody outside', async () => {
+      const owner = await t.makeUser('stats-owner');
+      const guest = await t.makeUser('stats-guest');
+      const outsider = await t.makeUser('stats-out');
+      const orgId = await t.makeOrg('stats', [
+        { user: owner, role: 'MODERATOR' },
+        { user: guest, role: 'GUEST' },
+      ]);
+      const [member, other] = [await connect(guest), await connect(outsider)];
+      const [recorded, outside] = [collect(member), collect(other)];
+      const rows: number[] = [];
+      member.on('activity.recorded', () => {
+        void t.prisma.activityLog.count({ where: { orgId, entityType: 'project' } }).then((count) => rows.push(count));
+      });
+
+      await makeProject(owner, orgId);
+
+      await vi.waitFor(() => expect(rows).toEqual([1]));
+      expect(recorded).toEqual([{ orgId }]);
+      await flush(other, outsider);
+      expect(outside).toEqual([]);
+    });
+
+    it('stops telling a member who was removed', async () => {
+      const owner = await t.makeUser('stats-boss');
+      const leaver = await t.makeUser('stats-leaver');
+      const orgId = await t.makeOrg('stats-leave', [
+        { user: owner, role: 'MODERATOR' },
+        { user: leaver, role: 'MEMBER' },
+      ]);
+      const [boss, gone] = [await connect(owner), await connect(leaver)];
+      const [seenByBoss, seenByGone] = [collect(boss), collect(gone)];
+
+      await t.api().delete(`/api/organizations/${orgId}/members/${leaver.id}`).set(t.as(owner)).expect(204);
+      await vi.waitFor(() => expect(seenByBoss).toHaveLength(1));
+      await makeProject(owner, orgId);
+      await vi.waitFor(() => expect(seenByBoss).toHaveLength(2));
+
+      await flush(gone, leaver);
+      expect(seenByGone).toEqual([]);
     });
   });
 

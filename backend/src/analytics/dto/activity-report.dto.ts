@@ -1,9 +1,13 @@
-export class ActivityCountsDto {
+export class TaskStateCountsDto {
+  tasksTodo!: number;
+  tasksStarted!: number;
+  tasksCompleted!: number;
+}
+
+export class ActivityCountsDto extends TaskStateCountsDto {
   // Every action in the log, whatever it is.
   activities!: number;
   tasksCreated!: number;
-  // Moves of a task into DONE from another column; a task created in DONE or reordered inside DONE does not count.
-  tasksCompleted!: number;
   commentsCreated!: number;
 }
 
@@ -27,4 +31,5 @@ export class ActivityReportDto {
   byDay!: DailyActivityDto[];
   // Most active first.
   byUser!: UserActivityDto[];
+  unassigned!: TaskStateCountsDto;
 }

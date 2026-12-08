@@ -1,0 +1,158 @@
+<section class="analytics">
+  <a mat-button class="back" [routerLink]="['/organizations', orgId()]">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    {{ 'analytics.back' | transloco }}
+  </a>
+
+  <header>
+    <h1>{{ 'analytics.title' | transloco }}</h1>
+    @if (orgName(); as name) {
+      <p class="muted">{{ name }}</p>
+    }
+  </header>
+
+  <div class="filters">
+    <mat-button-toggle-group
+      [attr.aria-label]="'analytics.period.presets' | transloco"
+      [value]="period()?.preset ?? null"
+      (change)="choosePreset($event.value)"
+    >
+      @for (preset of presets; track preset) {
+        <mat-button-toggle [value]="preset">
+          {{ 'analytics.period.days' | transloco: { count: preset } }}
+        </mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ 'analytics.period.range' | transloco }}</mat-label>
+      <mat-date-range-input [formGroup]="range" [rangePicker]="picker" [max]="today()">
+        <input
+          matStartDate
+          formControlName="first"
+          [attr.aria-label]="'analytics.period.from' | transloco"
+          (change)="applyRange()"
+        />
+        <input
+          matEndDate
+          formControlName="last"
+          [attr.aria-label]="'analytics.period.to' | transloco"
+          (change)="applyRange()"
+        />
+      </mat-date-range-input>
+      <mat-datepicker-toggle matIconSuffix [for]="picker" />
+      <mat-date-range-picker #picker (closed)="applyRange()" />
+    </mat-form-field>
+  </div>
+
+  @if (rangeError()) {
+    <p class="form-error" role="alert">
+      {{ 'analytics.period.invalid' | transloco: { max: maxDays } }}
+    </p>
+  }
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'common.loading' | transloco" />
+  }
+
+  @if (errorKey(); as key) {
+    <div class="form-error" role="alert">
+      <p>{{ key | transloco }}</p>
+      <button mat-stroked-button type="button" (click)="retry()">
+        {{ 'common.retry' | transloco }}
+      </button>
+    </div>
+  }
+
+  @if (report(); as data) {
+    <div class="report" [class.stale]="loading()">
+      <dl class="totals">
+        @for (key of totals; track key) {
+          <div>
+            <dt>{{ 'analytics.totals.' + key | transloco }}</dt>
+            <dd>{{ number().format(data.totals[key]) }}</dd>
+          </div>
+        }
+      </dl>
+
+      @if (data.totals.activities === 0) {
+        <p class="muted">{{ 'analytics.empty' | transloco }}</p>
+      } @else {
+        <mat-card appearance="outlined">
+          <mat-card-content>
+            <h2>{{ 'analytics.chart.title' | transloco }}</h2>
+            <p class="muted">
+              {{
+                (points().length < data.byDay.length
+                  ? 'analytics.chart.weekly'
+                  : 'analytics.chart.daily'
+                ) | transloco
+              }}
+              {{
+                'analytics.chart.countsMean'
+                  | transloco
+                    : {
+                        todo: ('board.columns.TODO' | transloco),
+                        progress: ('board.columns.IN_PROGRESS' | transloco),
+                        done: ('board.columns.DONE' | transloco),
+                      }
+              }}
+            </p>
+            <app-activity-chart [points]="points()" [lang]="lang()" />
+            <app-activity-table [days]="data.byDay" [lang]="lang()" />
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card appearance="outlined">
+          <mat-card-content>
+            <h2>{{ 'analytics.people.title' | transloco }}</h2>
+            <p class="muted">{{ 'analytics.people.countsMean' | transloco }}</p>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">{{ 'analytics.people.person' | transloco }}</th>
+                    @for (measure of measures; track measure.field) {
+                      <th scope="col">{{ 'analytics.totals.' + measure.field | transloco }}</th>
+                    }
+                    <th scope="col" class="count">
+                      {{ 'analytics.totals.commentsCreated' | transloco }}
+                    </th>
+                    <th scope="col" class="count">
+                      {{ 'analytics.totals.activities' | transloco }}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of people(); track row.id) {
+                    <tr>
+                      <th scope="row">
+                        <span class="name">{{ row.name ?? (row.fallback | transloco) }}</span>
+                      </th>
+                      @for (measure of measures; track measure.field) {
+                        <td>
+                          <span class="measure">
+                            <span class="track" aria-hidden="true">
+                              <span
+                                class="bar"
+                                [class]="measure.series"
+                                [style.width.%]="((row.counts[measure.field] ?? 0) / peak()) * 100"
+                              ></span>
+                            </span>
+                            <span class="value">{{ format(row.counts[measure.field]) }}</span>
+                          </span>
+                        </td>
+                      }
+                      <td class="count">{{ format(row.counts.commentsCreated) }}</td>
+                      <td class="count">{{ format(row.counts.activities) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  }
+</section>

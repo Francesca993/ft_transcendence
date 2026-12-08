@@ -18,6 +18,17 @@
       <mat-progress-bar mode="indeterminate" />
     }
 
+    @if (can('analytics:read')) {
+      <a
+        mat-stroked-button
+        class="statistics"
+        [routerLink]="['/organizations', org.id, 'analytics']"
+      >
+        <mat-icon aria-hidden="true">monitoring</mat-icon>
+        {{ 'analytics.title' | transloco }}
+      </a>
+    }
+
     <app-project-list [orgId]="org.id" [role]="myRole()" />
 
     @if (can('organization:update')) {

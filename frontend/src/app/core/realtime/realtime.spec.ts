@@ -53,7 +53,7 @@ describe('Realtime', () => {
 
   function start(): Realtime {
     const realtime = TestBed.inject(Realtime);
-    TestBed.flushEffects();
+    TestBed.tick();
     return realtime;
   }
 
@@ -86,10 +86,25 @@ describe('Realtime', () => {
     expect(received).toEqual(['comment.created', 'comment.updated', 'comment.deleted']);
   });
 
+  it('passes on the growth of the activity log, and every ready as a connection', () => {
+    const realtime = start();
+    const orgs: string[] = [];
+    let connections = 0;
+    realtime.activity.subscribe((event) => orgs.push(event.orgId));
+    realtime.connections.subscribe(() => connections++);
+
+    trigger('ready');
+    trigger('activity.recorded', { orgId: 'o1' });
+    trigger('ready');
+
+    expect(orgs).toEqual(['o1']);
+    expect(connections).toBe(2);
+  });
+
   it('closes the socket when the session ends', () => {
     start();
     TestBed.inject(Session).logout();
-    TestBed.flushEffects();
+    TestBed.tick();
     expect(socket.disconnect).toHaveBeenCalled();
   });
 

@@ -89,7 +89,7 @@ File in radice:
     - `search/` — Ricerca avanzata con filtri, ordinamento e paginazione.
     - `notifications/` — Persistenza e consegna delle notifiche a partire dagli eventi di dominio.
     - `realtime/` — Gateway Socket.IO: autenticazione dell'handshake con il token di accesso (`auth.token`), stanze per utente, per organizzazione (seguono le membership) e per board (aperte dal client con `board:join`), inoltro degli eventi di dominio, presenza online. Gli altri moduli lo usano tramite `RealtimeService`.
-    - `analytics/` — ActivityLog (registro delle azioni, scritto a ogni evento di dominio) e statistiche aggregate.
+    - `analytics/` — ActivityLog (registro delle azioni, scritto a ogni evento di dominio) e statistiche aggregate. Dopo ogni riga avvisa l'organizzazione con `activity.recorded` tramite `RealtimeService`.
     - `data-tools/` — Export JSON/CSV e import validato con operazioni bulk.
 - `test/` — Test end-to-end dell'API.
 

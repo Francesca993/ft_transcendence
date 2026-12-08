@@ -420,7 +420,7 @@ I servizi che modificano dati emettono un evento **dopo** la scrittura riuscita,
 
 - Chi vuole un solo evento usa `bus.on('task.moved', ...)`; chi li vuole tutti usa `bus.onAny(...)`.
 - Un handler che fallisce viene scritto nel log e non fa fallire la richiesta. Gli eventi sono in memoria e non vengono ripetuti: se il processo si ferma subito dopo la scrittura, l'evento si perde.
-- Il modulo `analytics` scrive una riga di `ActivityLog` per ogni evento: chi (`userId`), dove (`orgId`), che azione su che tipo di entità (`action`, `entityType`, `entityId`) e i dati extra dell'evento in `details` (per esempio la colonna di partenza e di arrivo di un `task.moved`). Un evento nuovo entra nel registro senza modifiche. Le statistiche si leggono con `GET /api/organizations/:orgId/analytics/activity` (periodo `from` incluso e `to` escluso, fuso orario `timeZone`), contano le righe del registro, quindi un nuovo tipo di conteggio va aggiunto in `analytics.service.ts`.
+- Il modulo `analytics` scrive una riga di `ActivityLog` per ogni evento: chi (`userId`), dove (`orgId`), che azione su che tipo di entità (`action`, `entityType`, `entityId`) e i dati extra dell'evento in `details` (per esempio la colonna di partenza e di arrivo di un `task.moved`). Un evento nuovo entra nel registro senza modifiche. Le statistiche si leggono con `GET /api/organizations/:orgId/analytics/activity` (periodo `from` incluso e `to` escluso, fuso orario `timeZone`), contano le righe del registro, quindi un nuovo tipo di conteggio va aggiunto in `analytics.service.ts`. `activities` conta tutte le azioni. Task e commenti contano solo finché esistono. Un task conta come in corso o completato se ora è in quella colonna, una volta sola, alla data del suo ultimo arrivo lì (uno creato direttamente in quella colonna non conta): spostarlo avanti e indietro non aumenta i numeri, e riaprirlo o eliminarlo cambia anche quelli di un periodo passato.
 - Il gateway `realtime` li inoltra ai client collegati, ognuno nella stanza dell'organizzazione o della board (sezione 10).
 - Il registro non ha vincoli verso l'organizzazione (le righe restano dopo che è stata eliminata) e perde solo il riferimento all'utente se l'utente viene eliminato.
 - `notifyUserIds`, quando c'è, è la lista di account da avvisare dopo che la loro riga non c'è più (organizzazione eliminata, task eliminato, autore di un commento cancellato, chi aveva caricato un allegato). Non finisce nel registro: è una lista di account.
@@ -504,12 +504,15 @@ Chi viene tolto da un'organizzazione riceve ancora `member.removed` e poi più n
 
 `notification.created` e `notification.updated` non passano da queste stanze: arrivano solo alle schede di chi ha la notifica.
 
+`activity.recorded` arriva alla stanza dell'organizzazione dopo che il modulo `analytics` ha scritto la riga di un'azione, e porta solo `orgId`: dice di rileggere le statistiche, non cosa è successo. La dashboard rilegge al più una volta al secondo. Un cambio di ruolo non è un evento di dominio, quindi non lo manda.
+
 ### Dal backend
 
 Si usa `RealtimeService`, esportato da `RealtimeModule`:
 
 - `isOnline(userId)` e `onlineAmong(userIds)` dicono chi è collegato;
 - `emitToUser(userId, evento, dati)` manda un messaggio a tutte le schede di quell'utente;
+- `emitToOrg(orgId, evento, dati)` lo manda a tutti i membri collegati, ospiti compresi;
 - `onPresenceChange((userId, online) => ...)` avvisa quando un utente si collega o si scollega del tutto;
 - `disconnectUser(userId)` chiude tutte le connessioni di un utente, da chiamare quando l'account viene cancellato.
 

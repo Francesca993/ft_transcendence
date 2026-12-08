@@ -43,6 +43,11 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'organizations/:orgId/analytics',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/analytics/analytics').then((m) => m.Analytics),
+  },
+  {
     path: 'organizations/:orgId/projects/:projectId',
     canActivate: [authGuard],
     loadComponent: () =>
