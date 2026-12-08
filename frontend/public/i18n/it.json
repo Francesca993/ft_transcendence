@@ -394,6 +394,45 @@
     "results": "Risultati della ricerca",
     "pagination": "Pagine dei risultati"
   },
+  "analytics": {
+    "title": "Statistiche",
+    "back": "Torna all'organizzazione",
+    "empty": "Nessuna attività in questo periodo.",
+    "period": {
+      "presets": "Periodo",
+      "days": "{{count}} giorni",
+      "range": "Intervallo",
+      "from": "Dal",
+      "to": "Al",
+      "invalid": "Scegli due date in ordine, non oltre oggi, per non più di {{max}} giorni."
+    },
+    "totals": {
+      "activities": "Azioni",
+      "tasksCreated": "Task creati",
+      "tasksStarted": "Task in corso",
+      "tasksCompleted": "Task completati",
+      "commentsCreated": "Commenti"
+    },
+    "chart": {
+      "title": "Andamento dei task",
+      "daily": "Un punto per giorno.",
+      "weekly": "Un punto per settimana, la prima e l'ultima possono essere parziali.",
+      "countsMean": "Contano solo i task che esistono ancora, una volta ciascuno. In corso e completati sono quelli spostati in «{{progress}}» e in «{{done}}» e ancora lì, alla data dello spostamento.",
+      "hint": "Grafico dei task. Le frecce scorrono i valori.",
+      "series": "Linee da mostrare",
+      "table": "Mostra i dati in tabella",
+      "month": "Mese",
+      "quietDays": "I giorni senza task non sono elencati.",
+      "created": "Creati",
+      "started": "In corso",
+      "completed": "Completati"
+    },
+    "people": {
+      "title": "Per persona",
+      "person": "Persona",
+      "deleted": "Account eliminato"
+    }
+  },
   "notFound": {
     "title": "Pagina non trovata",
     "text": "La Pagina che cerchi non esiste o è stata spostata",

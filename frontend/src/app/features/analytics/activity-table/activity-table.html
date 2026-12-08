@@ -1,0 +1,49 @@
+<details>
+  <summary>{{ 'analytics.chart.table' | transloco }}</summary>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{{ 'analytics.chart.month' | transloco }}</th>
+        @for (key of series; track key) {
+          <th scope="col" class="count">{{ 'analytics.chart.' + key | transloco }}</th>
+        }
+      </tr>
+    </thead>
+    @for (month of months(); track month.key) {
+      <tbody>
+        <tr class="month">
+          <th scope="row">
+            @if (month.days.length) {
+              <button
+                type="button"
+                [attr.aria-expanded]="open().has(month.key)"
+                (click)="toggle(month.key)"
+              >
+                <mat-icon aria-hidden="true">{{
+                  open().has(month.key) ? 'expand_more' : 'chevron_right'
+                }}</mat-icon>
+                {{ monthName(month.key) }}
+              </button>
+            } @else {
+              <span class="still">{{ monthName(month.key) }}</span>
+            }
+          </th>
+          @for (key of series; track key) {
+            <td class="count">{{ number().format(month[key]) }}</td>
+          }
+        </tr>
+        @if (open().has(month.key)) {
+          @for (day of month.days; track day.date) {
+            <tr class="day">
+              <th scope="row">{{ dayName(day.date) }}</th>
+              @for (key of series; track key) {
+                <td class="count">{{ number().format(day[key]) }}</td>
+              }
+            </tr>
+          }
+        }
+      </tbody>
+    }
+  </table>
+  <p>{{ 'analytics.chart.quietDays' | transloco }}</p>
+</details>

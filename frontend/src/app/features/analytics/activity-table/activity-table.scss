@@ -1,0 +1,64 @@
+summary {
+  cursor: pointer;
+  padding: 8px 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 6px 8px 6px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  text-align: left;
+  font-weight: 400;
+}
+
+thead th,
+p {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.month {
+  background: var(--mat-sys-surface-container);
+
+  th,
+  td {
+    font-weight: 500;
+  }
+}
+
+button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+// Lines up with the names that carry the 24px icon.
+.still {
+  padding-left: 28px;
+}
+
+.day th {
+  padding-left: 28px;
+}
+
+.count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+p {
+  margin: 8px 0 0;
+  font: var(--mat-sys-body-small);
+}

@@ -394,6 +394,45 @@
     "results": "Resultados de la búsqueda",
     "pagination": "Páginas de resultados"
   },
+  "analytics": {
+    "title": "Estadísticas",
+    "back": "Volver a la organización",
+    "empty": "No hay actividad en este periodo.",
+    "period": {
+      "presets": "Periodo",
+      "days": "{{count}} días",
+      "range": "Intervalo",
+      "from": "Desde",
+      "to": "Hasta",
+      "invalid": "Elige dos fechas en orden, no posteriores a hoy, de {{max}} días como máximo."
+    },
+    "totals": {
+      "activities": "Acciones",
+      "tasksCreated": "Tareas creadas",
+      "tasksStarted": "Tareas en curso",
+      "tasksCompleted": "Tareas completadas",
+      "commentsCreated": "Comentarios"
+    },
+    "chart": {
+      "title": "Evolución de las tareas",
+      "daily": "Un punto por día.",
+      "weekly": "Un punto por semana, la primera y la última pueden ser parciales.",
+      "countsMean": "Solo cuentan las tareas que aún existen, una vez cada una. En curso y completadas son las movidas a «{{progress}}» y «{{done}}» que siguen allí, en la fecha del movimiento.",
+      "hint": "Gráfico de tareas. Las flechas recorren los valores.",
+      "series": "Líneas visibles",
+      "table": "Mostrar los datos en una tabla",
+      "month": "Mes",
+      "quietDays": "Los días sin tareas no aparecen.",
+      "created": "Creadas",
+      "started": "En curso",
+      "completed": "Completadas"
+    },
+    "people": {
+      "title": "Por persona",
+      "person": "Persona",
+      "deleted": "Cuenta eliminada"
+    }
+  },
   "notFound": {
     "title": "Página no encontrada",
     "text": "La pagina que buscas no existe o ha sido movida",

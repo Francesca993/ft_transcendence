@@ -394,6 +394,45 @@
     "results": "Search results",
     "pagination": "Result pages"
   },
+  "analytics": {
+    "title": "Statistics",
+    "back": "Back to the organization",
+    "empty": "No activity in this period.",
+    "period": {
+      "presets": "Period",
+      "days": "{{count}} days",
+      "range": "Date range",
+      "from": "From",
+      "to": "To",
+      "invalid": "Choose two dates in order, not after today, spanning at most {{max}} days."
+    },
+    "totals": {
+      "activities": "Actions",
+      "tasksCreated": "Tasks created",
+      "tasksStarted": "Tasks in progress",
+      "tasksCompleted": "Tasks completed",
+      "commentsCreated": "Comments"
+    },
+    "chart": {
+      "title": "Tasks over time",
+      "daily": "One point per day.",
+      "weekly": "One point per week, the first and the last may be partial.",
+      "countsMean": "Only tasks that still exist count, once each. In progress and completed are those moved to “{{progress}}” and “{{done}}” and still there, on the date of the move.",
+      "hint": "Task chart. Use the arrow keys to read the values.",
+      "series": "Lines to show",
+      "table": "Show the data as a table",
+      "month": "Month",
+      "quietDays": "Days without tasks are not listed.",
+      "created": "Created",
+      "started": "In progress",
+      "completed": "Completed"
+    },
+    "people": {
+      "title": "By person",
+      "person": "Person",
+      "deleted": "Deleted account"
+    }
+  },
   "notFound": {
     "title": "Page not found",
     "text": "The page you are looking for does not exist or has been moved",
