@@ -306,6 +306,24 @@
       "confirmText": "\"{{title}}\" verrà eliminato definitivamente, insieme ai suoi commenti e allegati.",
       "done": "Task \"{{title}}\" eliminato"
     },
+    "attachments": {
+      "title": "Allegati",
+      "empty": "Ancora nessun allegato",
+      "choose": "Aggiungi un file",
+      "hint": "PNG, JPEG, GIF, WebP o PDF, fino a 10 MB. Al massimo {{max}} file per task.",
+      "full": "Questo task ha già {{max}} allegati: eliminane uno per aggiungerne altri.",
+      "uploading": "Caricamento di \"{{name}}\": {{percent}}%",
+      "progressLabel": "Avanzamento del caricamento",
+      "uploaded": "\"{{name}}\" allegato",
+      "deletedUser": "Utente eliminato",
+      "previewLabel": "Anteprima di {{name}}",
+      "download": "Scarica",
+      "downloadLabel": "Scarica {{name}}",
+      "deleteLabel": "Elimina {{name}}",
+      "confirmTitle": "Eliminare l'allegato?",
+      "confirmText": "\"{{name}}\" verrà eliminato definitivamente.",
+      "deleted": "\"{{name}}\" eliminato"
+    },
     "comments": {
       "title": "Commenti",
       "empty": "Ancora nessun commento",
@@ -519,7 +537,12 @@
     "IMPORT_UNREADABLE": "Il file non è leggibile o non è nel formato scelto",
     "IMPORT_TOO_LARGE": "Il file contiene troppi progetti o task",
     "IMPORT_INVALID": "Il file contiene errori, non è stato importato nulla:",
-    "PAYLOAD_TOO_LARGE": "Il file è troppo grande"
+    "PAYLOAD_TOO_LARGE": "Il file è troppo grande",
+    "ATTACHMENT_REQUIRED": "Nessun file ricevuto",
+    "ATTACHMENT_TYPE_NOT_ALLOWED": "Sono ammessi solo file PNG, JPEG, GIF, WebP o PDF",
+    "ATTACHMENT_TOO_LARGE": "Il file supera i 10 MB",
+    "ATTACHMENT_LIMIT": "Questo task ha già il numero massimo di allegati",
+    "ATTACHMENT_NOT_FOUND": "Allegato non trovato"
   },
   "common": {
     "cancel": "Annulla",

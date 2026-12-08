@@ -96,6 +96,13 @@
       </mat-card-content>
     </mat-card>
 
+    <app-task-attachments
+      [orgId]="orgId()"
+      [projectId]="projectId()"
+      [taskId]="current.id"
+      [role]="role()"
+    />
+
     <app-task-comments
       [orgId]="orgId()"
       [projectId]="projectId()"

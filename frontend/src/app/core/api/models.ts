@@ -80,6 +80,16 @@ export interface TaskComment {
   author: { id: string; displayName: string } | null;
 }
 
+export interface TaskAttachment {
+  id: string;
+  taskId: string;
+  fileName: string;
+  mimeType: string;
+  size: number;
+  createdAt: string;
+  uploader: { id: string; displayName: string } | null;
+}
+
 export interface Page<T> {
   items: T[];
   page: number;
