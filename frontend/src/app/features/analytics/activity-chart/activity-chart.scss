@@ -9,6 +9,11 @@
   margin: 0 0 8px;
 }
 
+mat-chip-option:is(.cdk-touch-focused, .cdk-mouse-focused:not(:hover)) {
+  --mat-chip-focus-state-layer-opacity: 0;
+  --mat-chip-selected-focus-state-layer-opacity: 0;
+}
+
 .entry,
 .row {
   display: flex;
