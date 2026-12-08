@@ -32,6 +32,10 @@ export interface BoardCommentEvent {
   entityId: string;
 }
 
+export interface ActivityRecorded {
+  orgId: string;
+}
+
 export interface MembershipRemoved {
   orgId: string;
   userId: string;
@@ -58,12 +62,17 @@ export class Realtime {
   private readonly removedSubject = new Subject<MembershipRemoved>();
   private readonly viewerSubject = new Subject<BoardViewers>();
   private readonly boardReadySubject = new Subject<string>();
+  private readonly activitySubject = new Subject<ActivityRecorded>();
+  private readonly connectionSubject = new Subject<void>();
 
   readonly tasks: Observable<BoardTaskEvent> = this.taskSubject.asObservable();
   readonly comments: Observable<BoardCommentEvent> = this.commentSubject.asObservable();
   readonly removals: Observable<MembershipRemoved> = this.removedSubject.asObservable();
   readonly viewers: Observable<BoardViewers> = this.viewerSubject.asObservable();
   readonly boardReady: Observable<string> = this.boardReadySubject.asObservable();
+  readonly activity: Observable<ActivityRecorded> = this.activitySubject.asObservable();
+  // Every `ready`, so that what changed while the socket was away can be read again.
+  readonly connections: Observable<void> = this.connectionSubject.asObservable();
 
   constructor() {
     effect(() => {
@@ -98,6 +107,7 @@ export class Realtime {
     socket.on('ready', () => {
       this.ready = true;
       for (const projectId of this.boards) this.joinBoard(socket, projectId);
+      this.connectionSubject.next();
     });
     socket.on('unauthorized', () => socket.disconnect());
     socket.on('too_many_connections', () => socket.disconnect());
@@ -119,6 +129,9 @@ export class Realtime {
         entityId: payload.entityId,
       });
     });
+    socket.on('activity.recorded', (payload: ActivityRecorded) =>
+      this.activitySubject.next(payload),
+    );
     socket.on('member.removed', (payload: MembershipRemoved) => this.removedSubject.next(payload));
     socket.on('board.viewers', (payload: BoardViewers) => this.viewerSubject.next(payload));
   }
