@@ -38,7 +38,7 @@ describe('AnalyticsService with PostgreSQL', () => {
     }
     return id;
   };
-  const seed = async (rows: ReturnType<typeof log>[]) => {
+  const seed = async (rows: ReturnType<typeof log>[], assignees: Record<string, string> = {}) => {
     const tasks = new Map<string, { orgId: string; status: string }>();
     for (const row of [...rows].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())) {
       if (row.entityType !== 'task') continue;
@@ -46,7 +46,7 @@ describe('AnalyticsService with PostgreSQL', () => {
       tasks.set(row.entityId, { orgId: row.orgId, status: to ?? tasks.get(row.entityId)?.status ?? 'TODO' });
     }
     for (const [id, { orgId, status }] of tasks) {
-      await prisma.task.create({ data: { id, projectId: await projectOf(orgId), title: 'Task', position: 0, status: status as 'TODO' } });
+      await prisma.task.create({ data: { id, projectId: await projectOf(orgId), title: 'Task', position: 0, status: status as 'TODO', assigneeId: assignees[id] } });
     }
     for (const row of rows.filter(({ entityType, action }) => entityType === 'comment' && action === 'created')) {
       const task = await prisma.task.create({ data: { projectId: await projectOf(row.orgId), title: 'Commented', position: 0 } });
@@ -103,7 +103,7 @@ describe('AnalyticsService with PostgreSQL', () => {
 
     const result = await report(orgId, march);
 
-    expect(result.totals).toEqual({ activities: 5, tasksCreated: 2, tasksStarted: 0, tasksCompleted: 0, commentsCreated: 1 });
+    expect(result.totals).toEqual({ activities: 5, tasksCreated: 2, tasksTodo: 2, tasksStarted: 0, tasksCompleted: 0, commentsCreated: 1 });
   });
 
   it('counts a task once, in the column it is in now, on the day of its latest arrival', async () => {
@@ -121,6 +121,7 @@ describe('AnalyticsService with PostgreSQL', () => {
       move(started!, 'TODO', 'IN_PROGRESS', at(12)),
       move(reopened!, 'TODO', 'DONE', at(10)),
       move(reopened!, 'DONE', 'TODO', at(11)),
+      log(orgId, 'task.created', at(9), { entityId: reopened! }),
       move(early!, 'TODO', 'DONE', at(2)), // before the period, and still there
       move(redone!, 'TODO', 'DONE', at(10)),
       move(redone!, 'DONE', 'TODO', '2026-04-01T12:00:00.000Z'),
@@ -129,23 +130,26 @@ describe('AnalyticsService with PostgreSQL', () => {
 
     const result = await report(orgId, march);
 
-    expect(result.totals).toMatchObject({ activities: 9, tasksStarted: 1, tasksCompleted: 1 });
+    expect(result.totals).toMatchObject({ activities: 10, tasksTodo: 1, tasksStarted: 1, tasksCompleted: 1 });
     expect(
-      result.byDay.filter((d) => d.tasksStarted || d.tasksCompleted).map((d) => [d.date, d.tasksStarted, d.tasksCompleted]),
+      result.byDay.filter((d) => d.tasksTodo || d.tasksStarted || d.tasksCompleted).map((d) => [d.date, d.tasksTodo, d.tasksStarted, d.tasksCompleted]),
     ).toEqual([
-      ['2026-03-11', 0, 1],
-      ['2026-03-12', 1, 0],
+      ['2026-03-11', 1, 0, 1],
+      ['2026-03-12', 0, 1, 0],
     ]);
   });
 
-  it('does not count a task in a column the log never saw it enter', async () => {
+  it('does not count a task in a column the log never saw it enter, not even through its creation', async () => {
     const orgId = newOrg();
     const task = randomUUID();
-    await seed([log(orgId, 'task.moved', '2026-03-10T12:00:00.000Z', { entityId: task, details: { from: 'TODO', to: 'IN_PROGRESS' } })]);
+    await seed([
+      log(orgId, 'task.created', '2026-03-10T11:00:00.000Z', { entityId: task }),
+      log(orgId, 'task.moved', '2026-03-10T12:00:00.000Z', { entityId: task, details: { from: 'TODO', to: 'IN_PROGRESS' } }),
+    ]);
     // The row of the move to DONE was lost.
     await prisma.task.update({ where: { id: task }, data: { status: 'DONE' } });
 
-    expect((await report(orgId, march)).totals).toMatchObject({ activities: 1, tasksStarted: 0, tasksCompleted: 0 });
+    expect((await report(orgId, march)).totals).toMatchObject({ activities: 2, tasksTodo: 0, tasksStarted: 0, tasksCompleted: 0 });
   });
 
   it('stops counting tasks and comments once they are deleted, but keeps the actions', async () => {
@@ -157,11 +161,11 @@ describe('AnalyticsService with PostgreSQL', () => {
       log(orgId, 'task.moved', noon, { entityId: task, details: { from: 'TODO', to: 'DONE' } }),
       log(orgId, 'comment.created', noon),
     ]);
-    expect((await report(orgId, march)).totals).toEqual({ activities: 3, tasksCreated: 1, tasksStarted: 0, tasksCompleted: 1, commentsCreated: 1 });
+    expect((await report(orgId, march)).totals).toEqual({ activities: 3, tasksCreated: 1, tasksTodo: 0, tasksStarted: 0, tasksCompleted: 1, commentsCreated: 1 });
 
     await prisma.task.deleteMany({ where: { project: { orgId } } });
 
-    expect((await report(orgId, march)).totals).toEqual({ activities: 3, tasksCreated: 0, tasksStarted: 0, tasksCompleted: 0, commentsCreated: 0 });
+    expect((await report(orgId, march)).totals).toEqual({ activities: 3, tasksCreated: 0, tasksTodo: 0, tasksStarted: 0, tasksCompleted: 0, commentsCreated: 0 });
   });
 
   it('returns every day of the period oldest first, with zeros for the days without activity', async () => {
@@ -183,7 +187,7 @@ describe('AnalyticsService with PostgreSQL', () => {
       ['2026-03-12', 1],
       ['2026-03-13', 0],
     ]);
-    expect(result.byDay[0]).toEqual({ date: '2026-03-09', activities: 0, tasksCreated: 0, tasksStarted: 0, tasksCompleted: 0, commentsCreated: 0 });
+    expect(result.byDay[0]).toEqual({ date: '2026-03-09', activities: 0, tasksCreated: 0, tasksTodo: 0, tasksStarted: 0, tasksCompleted: 0, commentsCreated: 0 });
     expect(result.totals.activities).toBe(3);
   });
 
@@ -260,18 +264,22 @@ describe('AnalyticsService with PostgreSQL', () => {
     const [mine, theirs] = [newOrg(), newOrg()];
     const worker = await makeUser('two-orgs');
     const noon = '2026-03-10T12:00:00.000Z';
-    await seed([
-      log(mine, 'task.created', noon, { userId: worker.id }),
-      log(theirs, 'task.created', noon, { userId: worker.id }),
-      log(theirs, 'task.created', noon, { userId: worker.id }),
-      moved(theirs, 'TODO', 'DONE', noon, worker.id),
-    ]);
+    const [here, there, done] = [randomUUID(), randomUUID(), randomUUID()];
+    await seed(
+      [
+        log(mine, 'task.created', noon, { userId: worker.id, entityId: here }),
+        log(theirs, 'task.created', noon, { userId: worker.id, entityId: there }),
+        log(theirs, 'task.created', noon, { userId: worker.id }),
+        log(theirs, 'task.moved', noon, { userId: worker.id, entityId: done, details: { from: 'TODO', to: 'DONE' } }),
+      ],
+      { [here]: worker.id, [there]: worker.id, [done]: worker.id },
+    );
 
     const result = await report(mine, march);
 
-    expect(result.totals).toEqual({ activities: 1, tasksCreated: 1, tasksStarted: 0, tasksCompleted: 0, commentsCreated: 0 });
+    expect(result.totals).toEqual({ activities: 1, tasksCreated: 1, tasksTodo: 1, tasksStarted: 0, tasksCompleted: 0, commentsCreated: 0 });
     expect(result.byUser).toHaveLength(1);
-    expect(result.byUser[0]).toMatchObject({ userId: worker.id, activities: 1 });
+    expect(result.byUser[0]).toMatchObject({ userId: worker.id, activities: 1, tasksTodo: 1, tasksCompleted: 0 });
   });
 
   it('groups the actions by person, most active first, and keeps the actions of a deleted account in one bucket', async () => {
@@ -286,15 +294,44 @@ describe('AnalyticsService with PostgreSQL', () => {
       log(orgId, 'comment.created', noon),
       log(orgId, 'task.created', noon, { userId: quiet.id }),
     ]);
+    const none = { tasksTodo: 0, tasksStarted: 0, tasksCompleted: 0 };
 
     const result = await report(orgId, march);
 
     expect(result.byUser).toEqual([
-      { userId: busy.id, displayName: 'User busy', activities: 3, tasksCreated: 1, tasksStarted: 0, tasksCompleted: 1, commentsCreated: 1 },
-      { userId: null, displayName: null, activities: 2, tasksCreated: 1, tasksStarted: 0, tasksCompleted: 0, commentsCreated: 1 },
-      { userId: quiet.id, displayName: 'User quiet', activities: 1, tasksCreated: 1, tasksStarted: 0, tasksCompleted: 0, commentsCreated: 0 },
+      { userId: busy.id, displayName: 'User busy', activities: 3, tasksCreated: 1, ...none, commentsCreated: 1 },
+      { userId: null, displayName: null, activities: 2, tasksCreated: 1, ...none, commentsCreated: 1 },
+      { userId: quiet.id, displayName: 'User quiet', activities: 1, tasksCreated: 1, ...none, commentsCreated: 0 },
     ]);
     expect(result.totals.activities).toBe(6);
+    expect(result.unassigned).toEqual({ tasksTodo: 3, tasksStarted: 0, tasksCompleted: 1 });
+  });
+
+  it('credits the columns to whoever the task is assigned to, not to who created or moved it', async () => {
+    const orgId = newOrg();
+    const [mover, owner] = await Promise.all([makeUser('mover'), makeUser('owner')]);
+    const noon = '2026-03-10T12:00:00.000Z';
+    const [todo, started, done, free] = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+    const move = (entityId: string, to: string) =>
+      log(orgId, 'task.moved', noon, { userId: mover.id, entityId, details: { from: 'TODO', to } });
+    await seed(
+      [
+        log(orgId, 'task.created', noon, { userId: mover.id, entityId: todo }),
+        move(started, 'IN_PROGRESS'),
+        move(done, 'DONE'),
+        move(free, 'DONE'),
+      ],
+      { [todo]: owner.id, [started]: owner.id, [done]: owner.id },
+    );
+
+    const result = await report(orgId, march);
+
+    expect(result.byUser).toEqual([
+      { userId: mover.id, displayName: 'User mover', activities: 4, tasksCreated: 1, tasksTodo: 0, tasksStarted: 0, tasksCompleted: 0, commentsCreated: 0 },
+      { userId: owner.id, displayName: 'User owner', activities: 0, tasksCreated: 0, tasksTodo: 1, tasksStarted: 1, tasksCompleted: 1, commentsCreated: 0 },
+    ]);
+    expect(result.unassigned).toEqual({ tasksTodo: 0, tasksStarted: 0, tasksCompleted: 1 });
+    expect(result.totals).toMatchObject({ activities: 4, tasksTodo: 1, tasksStarted: 1, tasksCompleted: 2 });
   });
 
   it('returns plain numbers that survive JSON', async () => {

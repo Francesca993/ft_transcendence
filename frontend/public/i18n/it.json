@@ -409,6 +409,7 @@
     "totals": {
       "activities": "Azioni",
       "tasksCreated": "Task creati",
+      "tasksTodo": "Task da fare",
       "tasksStarted": "Task in corso",
       "tasksCompleted": "Task completati",
       "commentsCreated": "Commenti"
@@ -417,20 +418,23 @@
       "title": "Andamento dei task",
       "daily": "Un punto per giorno.",
       "weekly": "Un punto per settimana, la prima e l'ultima possono essere parziali.",
-      "countsMean": "Contano solo i task che esistono ancora, una volta ciascuno. In corso e completati sono quelli spostati in «{{progress}}» e in «{{done}}» e ancora lì, alla data dello spostamento.",
+      "countsMean": "Contano solo i task che esistono ancora, una volta ciascuno. Da fare sono quelli in «{{todo}}», in corso e completati quelli spostati in «{{progress}}» e in «{{done}}» e ancora lì, alla data in cui ci sono arrivati.",
       "hint": "Grafico dei task. Le frecce scorrono i valori.",
       "series": "Linee da mostrare",
       "table": "Mostra i dati in tabella",
       "month": "Mese",
       "quietDays": "I giorni senza task non sono elencati.",
       "created": "Creati",
+      "todo": "Da fare",
       "started": "In corso",
       "completed": "Completati"
     },
     "people": {
       "title": "Per persona",
       "person": "Persona",
-      "deleted": "Account eliminato"
+      "deleted": "Account eliminato",
+      "unassigned": "Non assegnati",
+      "countsMean": "Task creati, commenti e azioni sono di chi li ha fatti. Da fare, in corso e completati sono di chi ha il task assegnato ora: riassegnarlo cambia anche i periodi passati."
     }
   },
   "notFound": {

@@ -3,7 +3,7 @@ import { DailyActivity } from './analytics-api';
 // beyond this many days one point per day is unreadable, so the days are summed by week
 export const DAILY_LIMIT = 92;
 
-export const SERIES = ['created', 'started', 'completed'] as const;
+export const SERIES = ['created', 'todo', 'started', 'completed'] as const;
 export type Series = (typeof SERIES)[number];
 export type Counts = Record<Series, number>;
 
@@ -14,6 +14,7 @@ export interface Point extends Counts {
 
 const countsOf = (day: DailyActivity): Counts => ({
   created: day.tasksCreated,
+  todo: day.tasksTodo,
   started: day.tasksStarted,
   completed: day.tasksCompleted,
 });
@@ -55,7 +56,7 @@ export function toMonths(days: DailyActivity[]): Month[] {
     const key = day.date.slice(0, 7);
     let month = months.at(-1);
     if (month?.key !== key) {
-      month = { key, created: 0, started: 0, completed: 0, days: [] };
+      month = { key, created: 0, todo: 0, started: 0, completed: 0, days: [] };
       months.push(month);
     }
     const counts = countsOf(day);

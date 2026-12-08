@@ -409,6 +409,7 @@
     "totals": {
       "activities": "Actions",
       "tasksCreated": "Tasks created",
+      "tasksTodo": "Tasks to do",
       "tasksStarted": "Tasks in progress",
       "tasksCompleted": "Tasks completed",
       "commentsCreated": "Comments"
@@ -417,20 +418,23 @@
       "title": "Tasks over time",
       "daily": "One point per day.",
       "weekly": "One point per week, the first and the last may be partial.",
-      "countsMean": "Only tasks that still exist count, once each. In progress and completed are those moved to “{{progress}}” and “{{done}}” and still there, on the date of the move.",
+      "countsMean": "Only tasks that still exist count, once each. To do are those in “{{todo}}”, in progress and completed those moved to “{{progress}}” and “{{done}}” and still there, on the date they got there.",
       "hint": "Task chart. Use the arrow keys to read the values.",
       "series": "Lines to show",
       "table": "Show the data as a table",
       "month": "Month",
       "quietDays": "Days without tasks are not listed.",
       "created": "Created",
+      "todo": "To do",
       "started": "In progress",
       "completed": "Completed"
     },
     "people": {
       "title": "By person",
       "person": "Person",
-      "deleted": "Deleted account"
+      "deleted": "Deleted account",
+      "unassigned": "Unassigned",
+      "countsMean": "Tasks created, comments and actions count for whoever made them. To do, in progress and completed count for the current assignee, so reassigning a task changes past periods too."
     }
   },
   "notFound": {

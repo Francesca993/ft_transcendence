@@ -92,6 +92,7 @@
                 'analytics.chart.countsMean'
                   | transloco
                     : {
+                        todo: ('board.columns.TODO' | transloco),
                         progress: ('board.columns.IN_PROGRESS' | transloco),
                         done: ('board.columns.DONE' | transloco),
                       }
@@ -105,6 +106,7 @@
         <mat-card appearance="outlined">
           <mat-card-content>
             <h2>{{ 'analytics.people.title' | transloco }}</h2>
+            <p class="muted">{{ 'analytics.people.countsMean' | transloco }}</p>
             <div class="scroll">
               <table>
                 <thead>
@@ -122,12 +124,10 @@
                   </tr>
                 </thead>
                 <tbody>
-                  @for (person of data.byUser; track person.userId) {
+                  @for (row of people(); track row.id) {
                     <tr>
                       <th scope="row">
-                        <span class="name">{{
-                          person.displayName ?? ('analytics.people.deleted' | transloco)
-                        }}</span>
+                        <span class="name">{{ row.name ?? (row.fallback | transloco) }}</span>
                       </th>
                       @for (measure of measures; track measure.field) {
                         <td>
@@ -136,15 +136,15 @@
                               <span
                                 class="bar"
                                 [class]="measure.series"
-                                [style.width.%]="(person[measure.field] / peak()) * 100"
+                                [style.width.%]="((row.counts[measure.field] ?? 0) / peak()) * 100"
                               ></span>
                             </span>
-                            <span class="value">{{ number().format(person[measure.field]) }}</span>
+                            <span class="value">{{ format(row.counts[measure.field]) }}</span>
                           </span>
                         </td>
                       }
-                      <td class="count">{{ number().format(person.commentsCreated) }}</td>
-                      <td class="count">{{ number().format(person.activities) }}</td>
+                      <td class="count">{{ format(row.counts.commentsCreated) }}</td>
+                      <td class="count">{{ format(row.counts.activities) }}</td>
                     </tr>
                   }
                 </tbody>

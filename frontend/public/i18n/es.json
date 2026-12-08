@@ -409,6 +409,7 @@
     "totals": {
       "activities": "Acciones",
       "tasksCreated": "Tareas creadas",
+      "tasksTodo": "Tareas por hacer",
       "tasksStarted": "Tareas en curso",
       "tasksCompleted": "Tareas completadas",
       "commentsCreated": "Comentarios"
@@ -417,20 +418,23 @@
       "title": "Evolución de las tareas",
       "daily": "Un punto por día.",
       "weekly": "Un punto por semana, la primera y la última pueden ser parciales.",
-      "countsMean": "Solo cuentan las tareas que aún existen, una vez cada una. En curso y completadas son las movidas a «{{progress}}» y «{{done}}» que siguen allí, en la fecha del movimiento.",
+      "countsMean": "Solo cuentan las tareas que aún existen, una vez cada una. Por hacer son las que están en «{{todo}}», en curso y completadas las movidas a «{{progress}}» y «{{done}}» que siguen allí, en la fecha en que llegaron.",
       "hint": "Gráfico de tareas. Las flechas recorren los valores.",
       "series": "Líneas visibles",
       "table": "Mostrar los datos en una tabla",
       "month": "Mes",
       "quietDays": "Los días sin tareas no aparecen.",
       "created": "Creadas",
+      "todo": "Por hacer",
       "started": "En curso",
       "completed": "Completadas"
     },
     "people": {
       "title": "Por persona",
       "person": "Persona",
-      "deleted": "Cuenta eliminada"
+      "deleted": "Cuenta eliminada",
+      "unassigned": "Sin asignar",
+      "countsMean": "Las tareas creadas, los comentarios y las acciones cuentan para quien los hizo. Por hacer, en curso y completadas cuentan para quien tiene la tarea asignada ahora: reasignarla cambia también los periodos pasados."
     }
   },
   "notFound": {

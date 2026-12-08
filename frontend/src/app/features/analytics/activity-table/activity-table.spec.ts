@@ -8,10 +8,12 @@ const day = (
   tasksCreated: number,
   tasksCompleted: number,
   tasksStarted = 0,
+  tasksTodo = 0,
 ): DailyActivity => ({
   date,
   activities: tasksCreated + tasksCompleted,
   tasksCreated,
+  tasksTodo,
   tasksStarted,
   tasksCompleted,
   commentsCreated: 0,
@@ -21,7 +23,7 @@ const DAYS = [
   day('2026-10-05', 0, 0),
   day('2026-11-29', 2, 0),
   day('2026-11-30', 1, 1),
-  day('2026-12-01', 3, 1, 2),
+  day('2026-12-01', 3, 1, 2, 4),
   day('2026-12-02', 0, 0),
 ];
 
@@ -59,10 +61,10 @@ describe('ActivityTable', () => {
 
   it('shows the months newest first, with only the latest one open', () => {
     expect(rows()).toEqual([
-      ['December 2026', '3', '2', '1'],
-      ['Tue, Dec 1', '3', '2', '1'],
-      ['November 2026', '3', '0', '1'],
-      ['October 2026', '0', '0', '0'],
+      ['December 2026', '3', '4', '2', '1'],
+      ['Tue, Dec 1', '3', '4', '2', '1'],
+      ['November 2026', '3', '0', '0', '1'],
+      ['October 2026', '0', '0', '0', '0'],
     ]);
   });
 
@@ -73,11 +75,11 @@ describe('ActivityTable', () => {
     await toggle(0);
 
     expect(rows()).toEqual([
-      ['December 2026', '3', '2', '1'],
-      ['November 2026', '3', '0', '1'],
-      ['Mon, Nov 30', '1', '0', '1'],
-      ['Sun, Nov 29', '2', '0', '0'],
-      ['October 2026', '0', '0', '0'],
+      ['December 2026', '3', '4', '2', '1'],
+      ['November 2026', '3', '0', '0', '1'],
+      ['Mon, Nov 30', '1', '0', '0', '1'],
+      ['Sun, Nov 29', '2', '0', '0', '0'],
+      ['October 2026', '0', '0', '0', '0'],
     ]);
   });
 
@@ -88,6 +90,6 @@ describe('ActivityTable', () => {
     await fixture.whenStable();
 
     expect(el.querySelectorAll('button[aria-expanded="true"]')).toHaveLength(2);
-    expect(rows()[1]).toEqual(['Thu, Dec 3', '1', '0', '0']);
+    expect(rows()[1]).toEqual(['Thu, Dec 3', '1', '0', '0', '0']);
   });
 });

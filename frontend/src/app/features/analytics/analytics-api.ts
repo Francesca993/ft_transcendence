@@ -2,11 +2,15 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
-export interface ActivityCounts {
-  activities: number;
-  tasksCreated: number;
+export interface TaskStateCounts {
+  tasksTodo: number;
   tasksStarted: number;
   tasksCompleted: number;
+}
+
+export interface ActivityCounts extends TaskStateCounts {
+  activities: number;
+  tasksCreated: number;
   commentsCreated: number;
 }
 
@@ -27,6 +31,7 @@ export interface ActivityReport {
   totals: ActivityCounts;
   byDay: DailyActivity[];
   byUser: UserActivity[];
+  unassigned: TaskStateCounts;
 }
 
 export interface ActivityQuery {

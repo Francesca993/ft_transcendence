@@ -3,10 +3,17 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Point } from '../chart-data';
 import { ActivityChart } from './activity-chart';
 
-const point = (first: string, created: number, completed: number, started = 0): Point => ({
+const point = (
+  first: string,
+  created: number,
+  completed: number,
+  started = 0,
+  todo = 0,
+): Point => ({
   first,
   last: first,
   created,
+  todo,
   started,
   completed,
 });
@@ -45,24 +52,25 @@ describe('ActivityChart', () => {
   const highestTick = () =>
     [...el.querySelectorAll('.tick:not(.x-tick)')].at(-1)!.textContent!.trim();
 
-  async function toggle(series: 'created' | 'started' | 'completed'): Promise<void> {
-    const index = ['created', 'started', 'completed'].indexOf(series);
+  async function toggle(series: 'created' | 'todo' | 'started' | 'completed'): Promise<void> {
+    const index = ['created', 'todo', 'started', 'completed'].indexOf(series);
     el.querySelectorAll<HTMLButtonElement>('mat-chip-option button')[index].click();
     await fixture.whenStable();
   }
 
-  it('draws the three series, and only the chosen ones on a scale of their own', async () => {
+  it('draws the four series, and only the chosen ones on a scale of their own', async () => {
     await draw([point('2026-12-01', 40, 1, 2), point('2026-12-02', 0, 2, 3)]);
-    expect(drawn()).toEqual(['created', 'started', 'completed']);
+    expect(drawn()).toEqual(['created', 'todo', 'started', 'completed']);
     expect(highestTick()).toBe('40');
 
     await toggle('created');
-    expect(drawn()).toEqual(['started', 'completed']);
+    expect(drawn()).toEqual(['todo', 'started', 'completed']);
     expect(highestTick()).toBe('3');
     await press('Home');
     expect(tooltip()).toContain('2 analytics.chart.started 1 analytics.chart.completed');
     expect(tooltip()).not.toContain('analytics.chart.created');
 
+    await toggle('todo');
     await toggle('started');
     await toggle('completed');
     expect(drawn()).toEqual([]);
@@ -79,7 +87,7 @@ describe('ActivityChart', () => {
     await press('ArrowLeft');
     expect(tooltip()).toContain('Dec 1');
     expect(tooltip()).toContain(
-      '3 analytics.chart.created 0 analytics.chart.started 1 analytics.chart.completed',
+      '3 analytics.chart.created 0 analytics.chart.todo 0 analytics.chart.started 1 analytics.chart.completed',
     );
     await press('ArrowLeft');
     expect(tooltip()).toContain('Dec 1');
@@ -102,9 +110,10 @@ describe('ActivityChart', () => {
   it('names the lines at their end, leaving out those that would touch', async () => {
     const names = () =>
       [...el.querySelectorAll('.end-label')].map((label) => label.textContent!.trim());
-    await draw([point('2026-12-01', 0, 0), point('2026-12-02', 8, 0, 4)]);
+    await draw([point('2026-12-01', 0, 0), point('2026-12-02', 12, 0, 8, 4)]);
     expect(names()).toEqual([
       'analytics.chart.created',
+      'analytics.chart.todo',
       'analytics.chart.started',
       'analytics.chart.completed',
     ]);

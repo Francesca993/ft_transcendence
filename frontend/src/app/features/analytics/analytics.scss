@@ -104,10 +104,14 @@ table {
 
 th,
 td {
-  padding: 8px 4px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--mat-sys-outline-variant);
   text-align: left;
   font-weight: 400;
+}
+
+tr > * + * {
+  border-left: 1px solid var(--mat-sys-outline-variant);
 }
 
 thead th {
@@ -150,6 +154,10 @@ tbody th {
 
 .bar.created {
   background: var(--created);
+}
+
+.bar.todo {
+  background: var(--todo);
 }
 
 .bar.started {

@@ -31,7 +31,7 @@ import { activeLang } from '../../core/i18n/language';
 import { Realtime } from '../../core/realtime/realtime';
 import { ActivityChart } from './activity-chart/activity-chart';
 import { ActivityTable } from './activity-table/activity-table';
-import { ActivityReport, AnalyticsApi } from './analytics-api';
+import { ActivityCounts, ActivityReport, AnalyticsApi } from './analytics-api';
 import { toPoints } from './chart-data';
 import {
   isValidRange,
@@ -48,11 +48,19 @@ import {
 
 const MEASURES = [
   { series: 'created', field: 'tasksCreated' },
+  { series: 'todo', field: 'tasksTodo' },
   { series: 'started', field: 'tasksStarted' },
   { series: 'completed', field: 'tasksCompleted' },
 ] as const;
 
 export const REFRESH_MS = 1000;
+
+interface PersonRow {
+  id: string;
+  name: string | null;
+  fallback: string;
+  counts: Partial<ActivityCounts>;
+}
 
 @Component({
   selector: 'app-analytics',
@@ -88,6 +96,7 @@ export class Analytics {
   protected readonly totals = [
     'activities',
     'tasksCreated',
+    'tasksTodo',
     'tasksStarted',
     'tasksCompleted',
     'commentsCreated',
@@ -110,11 +119,9 @@ export class Analytics {
 
   protected readonly number = computed(() => new Intl.NumberFormat(this.lang()));
   protected readonly points = computed(() => toPoints(this.report()?.byDay ?? []));
+  protected readonly people = computed(() => personRows(this.report()));
   protected readonly peak = computed(() =>
-    Math.max(
-      1,
-      ...(this.report()?.byUser ?? []).flatMap((user) => MEASURES.map((m) => user[m.field])),
-    ),
+    Math.max(1, ...this.people().flatMap((row) => MEASURES.map((m) => row.counts[m.field] ?? 0))),
   );
 
   constructor() {
@@ -128,6 +135,10 @@ export class Analytics {
         this.report.set(report);
         this.errorKey.set(null);
       });
+  }
+
+  protected format(count: number | undefined): string {
+    return count === undefined ? '–' : this.number().format(count);
   }
 
   protected choosePreset(preset: Preset): void {
@@ -210,6 +221,25 @@ export class Analytics {
       this.range.setValue({ first: period.first, last: period.last }, { emitEvent: false });
     }
   }
+}
+
+function personRows(report: ActivityReport | null): PersonRow[] {
+  if (!report) return [];
+  const rows: PersonRow[] = report.byUser.map((person) => ({
+    id: person.userId ?? 'deleted',
+    name: person.displayName,
+    fallback: 'analytics.people.deleted',
+    counts: person,
+  }));
+  if (Object.values(report.unassigned).some((count) => count > 0)) {
+    rows.push({
+      id: 'unassigned',
+      name: null,
+      fallback: 'analytics.people.unassigned',
+      counts: report.unassigned,
+    });
+  }
+  return rows;
 }
 
 function sameDay(a: Date, b: Date): boolean {

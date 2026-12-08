@@ -3594,22 +3594,26 @@
           "tasksCreated": {
             "type": "number"
           },
+          "commentsCreated": {
+            "type": "number"
+          },
+          "tasksTodo": {
+            "type": "number"
+          },
           "tasksStarted": {
             "type": "number"
           },
           "tasksCompleted": {
-            "type": "number"
-          },
-          "commentsCreated": {
             "type": "number"
           }
         },
         "required": [
           "activities",
           "tasksCreated",
+          "commentsCreated",
+          "tasksTodo",
           "tasksStarted",
-          "tasksCompleted",
-          "commentsCreated"
+          "tasksCompleted"
         ]
       },
       "DailyActivityDto": {
@@ -3621,13 +3625,16 @@
           "tasksCreated": {
             "type": "number"
           },
+          "commentsCreated": {
+            "type": "number"
+          },
+          "tasksTodo": {
+            "type": "number"
+          },
           "tasksStarted": {
             "type": "number"
           },
           "tasksCompleted": {
-            "type": "number"
-          },
-          "commentsCreated": {
             "type": "number"
           },
           "date": {
@@ -3637,9 +3644,10 @@
         "required": [
           "activities",
           "tasksCreated",
+          "commentsCreated",
+          "tasksTodo",
           "tasksStarted",
           "tasksCompleted",
-          "commentsCreated",
           "date"
         ]
       },
@@ -3652,13 +3660,16 @@
           "tasksCreated": {
             "type": "number"
           },
+          "commentsCreated": {
+            "type": "number"
+          },
+          "tasksTodo": {
+            "type": "number"
+          },
           "tasksStarted": {
             "type": "number"
           },
           "tasksCompleted": {
-            "type": "number"
-          },
-          "commentsCreated": {
             "type": "number"
           },
           "userId": {
@@ -3673,11 +3684,31 @@
         "required": [
           "activities",
           "tasksCreated",
+          "commentsCreated",
+          "tasksTodo",
           "tasksStarted",
           "tasksCompleted",
-          "commentsCreated",
           "userId",
           "displayName"
+        ]
+      },
+      "TaskStateCountsDto": {
+        "type": "object",
+        "properties": {
+          "tasksTodo": {
+            "type": "number"
+          },
+          "tasksStarted": {
+            "type": "number"
+          },
+          "tasksCompleted": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "tasksTodo",
+          "tasksStarted",
+          "tasksCompleted"
         ]
       },
       "ActivityReportDto": {
@@ -3708,6 +3739,9 @@
             "items": {
               "$ref": "#/components/schemas/UserActivityDto"
             }
+          },
+          "unassigned": {
+            "$ref": "#/components/schemas/TaskStateCountsDto"
           }
         },
         "required": [
@@ -3716,7 +3750,8 @@
           "timeZone",
           "totals",
           "byDay",
-          "byUser"
+          "byUser",
+          "unassigned"
         ]
       },
       "ExportedTaskDto": {

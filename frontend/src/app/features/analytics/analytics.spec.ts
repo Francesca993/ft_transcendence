@@ -32,6 +32,7 @@ function report(activities: number): ActivityReport {
   const counts = {
     activities,
     tasksCreated: 2,
+    tasksTodo: 4,
     tasksStarted: 3,
     tasksCompleted: 1,
     commentsCreated: 0,
@@ -46,6 +47,7 @@ function report(activities: number): ActivityReport {
       { userId: 'u1', displayName: 'Ada', ...counts },
       { userId: null, displayName: null, ...counts, tasksCreated: 4 },
     ],
+    unassigned: { tasksTodo: 0, tasksStarted: 0, tasksCompleted: 0 },
   };
 }
 
@@ -124,14 +126,32 @@ describe('Analytics', () => {
     await open();
     await answer();
 
-    expect(totals()).toEqual(['9', '2', '3', '1', '0']);
+    expect(totals()).toEqual(['9', '2', '4', '3', '1', '0']);
     const people = [...el.querySelectorAll('.scroll tbody th')].map((th) => th.textContent?.trim());
     expect(people).toEqual(['Ada', 'analytics.people.deleted']);
     const bars = (series: string) =>
       [...el.querySelectorAll<HTMLElement>(`.bar.${series}`)].map((bar) => bar.style.width);
     expect(bars('created')).toEqual(['50%', '100%']);
+    expect(bars('todo')).toEqual(['100%', '100%']);
     expect(bars('started')).toEqual(['75%', '75%']);
     expect(bars('completed')).toEqual(['25%', '25%']);
+  });
+
+  it('adds a row for the unassigned tasks, without the columns that belong to an author', async () => {
+    await open();
+    await stable();
+    request().flush({
+      ...report(9),
+      unassigned: { tasksTodo: 8, tasksStarted: 0, tasksCompleted: 2 },
+    });
+    await stable();
+
+    const rows = [...el.querySelectorAll('.scroll tbody tr')];
+    const cells = [...rows[2]!.children].map((cell) => cell.textContent?.trim());
+    expect(rows).toHaveLength(3);
+    expect(cells).toEqual(['analytics.people.unassigned', '–', '8', '0', '2', '–', '–']);
+    expect(rows[2]!.querySelector<HTMLElement>('.bar.todo')!.style.width).toBe('100%');
+    expect(rows[0]!.querySelector<HTMLElement>('.bar.todo')!.style.width).toBe('50%');
   });
 
   it('says that there is nothing instead of drawing an empty chart', async () => {

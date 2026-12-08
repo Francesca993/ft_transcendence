@@ -1,12 +1,13 @@
 import { DailyActivity } from './analytics-api';
 import { DAILY_LIMIT, ticks, toMonths, toPoints } from './chart-data';
 
-// Consecutive days from Thursday 1 January 2026, one task created, three started and two completed on each.
+// Consecutive days from Thursday 1 January 2026, one task created, four to do, three started and two completed on each.
 function days(count: number): DailyActivity[] {
   return Array.from({ length: count }, (_, i) => ({
     date: new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10),
     activities: 3,
     tasksCreated: 1,
+    tasksTodo: 4,
     tasksStarted: 3,
     tasksCompleted: 2,
     commentsCreated: 0,
@@ -22,6 +23,7 @@ describe('chart data', () => {
       first: '2026-01-01',
       last: '2026-01-01',
       created: 1,
+      todo: 4,
       started: 3,
       completed: 2,
     });
@@ -34,6 +36,7 @@ describe('chart data', () => {
       first: '2026-01-01',
       last: '2026-01-04',
       created: 4,
+      todo: 16,
       started: 12,
       completed: 8,
     });
@@ -41,6 +44,7 @@ describe('chart data', () => {
       first: '2026-01-05',
       last: '2026-01-11',
       created: 7,
+      todo: 28,
       started: 21,
       completed: 14,
     });
@@ -49,17 +53,17 @@ describe('chart data', () => {
   });
 
   it('groups the days by month, newest first, with totals that include every day', () => {
-    const quiet = { tasksCreated: 0, tasksStarted: 0, tasksCompleted: 0 };
-    const onlyStarted = { tasksCreated: 0, tasksCompleted: 0 };
+    const quiet = { tasksCreated: 0, tasksTodo: 0, tasksStarted: 0, tasksCompleted: 0 };
+    const onlyStarted = { tasksCreated: 0, tasksTodo: 0, tasksCompleted: 0 };
     const all = days(40).map((day) => {
       if (day.date === '2026-02-02') return { ...day, ...quiet };
       return day.date === '2026-02-03' ? { ...day, ...onlyStarted } : day;
     });
     const months = toMonths(all);
 
-    expect(months.map((m) => [m.key, m.created, m.started, m.completed])).toEqual([
-      ['2026-02', 7, 24, 14],
-      ['2026-01', 31, 93, 62],
+    expect(months.map((m) => [m.key, m.created, m.todo, m.started, m.completed])).toEqual([
+      ['2026-02', 7, 28, 24, 14],
+      ['2026-01', 31, 124, 93, 62],
     ]);
     expect(months[0].days.map((d) => d.date).slice(0, 2)).toEqual(['2026-02-09', '2026-02-08']);
     expect(months[0].days).toHaveLength(8);
