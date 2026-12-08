@@ -3594,6 +3594,9 @@
           "tasksCreated": {
             "type": "number"
           },
+          "tasksStarted": {
+            "type": "number"
+          },
           "tasksCompleted": {
             "type": "number"
           },
@@ -3604,6 +3607,7 @@
         "required": [
           "activities",
           "tasksCreated",
+          "tasksStarted",
           "tasksCompleted",
           "commentsCreated"
         ]
@@ -3615,6 +3619,9 @@
             "type": "number"
           },
           "tasksCreated": {
+            "type": "number"
+          },
+          "tasksStarted": {
             "type": "number"
           },
           "tasksCompleted": {
@@ -3630,6 +3637,7 @@
         "required": [
           "activities",
           "tasksCreated",
+          "tasksStarted",
           "tasksCompleted",
           "commentsCreated",
           "date"
@@ -3642,6 +3650,9 @@
             "type": "number"
           },
           "tasksCreated": {
+            "type": "number"
+          },
+          "tasksStarted": {
             "type": "number"
           },
           "tasksCompleted": {
@@ -3662,6 +3673,7 @@
         "required": [
           "activities",
           "tasksCreated",
+          "tasksStarted",
           "tasksCompleted",
           "commentsCreated",
           "userId",

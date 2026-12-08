@@ -19,12 +19,41 @@ describe('AnalyticsService with PostgreSQL', () => {
   };
   const makeUser = (suffix: string) =>
     prisma.user.create({ data: { email: `${prefix}-${suffix}@example.com`, displayName: `User ${suffix}` } });
-  const log = (orgId: string, event: string, when: string, extra: Partial<Prisma.ActivityLogUncheckedCreateInput> = {}) => {
+  const log = (orgId: string, event: string, when: string, extra: { userId?: string; entityId?: string; details?: Prisma.InputJsonObject } = {}) => {
     const [entityType, action] = event.split('.') as [string, string];
     return { orgId, entityType, action, entityId: randomUUID(), createdAt: new Date(when), ...extra };
   };
   const moved = (orgId: string, from: string, to: string, when: string, userId?: string) =>
     log(orgId, 'task.moved', when, { details: { from, to }, userId });
+  const projects = new Map<string, string>();
+  const projectOf = async (orgId: string) => {
+    let id = projects.get(orgId);
+    if (!id) {
+      const org = await prisma.organization.create({
+        data: { id: orgId, name: prefix, projects: { create: { name: 'Project' } } },
+        include: { projects: true },
+      });
+      id = org.projects[0]!.id;
+      projects.set(orgId, id);
+    }
+    return id;
+  };
+  const seed = async (rows: ReturnType<typeof log>[]) => {
+    const tasks = new Map<string, { orgId: string; status: string }>();
+    for (const row of [...rows].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())) {
+      if (row.entityType !== 'task') continue;
+      const to = (row.details as { to?: string } | undefined)?.to;
+      tasks.set(row.entityId, { orgId: row.orgId, status: to ?? tasks.get(row.entityId)?.status ?? 'TODO' });
+    }
+    for (const [id, { orgId, status }] of tasks) {
+      await prisma.task.create({ data: { id, projectId: await projectOf(orgId), title: 'Task', position: 0, status: status as 'TODO' } });
+    }
+    for (const row of rows.filter(({ entityType, action }) => entityType === 'comment' && action === 'created')) {
+      const task = await prisma.task.create({ data: { projectId: await projectOf(row.orgId), title: 'Commented', position: 0 } });
+      await prisma.comment.create({ data: { id: row.entityId, taskId: task.id, text: 'text' } });
+    }
+    await prisma.activityLog.createMany({ data: rows });
+  };
   const report = (orgId: string, query: Partial<ActivityReportQueryDto> = {}) =>
     service.activityReport(orgId, Object.assign(new ActivityReportQueryDto(), query));
   const activeDays = (result: Awaited<ReturnType<typeof report>>) =>
@@ -54,33 +83,85 @@ describe('AnalyticsService with PostgreSQL', () => {
     if (!prisma) return;
     try {
       await prisma.activityLog.deleteMany({ where: { orgId: { in: orgIds } } });
+      await prisma.organization.deleteMany({ where: { id: { in: orgIds } } });
       await prisma.user.deleteMany({ where: { email: { startsWith: prefix } } });
     } finally {
       await prisma.$disconnect();
     }
   });
 
-  it('counts created tasks, tasks moved into DONE from another column, comments and every action', async () => {
+  it('counts created tasks, comments and every action', async () => {
     const orgId = newOrg();
     const noon = '2026-03-10T12:00:00.000Z';
-    await prisma.activityLog.createMany({
-      data: [
-        log(orgId, 'task.created', noon),
-        log(orgId, 'task.created', noon),
-        moved(orgId, 'TODO', 'IN_PROGRESS', noon),
-        moved(orgId, 'IN_PROGRESS', 'DONE', noon), // closed
-        moved(orgId, 'TODO', 'DONE', noon), // closed
-        moved(orgId, 'DONE', 'DONE', noon), // reorder inside DONE, not a closing
-        moved(orgId, 'DONE', 'TODO', noon), // reopened
-        log(orgId, 'comment.created', noon),
-        log(orgId, 'comment.deleted', noon),
-        log(orgId, 'project.created', noon),
-      ],
-    });
+    await seed([
+      log(orgId, 'task.created', noon),
+      log(orgId, 'task.created', noon),
+      log(orgId, 'comment.created', noon),
+      log(orgId, 'comment.deleted', noon),
+      log(orgId, 'project.created', noon),
+    ]);
 
     const result = await report(orgId, march);
 
-    expect(result.totals).toEqual({ activities: 10, tasksCreated: 2, tasksCompleted: 2, commentsCreated: 1 });
+    expect(result.totals).toEqual({ activities: 5, tasksCreated: 2, tasksStarted: 0, tasksCompleted: 0, commentsCreated: 1 });
+  });
+
+  it('counts a task once, in the column it is in now, on the day of its latest arrival', async () => {
+    const orgId = newOrg();
+    const at = (day: number, hour = 12) => `2026-03-${String(day).padStart(2, '0')}T${hour}:00:00.000Z`;
+    const move = (entityId: string, from: string, to: string, when: string) =>
+      log(orgId, 'task.moved', when, { entityId, details: { from, to } });
+    const [bounced, started, reopened, early, redone] = Array.from({ length: 5 }, () => randomUUID());
+    await seed([
+      move(bounced!, 'TODO', 'IN_PROGRESS', at(10)),
+      move(bounced!, 'IN_PROGRESS', 'DONE', at(10, 13)),
+      move(bounced!, 'DONE', 'IN_PROGRESS', at(10, 14)),
+      move(bounced!, 'IN_PROGRESS', 'DONE', at(11)),
+      move(bounced!, 'DONE', 'DONE', at(12)), // reordered inside DONE
+      move(started!, 'TODO', 'IN_PROGRESS', at(12)),
+      move(reopened!, 'TODO', 'DONE', at(10)),
+      move(reopened!, 'DONE', 'TODO', at(11)),
+      move(early!, 'TODO', 'DONE', at(2)), // before the period, and still there
+      move(redone!, 'TODO', 'DONE', at(10)),
+      move(redone!, 'DONE', 'TODO', '2026-04-01T12:00:00.000Z'),
+      move(redone!, 'TODO', 'DONE', '2026-04-02T12:00:00.000Z'), // its latest arrival is after the period
+    ]);
+
+    const result = await report(orgId, march);
+
+    expect(result.totals).toMatchObject({ activities: 9, tasksStarted: 1, tasksCompleted: 1 });
+    expect(
+      result.byDay.filter((d) => d.tasksStarted || d.tasksCompleted).map((d) => [d.date, d.tasksStarted, d.tasksCompleted]),
+    ).toEqual([
+      ['2026-03-11', 0, 1],
+      ['2026-03-12', 1, 0],
+    ]);
+  });
+
+  it('does not count a task in a column the log never saw it enter', async () => {
+    const orgId = newOrg();
+    const task = randomUUID();
+    await seed([log(orgId, 'task.moved', '2026-03-10T12:00:00.000Z', { entityId: task, details: { from: 'TODO', to: 'IN_PROGRESS' } })]);
+    // The row of the move to DONE was lost.
+    await prisma.task.update({ where: { id: task }, data: { status: 'DONE' } });
+
+    expect((await report(orgId, march)).totals).toMatchObject({ activities: 1, tasksStarted: 0, tasksCompleted: 0 });
+  });
+
+  it('stops counting tasks and comments once they are deleted, but keeps the actions', async () => {
+    const orgId = newOrg();
+    const noon = '2026-03-10T12:00:00.000Z';
+    const task = randomUUID();
+    await seed([
+      log(orgId, 'task.created', noon, { entityId: task }),
+      log(orgId, 'task.moved', noon, { entityId: task, details: { from: 'TODO', to: 'DONE' } }),
+      log(orgId, 'comment.created', noon),
+    ]);
+    expect((await report(orgId, march)).totals).toEqual({ activities: 3, tasksCreated: 1, tasksStarted: 0, tasksCompleted: 1, commentsCreated: 1 });
+
+    await prisma.task.deleteMany({ where: { project: { orgId } } });
+
+    expect((await report(orgId, march)).totals).toEqual({ activities: 3, tasksCreated: 0, tasksStarted: 0, tasksCompleted: 0, commentsCreated: 0 });
   });
 
   it('returns every day of the period oldest first, with zeros for the days without activity', async () => {
@@ -102,7 +183,7 @@ describe('AnalyticsService with PostgreSQL', () => {
       ['2026-03-12', 1],
       ['2026-03-13', 0],
     ]);
-    expect(result.byDay[0]).toEqual({ date: '2026-03-09', activities: 0, tasksCreated: 0, tasksCompleted: 0, commentsCreated: 0 });
+    expect(result.byDay[0]).toEqual({ date: '2026-03-09', activities: 0, tasksCreated: 0, tasksStarted: 0, tasksCompleted: 0, commentsCreated: 0 });
     expect(result.totals.activities).toBe(3);
   });
 
@@ -179,18 +260,16 @@ describe('AnalyticsService with PostgreSQL', () => {
     const [mine, theirs] = [newOrg(), newOrg()];
     const worker = await makeUser('two-orgs');
     const noon = '2026-03-10T12:00:00.000Z';
-    await prisma.activityLog.createMany({
-      data: [
-        log(mine, 'task.created', noon, { userId: worker.id }),
-        log(theirs, 'task.created', noon, { userId: worker.id }),
-        log(theirs, 'task.created', noon, { userId: worker.id }),
-        moved(theirs, 'TODO', 'DONE', noon, worker.id),
-      ],
-    });
+    await seed([
+      log(mine, 'task.created', noon, { userId: worker.id }),
+      log(theirs, 'task.created', noon, { userId: worker.id }),
+      log(theirs, 'task.created', noon, { userId: worker.id }),
+      moved(theirs, 'TODO', 'DONE', noon, worker.id),
+    ]);
 
     const result = await report(mine, march);
 
-    expect(result.totals).toEqual({ activities: 1, tasksCreated: 1, tasksCompleted: 0, commentsCreated: 0 });
+    expect(result.totals).toEqual({ activities: 1, tasksCreated: 1, tasksStarted: 0, tasksCompleted: 0, commentsCreated: 0 });
     expect(result.byUser).toHaveLength(1);
     expect(result.byUser[0]).toMatchObject({ userId: worker.id, activities: 1 });
   });
@@ -199,23 +278,21 @@ describe('AnalyticsService with PostgreSQL', () => {
     const orgId = newOrg();
     const [busy, quiet] = await Promise.all([makeUser('busy'), makeUser('quiet')]);
     const noon = '2026-03-10T12:00:00.000Z';
-    await prisma.activityLog.createMany({
-      data: [
-        log(orgId, 'task.created', noon, { userId: busy.id }),
-        moved(orgId, 'TODO', 'DONE', noon, busy.id),
-        log(orgId, 'comment.created', noon, { userId: busy.id }),
-        log(orgId, 'task.created', noon), // from a deleted account
-        log(orgId, 'comment.created', noon),
-        log(orgId, 'task.created', noon, { userId: quiet.id }),
-      ],
-    });
+    await seed([
+      log(orgId, 'task.created', noon, { userId: busy.id }),
+      moved(orgId, 'TODO', 'DONE', noon, busy.id),
+      log(orgId, 'comment.created', noon, { userId: busy.id }),
+      log(orgId, 'task.created', noon), // from a deleted account
+      log(orgId, 'comment.created', noon),
+      log(orgId, 'task.created', noon, { userId: quiet.id }),
+    ]);
 
     const result = await report(orgId, march);
 
     expect(result.byUser).toEqual([
-      { userId: busy.id, displayName: 'User busy', activities: 3, tasksCreated: 1, tasksCompleted: 1, commentsCreated: 1 },
-      { userId: null, displayName: null, activities: 2, tasksCreated: 1, tasksCompleted: 0, commentsCreated: 1 },
-      { userId: quiet.id, displayName: 'User quiet', activities: 1, tasksCreated: 1, tasksCompleted: 0, commentsCreated: 0 },
+      { userId: busy.id, displayName: 'User busy', activities: 3, tasksCreated: 1, tasksStarted: 0, tasksCompleted: 1, commentsCreated: 1 },
+      { userId: null, displayName: null, activities: 2, tasksCreated: 1, tasksStarted: 0, tasksCompleted: 0, commentsCreated: 1 },
+      { userId: quiet.id, displayName: 'User quiet', activities: 1, tasksCreated: 1, tasksStarted: 0, tasksCompleted: 0, commentsCreated: 0 },
     ]);
     expect(result.totals.activities).toBe(6);
   });

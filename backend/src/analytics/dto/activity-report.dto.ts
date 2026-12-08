@@ -2,7 +2,7 @@ export class ActivityCountsDto {
   // Every action in the log, whatever it is.
   activities!: number;
   tasksCreated!: number;
-  // Moves of a task into DONE from another column; a task created in DONE or reordered inside DONE does not count.
+  tasksStarted!: number;
   tasksCompleted!: number;
   commentsCreated!: number;
 }

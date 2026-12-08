@@ -8,17 +8,40 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_SPAN_DAYS = 30;
 const MAX_SPAN_DAYS = 366;
 
-const COUNT_KEYS = ['activities', 'tasksCreated', 'tasksCompleted', 'commentsCreated'] as const;
+const COUNT_KEYS = ['activities', 'tasksCreated', 'tasksStarted', 'tasksCompleted', 'commentsCreated'] as const;
 
 const invalidRange = (message: string) => new BadRequestException({ code: 'INVALID_RANGE', message });
 
-// The counts of one group of rows of the log `a`
 const counts = Prisma.sql`
   count(a.id)::int AS "activities",
-  (count(a.id) FILTER (WHERE a."entityType" = 'task' AND a.action = 'created'))::int AS "tasksCreated",
-  (count(a.id) FILTER (WHERE a."entityType" = 'task' AND a.action = 'moved'
-    AND a.details->>'to' = 'DONE' AND a.details->>'from' <> 'DONE'))::int AS "tasksCompleted",
-  (count(a.id) FILTER (WHERE a."entityType" = 'comment' AND a.action = 'created'))::int AS "commentsCreated"`;
+  (count(a.id) FILTER (WHERE a."madeTask"))::int AS "tasksCreated",
+  (count(a.id) FILTER (WHERE a."arrivedIn" = 'IN_PROGRESS'))::int AS "tasksStarted",
+  (count(a.id) FILTER (WHERE a."arrivedIn" = 'DONE'))::int AS "tasksCompleted",
+  (count(a.id) FILTER (WHERE a."madeComment"))::int AS "commentsCreated"`;
+
+const entries = (orgId: string, fromIso: string, toIso: string) => Prisma.sql`
+  WITH arrival AS (
+    SELECT DISTINCT ON (t.id) m.id, t.status
+    FROM "Project" p
+    JOIN "Task" t ON t."projectId" = p.id
+    JOIN "ActivityLog" m ON m."orgId" = p."orgId" AND m."entityType" = 'task' AND m.action = 'moved'
+      AND m."entityId" = t.id AND m.details->>'to' = t.status::text AND m.details->>'from' <> t.status::text
+    WHERE p."orgId" = ${orgId}
+    ORDER BY t.id, m."createdAt" DESC
+  ),
+  entry AS (
+    SELECT a.id, a."userId", a."createdAt",
+      arrival.status AS "arrivedIn",
+      a.action = 'created' AND t.id IS NOT NULL AS "madeTask",
+      a.action = 'created' AND c.id IS NOT NULL AS "madeComment"
+    FROM "ActivityLog" a
+    LEFT JOIN arrival ON arrival.id = a.id
+    LEFT JOIN "Task" t ON a."entityType" = 'task' AND t.id = a."entityId"
+    LEFT JOIN "Comment" c ON a."entityType" = 'comment' AND c.id = a."entityId"
+    WHERE a."orgId" = ${orgId}
+      AND a."createdAt" >= (${fromIso}::timestamptz AT TIME ZONE 'UTC')
+      AND a."createdAt" < (${toIso}::timestamptz AT TIME ZONE 'UTC')
+  )`;
 
 // Reads the activity log of one organization; who may read it is decided by the guard.
 // `createdAt` is a timestamp without zone that holds UTC, so every comparison converts explicitly.
@@ -37,29 +60,26 @@ export class AnalyticsService {
     await this.assertTimeZone(timeZone);
 
     const [fromIso, toIso] = [from.toISOString(), to.toISOString()];
-    const inPeriod = Prisma.sql`
-      a."orgId" = ${orgId}
-      AND a."createdAt" >= (${fromIso}::timestamptz AT TIME ZONE 'UTC')
-      AND a."createdAt" < (${toIso}::timestamptz AT TIME ZONE 'UTC')`;
+    const period = entries(orgId, fromIso, toIso);
     // One snapshot for both queries, so the days and the people add up to the same numbers.
     const [byDay, byUser] = await this.prisma.$transaction(
       [
         this.prisma.$queryRaw<DailyActivityDto[]>`
+          ${period}
           SELECT to_char(day.d, 'YYYY-MM-DD') AS "date", ${counts}
           FROM generate_series(
             date_trunc('day', ${fromIso}::timestamptz AT TIME ZONE ${timeZone}::text),
             date_trunc('day', (${toIso}::timestamptz - interval '1 millisecond') AT TIME ZONE ${timeZone}::text),
             interval '1 day') AS day(d)
-          LEFT JOIN "ActivityLog" a
-            ON ${inPeriod}
-            AND date_trunc('day', (a."createdAt" AT TIME ZONE 'UTC') AT TIME ZONE ${timeZone}::text) = day.d
+          LEFT JOIN entry a
+            ON date_trunc('day', (a."createdAt" AT TIME ZONE 'UTC') AT TIME ZONE ${timeZone}::text) = day.d
           GROUP BY day.d
           ORDER BY day.d`,
         this.prisma.$queryRaw<UserActivityDto[]>`
+          ${period}
           SELECT a."userId" AS "userId", u."displayName" AS "displayName", ${counts}
-          FROM "ActivityLog" a
+          FROM entry a
           LEFT JOIN "User" u ON u.id = a."userId"
-          WHERE ${inPeriod}
           GROUP BY a."userId", u."displayName"
           ORDER BY count(a.id) DESC, a."userId" NULLS LAST`,
       ],
@@ -78,7 +98,7 @@ export class AnalyticsService {
 }
 
 function total(days: ActivityCountsDto[]): ActivityCountsDto {
-  const sum = { activities: 0, tasksCreated: 0, tasksCompleted: 0, commentsCreated: 0 };
+  const sum = { activities: 0, tasksCreated: 0, tasksStarted: 0, tasksCompleted: 0, commentsCreated: 0 };
   for (const day of days) for (const key of COUNT_KEYS) sum[key] += day[key];
   return sum;
 }
