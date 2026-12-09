@@ -1,6 +1,7 @@
 import { ConflictException, Injectable, BadRequestException, NotFoundException, Logger, } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { RealtimeService } from '../realtime/realtime.service.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { unlink } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -9,7 +10,10 @@ import { isUUID } from 'class-validator';
 @Injectable()
 export class UsersService {
 
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly realtime: RealtimeService,
+  ) { }
 
   private readonly logger = new Logger(UsersService.name);
 
@@ -210,6 +214,8 @@ export class UsersService {
         return deletedUser.avatarUrl;
       },
     );
+
+    this.realtime.disconnectUser(userId);
 
     // La transazione è terminata ed eliminiamo l'avatar dal filesystem.
 

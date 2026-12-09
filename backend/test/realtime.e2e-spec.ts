@@ -216,6 +216,17 @@ describe('realtime', () => {
 
       expect(await reasons).toEqual(['io server disconnect', 'io server disconnect']);
     });
+
+    it('closes the sockets of an account deleted through the API', async () => {
+      const user = await t.makeUser('erased');
+      const tabs = await Promise.all([connect(user), connect(user)]);
+
+      const reasons = Promise.all(tabs.map(closed));
+      await t.api().delete('/api/users/me').set(t.as(user)).expect(204);
+
+      expect(await reasons).toEqual(['io server disconnect', 'io server disconnect']);
+      await vi.waitFor(() => expect(realtime.isOnline(user.id)).toBe(false));
+    });
   });
 
   describe('rooms', () => {

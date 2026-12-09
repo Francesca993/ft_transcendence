@@ -514,7 +514,7 @@ Si usa `RealtimeService`, esportato da `RealtimeModule`:
 - `emitToUser(userId, evento, dati)` manda un messaggio a tutte le schede di quell'utente;
 - `emitToOrg(orgId, evento, dati)` lo manda a tutti i membri collegati, ospiti compresi;
 - `onPresenceChange((userId, online) => ...)` avvisa quando un utente si collega o si scollega del tutto;
-- `disconnectUser(userId)` chiude tutte le connessioni di un utente, da chiamare quando l'account viene cancellato.
+- `disconnectUser(userId)` chiude tutte le connessioni di un utente; `UsersService.deleteUser` lo chiama appena l'account è stato eliminato, e un nuovo collegamento con quel token viene rifiutato perché l'utente non esiste più. Per le richieste HTTP il token resta valido fino alla scadenza (15 minuti).
 
 Un utente è online finché almeno una delle sue schede è collegata, e per altri 5 secondi dopo la chiusura dell'ultima, così un ricaricamento della pagina non lo segna offline e di nuovo online.
 
