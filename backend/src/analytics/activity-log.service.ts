@@ -1,6 +1,6 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { EventBus } from '../events/event-bus.js';
-import type { DomainEvent } from '../events/domain-events.js';
+import { isOrganizationDomainEvent, type OrganizationDomainEvent, } from '../events/domain-events.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RealtimeService } from '../realtime/realtime.service.js';
 import { toActivityRecord } from './activity-record.js';
@@ -15,10 +15,14 @@ export class ActivityLogService implements OnModuleInit {
   ) {}
 
   onModuleInit() {
-    this.events.onAny((event) => this.record(event));
+    this.events.onAny((event) => {
+      if (isOrganizationDomainEvent(event)) {
+        return this.record(event);
+      }
+    });
   }
 
-  async record(event: DomainEvent) {
+  async record(event: OrganizationDomainEvent) {
     await this.prisma.activityLog.create({ data: toActivityRecord(event) });
     const { orgId } = event.payload;
     this.realtime.emitToOrg(orgId, 'activity.recorded', { orgId });

@@ -1,11 +1,13 @@
-import type { DomainEvent, DomainEvents, EventName } from '../events/domain-events.js';
+import type { DomainEvents, OrganizationDomainEvent } from '../events/domain-events.js';
 import { toActivityRecord } from './activity-record.js';
 
 const base = { actorId: 'u1', orgId: 'o1' };
 
 describe('toActivityRecord', () => {
   it('turns an entity event into who, where, what and which one, without details', () => {
-    expect(toActivityRecord({ name: 'project.created', payload: { ...base, entityId: 'p1' } })).toEqual({
+    expect(
+      toActivityRecord({ name: 'project.created', payload: { ...base, entityId: 'p1' } }),
+    ).toEqual({
       userId: 'u1',
       orgId: 'o1',
       entityType: 'project',
@@ -17,12 +19,36 @@ describe('toActivityRecord', () => {
   });
 
   it('keeps what an event carries beyond the common data in details', () => {
-    const assigned: DomainEvent = { name: 'task.assigned', payload: { ...base, projectId: 'p1', entityId: 't1', assigneeId: 'u2' } };
-    const moved: DomainEvent = { name: 'task.moved', payload: { ...base, projectId: 'p1', entityId: 't1', from: 'TODO', to: 'DONE', position: 1, version: 2 } };
+    const assigned: OrganizationDomainEvent = {
+      name: 'task.assigned',
+      payload: { ...base, projectId: 'p1', entityId: 't1', assigneeId: 'u2' },
+    };
+    const moved: OrganizationDomainEvent = {
+      name: 'task.moved',
+      payload: {
+        ...base,
+        projectId: 'p1',
+        entityId: 't1',
+        from: 'TODO',
+        to: 'DONE',
+        position: 1,
+        version: 2,
+      },
+    };
 
-    expect(toActivityRecord(assigned)).toMatchObject({ entityType: 'task', action: 'assigned', entityId: 't1', subjectId: 'u2' });
+    expect(toActivityRecord(assigned)).toMatchObject({
+      entityType: 'task',
+      action: 'assigned',
+      entityId: 't1',
+      subjectId: 'u2',
+    });
     expect(toActivityRecord(assigned).details).toEqual({ projectId: 'p1' });
-    expect(toActivityRecord(moved)).toMatchObject({ entityType: 'task', action: 'moved', entityId: 't1', details: { projectId: 'p1', from: 'TODO', to: 'DONE' } });
+    expect(toActivityRecord(moved)).toMatchObject({
+      entityType: 'task',
+      action: 'moved',
+      entityId: 't1',
+      details: { projectId: 'p1', from: 'TODO', to: 'DONE' },
+    });
   });
 
   it('does not duplicate a task snapshot in the activity details', () => {
@@ -48,7 +74,10 @@ describe('toActivityRecord', () => {
   });
 
   it('logs a member event on the user it is about, who is not the actor', () => {
-    const record = toActivityRecord({ name: 'member.removed', payload: { ...base, userId: 'u9' } });
+    const record = toActivityRecord({
+      name: 'member.removed',
+      payload: { ...base, userId: 'u9' },
+    });
 
     expect(record).toEqual({
       userId: 'u1',
@@ -72,7 +101,11 @@ describe('toActivityRecord', () => {
   });
 
   it('refuses an event that says nothing about what it is about', () => {
-    expect(() => toActivityRecord({ name: 'task.created', payload: base } as unknown as DomainEvent)).toThrow('neither entityId nor userId');
+    expect(() =>
+      toActivityRecord(
+        { name: 'task.created', payload: base } as unknown as OrganizationDomainEvent,
+      ),
+    ).toThrow('neither entityId nor userId');
   });
 
   it('keeps the ids of people only in the two columns tied to an account', () => {
@@ -81,7 +114,8 @@ describe('toActivityRecord', () => {
     const task = { ...entity, projectId: 'p1' };
     const comment = { ...task, taskId: 't1' };
     const member = { ...common, userId: 'person-member' };
-    const samples: { [N in EventName]: DomainEvents[N] } = {
+
+    const samples: { [N in OrganizationDomainEvent['name']]: DomainEvents[N] } = {
       'organization.created': entity,
       'organization.updated': entity,
       'organization.deleted': entity,
@@ -103,8 +137,11 @@ describe('toActivityRecord', () => {
     };
 
     for (const [name, payload] of Object.entries(samples)) {
-      const record = toActivityRecord({ name, payload } as DomainEvent);
-      expect(JSON.stringify({ ...record, userId: undefined, subjectId: undefined }), name).not.toContain('person-');
+      const record = toActivityRecord({ name, payload } as OrganizationDomainEvent);
+      expect(
+        JSON.stringify({ ...record, userId: undefined, subjectId: undefined }),
+        name,
+      ).not.toContain('person-');
     }
   });
 });
