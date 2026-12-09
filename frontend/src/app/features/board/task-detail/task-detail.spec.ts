@@ -8,6 +8,7 @@ import { Subject } from 'rxjs';
 import { OrgRole, Task } from '../../../core/api/models';
 import { provideLocalDates } from '../../../core/i18n/date-adapter';
 import {
+  BoardAttachmentEvent,
   BoardCommentEvent,
   BoardTaskEvent,
   MembershipRemoved,
@@ -34,6 +35,7 @@ class TaskSocket {
   readonly tasks = new Subject<BoardTaskEvent>();
   readonly comments = new Subject<BoardCommentEvent>();
   readonly removals = new Subject<MembershipRemoved>();
+  readonly attachments = new Subject<BoardAttachmentEvent>();
   readonly boardReady = new Subject<string>();
   readonly watchBoard = vi.fn();
   readonly leaveBoard = vi.fn();
@@ -79,6 +81,7 @@ describe('TaskDetail', () => {
       .expectOne('/api/organizations/o1/members')
       .flush([{ userId: 'u2', displayName: 'Ada', avatarUrl: '', role: 'MEMBER', joinedAt: '' }]);
     harness.detectChanges();
+    http.expectOne(`${URL}/attachments`).flush([]);
     http.expectOne(`${URL}/comments`).flush([]);
     await harness.fixture.whenStable();
     el = harness.routeNativeElement!;
@@ -252,6 +255,7 @@ describe('TaskDetail', () => {
     await setup('MEMBER');
     realtime.boardReady.next('p1');
     http.expectOne(URL).flush(TASK);
+    http.expectOne(`${URL}/attachments`).flush([]);
     http.expectOne(`${URL}/comments`).flush([]);
     realtime.removals.next({ orgId: 'o1', userId: 'someone-else' });
     http.expectNone(URL);

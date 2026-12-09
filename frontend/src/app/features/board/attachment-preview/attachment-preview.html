@@ -1,0 +1,25 @@
+<h2 mat-dialog-title>{{ data.attachment.fileName }}</h2>
+<mat-dialog-content>
+  @if (url(); as src) {
+    @if (isPdf) {
+      <iframe class="pdf" [src]="frameUrl()" [title]="data.attachment.fileName"></iframe>
+    } @else {
+      <img class="image" [src]="src" [alt]="data.attachment.fileName" />
+    }
+  } @else if (errorKey(); as key) {
+    <p class="form-error" role="alert">{{ key | transloco }}</p>
+  } @else {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'common.loading' | transloco" />
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  @if (url(); as src) {
+    <a mat-button [href]="src" [attr.download]="data.attachment.fileName">
+      <mat-icon aria-hidden="true">download</mat-icon>
+      {{ 'tasks.attachments.download' | transloco }}
+    </a>
+  }
+  <button mat-flat-button type="button" mat-dialog-close cdkFocusInitial>
+    {{ 'common.close' | transloco }}
+  </button>
+</mat-dialog-actions>

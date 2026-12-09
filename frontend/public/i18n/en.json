@@ -306,6 +306,24 @@
       "confirmText": "\"{{title}}\" will be permanently deleted, together with its comments and attachments.",
       "done": "Task \"{{title}}\" deleted"
     },
+    "attachments": {
+      "title": "Attachments",
+      "empty": "No attachments yet",
+      "choose": "Add a file",
+      "hint": "PNG, JPEG, GIF, WebP or PDF, up to 10 MB. At most {{max}} files per task.",
+      "full": "This task already has {{max}} attachments: delete one to add more.",
+      "uploading": "Uploading \"{{name}}\": {{percent}}%",
+      "progressLabel": "Upload progress",
+      "uploaded": "\"{{name}}\" attached",
+      "deletedUser": "Deleted user",
+      "previewLabel": "Preview {{name}}",
+      "download": "Download",
+      "downloadLabel": "Download {{name}}",
+      "deleteLabel": "Delete {{name}}",
+      "confirmTitle": "Delete the attachment?",
+      "confirmText": "\"{{name}}\" will be deleted permanently.",
+      "deleted": "\"{{name}}\" deleted"
+    },
     "comments": {
       "title": "Comments",
       "empty": "No comments yet",
@@ -519,7 +537,12 @@
     "IMPORT_UNREADABLE": "The file cannot be read or is not in the chosen format",
     "IMPORT_TOO_LARGE": "The file contains too many projects or tasks",
     "IMPORT_INVALID": "The file contains errors, nothing was imported:",
-    "PAYLOAD_TOO_LARGE": "The file is too large"
+    "PAYLOAD_TOO_LARGE": "The file is too large",
+    "ATTACHMENT_REQUIRED": "No file received",
+    "ATTACHMENT_TYPE_NOT_ALLOWED": "Only PNG, JPEG, GIF, WebP or PDF files are allowed",
+    "ATTACHMENT_TOO_LARGE": "The file is larger than 10 MB",
+    "ATTACHMENT_LIMIT": "This task already has the maximum number of attachments",
+    "ATTACHMENT_NOT_FOUND": "Attachment not found"
   },
   "common": {
     "cancel": "Cancel",

@@ -26,6 +26,10 @@ const ORG_MATRIX = {
   'comment:delete-own': WORKERS,
   'comment:delete': MODERATOR_ONLY,
   'analytics:read': WORKERS,
+  'attachment:read': ALL,
+  'attachment:create': WORKERS,
+  'attachment:delete-own': WORKERS,
+  'attachment:delete': MODERATOR_ONLY,
 } as const satisfies Record<string, readonly OrgRole[]>;
 
 export type OrgAction = keyof typeof ORG_MATRIX;

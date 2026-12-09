@@ -12,6 +12,7 @@ export const SOCKET_FACTORY = new InjectionToken<SocketFactory>('SOCKET_FACTORY'
 
 const TASK_EVENTS = ['task.created', 'task.updated', 'task.deleted', 'task.assigned', 'task.moved'] as const;
 const COMMENT_EVENTS = ['comment.created', 'comment.updated', 'comment.deleted'] as const;
+const ATTACHMENT_EVENTS = ['attachment.created', 'attachment.deleted'] as const;
 
 export interface BoardTaskEvent {
   name: (typeof TASK_EVENTS)[number] | 'project.deleted';
@@ -31,6 +32,8 @@ export interface BoardCommentEvent {
   taskId: string;
   entityId: string;
 }
+
+export type BoardAttachmentEvent = BoardCommentEvent;
 
 export interface ActivityRecorded {
   orgId: string;
@@ -59,6 +62,7 @@ export class Realtime {
 
   private readonly taskSubject = new Subject<BoardTaskEvent>();
   private readonly commentSubject = new Subject<BoardCommentEvent>();
+  private readonly attachmentSubject = new Subject<BoardAttachmentEvent>();
   private readonly removedSubject = new Subject<MembershipRemoved>();
   private readonly viewerSubject = new Subject<BoardViewers>();
   private readonly boardReadySubject = new Subject<string>();
@@ -67,6 +71,7 @@ export class Realtime {
 
   readonly tasks: Observable<BoardTaskEvent> = this.taskSubject.asObservable();
   readonly comments: Observable<BoardCommentEvent> = this.commentSubject.asObservable();
+  readonly attachments: Observable<BoardAttachmentEvent> = this.attachmentSubject.asObservable();
   readonly removals: Observable<MembershipRemoved> = this.removedSubject.asObservable();
   readonly viewers: Observable<BoardViewers> = this.viewerSubject.asObservable();
   readonly boardReady: Observable<string> = this.boardReadySubject.asObservable();
@@ -119,6 +124,9 @@ export class Realtime {
     }
     for (const name of COMMENT_EVENTS) {
       socket.on(name, (payload: BoardCommentEvent) => this.commentSubject.next(payload));
+    }
+    for (const name of ATTACHMENT_EVENTS) {
+      socket.on(name, (payload: BoardAttachmentEvent) => this.attachmentSubject.next(payload));
     }
     socket.on('project.deleted', (payload: { actorId: string; orgId: string; entityId: string }) => {
       this.taskSubject.next({

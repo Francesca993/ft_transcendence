@@ -101,6 +101,16 @@ describe('Realtime', () => {
     expect(connections).toBe(2);
   });
 
+  it('passes on the attachment events of the open boards', () => {
+    const realtime = start();
+    const received: string[] = [];
+    realtime.attachments.subscribe((event) => received.push(event.entityId));
+    for (const name of ['attachment.created', 'attachment.deleted']) {
+      trigger(name, { projectId: 'p1', taskId: 't1', entityId: name });
+    }
+    expect(received).toEqual(['attachment.created', 'attachment.deleted']);
+  });
+
   it('closes the socket when the session ends', () => {
     start();
     TestBed.inject(Session).logout();
