@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Socket } from 'socket.io-client';
 import { Session } from '../auth/session';
 import { Realtime, SOCKET_FACTORY } from './realtime';
@@ -35,6 +37,8 @@ describe('Realtime', () => {
     sessionStorage.setItem('accessToken', 'abc');
     TestBed.configureTestingModule({
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         {
           provide: SOCKET_FACTORY,
           useValue: (options: { auth: (done: (data: { token: string | null }) => void) => void }) => {
@@ -116,6 +120,20 @@ describe('Realtime', () => {
     TestBed.inject(Session).logout();
     TestBed.tick();
     expect(socket.disconnect).toHaveBeenCalled();
+  });
+
+  it('passes friendship changes and private presence updates to subscribers', () => {
+    const realtime = start();
+    let changes = 0;
+    const presence: unknown[] = [];
+    realtime.friendships.subscribe(() => changes++);
+    realtime.friendPresence.subscribe((event) => presence.push(event));
+    for (const name of ['friend.requested', 'friend.accepted', 'friend.cancelled', 'friend.rejected', 'friend.removed']) {
+      trigger(name, { actorId: 'u1', recipientId: 'u2', entityId: 'r1' });
+    }
+    trigger('friend.presence', { userId: 'u2', online: true });
+    expect(changes).toBe(5);
+    expect(presence).toEqual([{ userId: 'u2', online: true }]);
   });
 
   it('does not keep retrying after the server refuses the token', () => {

@@ -3,6 +3,7 @@
     "name": "ft_transcendence"
   },
   "nav": {
+    "friends": "Amigos",
     "home": "Inicio",
     "main": "Navegación principal",
     "skip": "Saltar al contenido",
@@ -14,6 +15,53 @@
     "search": "Búsqueda",
     "dataTools": "Importar / exportar",
     "profile": "Perfil"
+  },
+  "friends": {
+    "title": "Amigos",
+    "search": {
+      "title": "Buscar personas",
+      "hint": "Busca por nombre (al menos 2 caracteres) o dirección de email completa. Se muestran hasta 20 resultados.",
+      "query": "Nombre o email",
+      "submit": "Buscar",
+      "noResults": "No se encontraron personas.",
+      "results": "Resultados de búsqueda"
+    },
+    "actions": {
+      "add": "Añadir",
+      "accept": "Aceptar",
+      "reject": "Rechazar",
+      "cancel": "Cancelar",
+      "remove": "Eliminar"
+    },
+    "status": {
+      "sent": "Solicitud enviada",
+      "friends": "Ya sois amigos",
+      "online": "En línea",
+      "offline": "Sin conexión"
+    },
+    "received": {
+      "title": "Solicitudes recibidas",
+      "empty": "No hay solicitudes recibidas."
+    },
+    "sent": {
+      "title": "Solicitudes enviadas",
+      "empty": "No hay solicitudes enviadas."
+    },
+    "list": {
+      "title": "Tus amigos",
+      "empty": "Todavía no tienes amigos. Busca a alguien para enviar una solicitud."
+    },
+    "remove": {
+      "title": "¿Eliminar amigo?",
+      "message": "¿Quieres eliminar a {{name}} de tus amigos?"
+    },
+    "feedback": {
+      "sent": "Solicitud enviada",
+      "accepted": "Solicitud aceptada",
+      "rejected": "Solicitud rechazada",
+      "cancelled": "Solicitud cancelada",
+      "removed": "Amigo eliminado"
+    }
   },
   "profile": {
     "title": "Mi perfil",
@@ -542,7 +590,15 @@
     "ATTACHMENT_TYPE_NOT_ALLOWED": "Solo se admiten archivos PNG, JPEG, GIF, WebP o PDF",
     "ATTACHMENT_TOO_LARGE": "El archivo supera los 10 MB",
     "ATTACHMENT_LIMIT": "Esta tarea ya tiene el número máximo de adjuntos",
-    "ATTACHMENT_NOT_FOUND": "Adjunto no encontrado"
+    "ATTACHMENT_NOT_FOUND": "Adjunto no encontrado",
+    "FRIEND_REQUEST_SELF": "No puedes añadirte a ti mismo.",
+    "FRIEND_REQUEST_RECIPIENT_NOT_FOUND": "Usuario no encontrado.",
+    "ALREADY_FRIENDS": "Ya sois amigos.",
+    "FRIEND_REQUEST_ALREADY_SENT": "Ya has enviado una solicitud.",
+    "FRIEND_REQUEST_RECEIVED": "Esta persona ya te ha enviado una solicitud.",
+    "FRIEND_REQUEST_NOT_FOUND": "La solicitud ya no existe. Se han actualizado las listas.",
+    "FRIENDSHIP_NOT_FOUND": "La amistad ya no existe. Se han actualizado las listas.",
+    "FRIENDSHIP_CONFLICT": "La relación ha cambiado. Inténtalo de nuevo."
   },
   "common": {
     "cancel": "Cancelar",

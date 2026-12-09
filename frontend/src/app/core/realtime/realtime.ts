@@ -13,6 +13,12 @@ export const SOCKET_FACTORY = new InjectionToken<SocketFactory>('SOCKET_FACTORY'
 const TASK_EVENTS = ['task.created', 'task.updated', 'task.deleted', 'task.assigned', 'task.moved'] as const;
 const COMMENT_EVENTS = ['comment.created', 'comment.updated', 'comment.deleted'] as const;
 const ATTACHMENT_EVENTS = ['attachment.created', 'attachment.deleted'] as const;
+const FRIEND_EVENTS = ['friend.requested', 'friend.accepted', 'friend.cancelled', 'friend.rejected', 'friend.removed'] as const;
+
+export interface FriendPresence {
+  userId: string;
+  online: boolean;
+}
 
 export interface BoardTaskEvent {
   name: (typeof TASK_EVENTS)[number] | 'project.deleted';
@@ -68,6 +74,11 @@ export class Realtime {
   private readonly boardReadySubject = new Subject<string>();
   private readonly activitySubject = new Subject<ActivityRecorded>();
   private readonly connectionSubject = new Subject<void>();
+  private readonly friendSubject = new Subject<void>();
+  private readonly presenceSubject = new Subject<FriendPresence>();
+
+  readonly friendships = this.friendSubject.asObservable();
+  readonly friendPresence = this.presenceSubject.asObservable();
 
   readonly tasks: Observable<BoardTaskEvent> = this.taskSubject.asObservable();
   readonly comments: Observable<BoardCommentEvent> = this.commentSubject.asObservable();
@@ -108,6 +119,11 @@ export class Realtime {
       transports: ['websocket'],
     });
     this.socket = socket;
+
+    for (const name of FRIEND_EVENTS) {
+      socket.on(name, () => this.friendSubject.next());
+    }
+    socket.on('friend.presence', (payload: FriendPresence) => this.presenceSubject.next(payload));
 
     socket.on('ready', () => {
       this.ready = true;

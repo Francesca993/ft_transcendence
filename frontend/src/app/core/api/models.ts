@@ -49,6 +49,25 @@ export interface UserSearchResult {
   id: string;
   displayName: string;
   avatarUrl: string;
+  relationshipStatus: 'NONE' | 'REQUEST_SENT' | 'REQUEST_RECEIVED' | 'FRIENDS';
+  friendRequestId: string | null;
+}
+
+export type FriendUser = Pick<UserSearchResult, 'id' | 'displayName' | 'avatarUrl'>;
+export interface Friend extends FriendUser {
+  online: boolean;
+}
+export interface FriendRequest {
+  id: string;
+  createdAt: string;
+  user: FriendUser;
+}
+export interface Friendship {
+  id: string;
+  requesterId: string;
+  recipientId: string;
+  status: 'PENDING' | 'ACCEPTED';
+  createdAt: string;
 }
 
 export interface Project {

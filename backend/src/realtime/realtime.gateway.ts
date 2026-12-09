@@ -90,6 +90,10 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
     this.events.onAny((event) => {
       if (isOrganizationDomainEvent(event)) {
         this.relay(event);
+      } else {
+        // Friendship events are private to the two users, including their other tabs.
+        this.server.to([userRoom(event.payload.actorId), userRoom(event.payload.recipientId)])
+          .emit(event.name, event.payload);
       }
     });
     // `disconnect` runs after the socket has left its rooms, so the boards it was on are read here.
