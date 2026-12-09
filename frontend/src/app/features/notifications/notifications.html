@@ -1,0 +1,97 @@
+<section class="notifications">
+  <h1>{{ 'notifications.title' | transloco }}</h1>
+
+  <mat-button-toggle-group
+    [value]="unreadOnly() ? 'unread' : 'all'"
+    (change)="showUnreadOnly($event.value === 'unread')"
+    [attr.aria-label]="'notifications.filter.label' | transloco"
+  >
+    <mat-button-toggle value="all">{{ 'notifications.filter.all' | transloco }}</mat-button-toggle>
+    <mat-button-toggle value="unread">
+      {{ 'notifications.filter.unread' | transloco }}
+    </mat-button-toggle>
+  </mat-button-toggle-group>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'common.loading' | transloco" />
+  }
+  @if (errorKey(); as key) {
+    <div role="alert" class="form-error">
+      <p>{{ key | transloco }}</p>
+      <button mat-stroked-button type="button" (click)="reload()">
+        {{ 'common.retry' | transloco }}
+      </button>
+    </div>
+  }
+
+  @if (result(); as page) {
+    <p class="total" role="status">
+      {{ 'notifications.total' | transloco: { total: page.total } }}
+    </p>
+    <ul class="list" [attr.aria-busy]="loading()">
+      @for (item of page.items; track item.id) {
+        <li [class.unread]="!item.readAt">
+          <div class="text">
+            @if (!item.readAt) {
+              <span class="new">{{ 'notifications.new' | transloco }}</span>
+            }
+            @if (linkOf(item); as link) {
+              <a [routerLink]="link" (click)="opened(item)">
+                {{
+                  messageKey(item)
+                    | transloco
+                      : { actor: item.actor?.displayName ?? ('notifications.someone' | transloco) }
+                }}
+              </a>
+            } @else {
+              <span>
+                {{
+                  messageKey(item)
+                    | transloco
+                      : { actor: item.actor?.displayName ?? ('notifications.someone' | transloco) }
+                }}
+              </span>
+            }
+            <time class="when" [attr.datetime]="item.createdAt">
+              {{ item.createdAt | localDate: lang() }}
+            </time>
+          </div>
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="busy() !== null"
+            (click)="toggleRead(item)"
+          >
+            {{ (item.readAt ? 'notifications.markUnread' : 'notifications.markRead') | transloco }}
+          </button>
+        </li>
+      } @empty {
+        <li class="empty">
+          {{ (unreadOnly() ? 'notifications.emptyUnread' : 'notifications.empty') | transloco }}
+        </li>
+      }
+    </ul>
+
+    @if (pages() > 1) {
+      <nav class="pager" [attr.aria-label]="'notifications.pagination' | transloco">
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="goTo(page.page - 1)"
+          [disabled]="page.page <= 1 || loading()"
+        >
+          {{ 'search.previous' | transloco }}
+        </button>
+        <span>{{ 'search.pageOf' | transloco: { page: page.page, pages: pages() } }}</span>
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="goTo(page.page + 1)"
+          [disabled]="page.page >= pages() || loading()"
+        >
+          {{ 'search.next' | transloco }}
+        </button>
+      </nav>
+    }
+  }
+</section>

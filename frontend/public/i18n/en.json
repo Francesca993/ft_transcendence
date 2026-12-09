@@ -63,6 +63,61 @@
       "removed": "Friend removed"
     }
   },
+  "notifications": {
+    "title": "Notifications",
+    "bell": "Notifications, {{count}} unread",
+    "filter": {
+      "label": "Which notifications to show",
+      "all": "All",
+      "unread": "Unread"
+    },
+    "total": "Total: {{total}}",
+    "new": "New",
+    "someone": "Someone",
+    "markRead": "Mark as read",
+    "markUnread": "Mark as unread",
+    "empty": "You have no notifications.",
+    "emptyUnread": "No unread notifications.",
+    "pagination": "Notification pages",
+    "events": {
+      "organization": {
+        "updated": "{{actor}} edited an organization",
+        "deleted": "{{actor}} deleted an organization you belonged to"
+      },
+      "project": {
+        "created": "{{actor}} created a project",
+        "updated": "{{actor}} edited a project",
+        "deleted": "{{actor}} deleted a project"
+      },
+      "member": {
+        "added": "{{actor}} added you to an organization",
+        "removed": "{{actor}} removed you from an organization"
+      },
+      "task": {
+        "assigned": "{{actor}} assigned a task to you",
+        "updated": "{{actor}} edited a task that concerns you",
+        "moved": "{{actor}} moved a task that concerns you",
+        "deleted": "{{actor}} deleted a task that concerned you"
+      },
+      "comment": {
+        "created": "{{actor}} commented on a task that concerns you",
+        "updated": "{{actor}} edited a comment",
+        "deleted": "{{actor}} deleted a comment"
+      },
+      "attachment": {
+        "created": "{{actor}} attached a file to a task that concerns you",
+        "deleted": "{{actor}} deleted an attachment"
+      },
+      "friend": {
+        "requested": "{{actor}} sent you a friend request",
+        "accepted": "{{actor}} accepted your friend request",
+        "cancelled": "{{actor}} cancelled the friend request",
+        "rejected": "{{actor}} declined your friend request",
+        "removed": "{{actor}} removed you from their friends"
+      },
+      "other": "{{actor}} made a change that concerns you"
+    }
+  },
   "profile": {
     "title": "My profile",
     "loading": "Loading the profile",
@@ -598,7 +653,8 @@
     "FRIEND_REQUEST_RECEIVED": "This person has already sent you a request.",
     "FRIEND_REQUEST_NOT_FOUND": "The request no longer exists. Lists have been refreshed.",
     "FRIENDSHIP_NOT_FOUND": "The friendship no longer exists. Lists have been refreshed.",
-    "FRIENDSHIP_CONFLICT": "The relationship changed. Please try again."
+    "FRIENDSHIP_CONFLICT": "The relationship changed. Please try again.",
+    "NOTIFICATION_NOT_FOUND": "Notification not found"
   },
   "common": {
     "cancel": "Cancel",

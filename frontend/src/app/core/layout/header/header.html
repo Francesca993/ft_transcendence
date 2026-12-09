@@ -49,6 +49,19 @@
     <span class="spacer"></span>
     <app-language-switcher />
     @if (session.isLoggedIn()) {
+     <a
+        mat-icon-button
+        class="notifications"
+        routerLink="/notifications"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [attr.aria-label]="'notifications.bell' | transloco: { count: unread.count() }"
+        matBadgeSize="small"
+        [matBadge]="unread.count() > 99 ? '99+' : unread.count()"
+        [matBadgeHidden]="unread.count() === 0"
+      >
+        <mat-icon aria-hidden="true">notifications</mat-icon>
+      </a>
       <button mat-button class="user-menu" [matMenuTriggerFor]="userMenu">
         @if (session.user(); as user) {
           <app-avatar [userId]="user.id" [version]="user.avatarUrl" [size]="28" />

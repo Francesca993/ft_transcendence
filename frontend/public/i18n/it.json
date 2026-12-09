@@ -63,6 +63,61 @@
       "removed": "Amico rimosso"
     }
   },
+  "notifications": {
+    "title": "Notifiche",
+    "bell": "Notifiche, {{count}} da leggere",
+    "filter": {
+      "label": "Quali notifiche mostrare",
+      "all": "Tutte",
+      "unread": "Da leggere"
+    },
+    "total": "Totale: {{total}}",
+    "new": "Nuova",
+    "someone": "Qualcuno",
+    "markRead": "Segna come letta",
+    "markUnread": "Segna come da leggere",
+    "empty": "Non hai notifiche.",
+    "emptyUnread": "Nessuna notifica da leggere.",
+    "pagination": "Pagine delle notifiche",
+    "events": {
+      "organization": {
+        "updated": "{{actor}} ha modificato un'organizzazione",
+        "deleted": "{{actor}} ha eliminato un'organizzazione di cui facevi parte"
+      },
+      "project": {
+        "created": "{{actor}} ha creato un progetto",
+        "updated": "{{actor}} ha modificato un progetto",
+        "deleted": "{{actor}} ha eliminato un progetto"
+      },
+      "member": {
+        "added": "{{actor}} ti ha aggiunto a un'organizzazione",
+        "removed": "{{actor}} ti ha rimosso da un'organizzazione"
+      },
+      "task": {
+        "assigned": "{{actor}} ti ha assegnato un task",
+        "updated": "{{actor}} ha modificato un task che ti riguarda",
+        "moved": "{{actor}} ha spostato un task che ti riguarda",
+        "deleted": "{{actor}} ha eliminato un task che ti riguarda"
+      },
+      "comment": {
+        "created": "{{actor}} ha commentato un task che ti riguarda",
+        "updated": "{{actor}} ha modificato un commento",
+        "deleted": "{{actor}} ha eliminato un commento"
+      },
+      "attachment": {
+        "created": "{{actor}} ha allegato un file a un task che ti riguarda",
+        "deleted": "{{actor}} ha eliminato un allegato"
+      },
+      "friend": {
+        "requested": "{{actor}} ti ha inviato una richiesta di amicizia",
+        "accepted": "{{actor}} ha accettato la tua richiesta di amicizia",
+        "cancelled": "{{actor}} ha annullato la richiesta di amicizia",
+        "rejected": "{{actor}} ha rifiutato la tua richiesta di amicizia",
+        "removed": "{{actor}} ti ha rimosso dagli amici"
+      },
+      "other": "{{actor}} ha fatto una modifica che ti riguarda"
+    }
+  },
   "profile": {
     "title": "Il mio profilo",
     "loading": "Caricamento del profilo",
@@ -598,7 +653,8 @@
     "FRIEND_REQUEST_RECEIVED": "Questa persona ti ha già inviato una richiesta.",
     "FRIEND_REQUEST_NOT_FOUND": "La richiesta non esiste più. Gli elenchi sono stati aggiornati.",
     "FRIENDSHIP_NOT_FOUND": "L’amicizia non esiste più. Gli elenchi sono stati aggiornati.",
-    "FRIENDSHIP_CONFLICT": "La relazione è cambiata. Riprova."
+    "FRIENDSHIP_CONFLICT": "La relazione è cambiata. Riprova.",
+    "NOTIFICATION_NOT_FOUND": "Notifica non trovata"
   },
   "common": {
     "cancel": "Annulla",

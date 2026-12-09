@@ -1,7 +1,7 @@
 import { effect, inject, Injectable, InjectionToken, untracked } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
-import { Task, TaskStatus } from '../api/models';
+import { Task, TaskStatus, AppNotification } from '../api/models';
 import { Session } from '../auth/session';
 
 type SocketFactory = typeof io;
@@ -14,6 +14,8 @@ const TASK_EVENTS = ['task.created', 'task.updated', 'task.deleted', 'task.assig
 const COMMENT_EVENTS = ['comment.created', 'comment.updated', 'comment.deleted'] as const;
 const ATTACHMENT_EVENTS = ['attachment.created', 'attachment.deleted'] as const;
 const FRIEND_EVENTS = ['friend.requested', 'friend.accepted', 'friend.cancelled', 'friend.rejected', 'friend.removed'] as const;
+const NOTIFICATION_EVENTS = ['notification.created', 'notification.updated'] as const;
+
 
 export interface FriendPresence {
   userId: string;
@@ -76,9 +78,11 @@ export class Realtime {
   private readonly connectionSubject = new Subject<void>();
   private readonly friendSubject = new Subject<void>();
   private readonly presenceSubject = new Subject<FriendPresence>();
+  private readonly notificationSubject = new Subject<AppNotification>();
 
   readonly friendships = this.friendSubject.asObservable();
   readonly friendPresence = this.presenceSubject.asObservable();
+  readonly notifications: Observable<AppNotification> = this.notificationSubject.asObservable();
 
   readonly tasks: Observable<BoardTaskEvent> = this.taskSubject.asObservable();
   readonly comments: Observable<BoardCommentEvent> = this.commentSubject.asObservable();
@@ -124,6 +128,10 @@ export class Realtime {
       socket.on(name, () => this.friendSubject.next());
     }
     socket.on('friend.presence', (payload: FriendPresence) => this.presenceSubject.next(payload));
+    
+    for (const name of NOTIFICATION_EVENTS) {
+      socket.on(name, (payload: AppNotification) => this.notificationSubject.next(payload));
+    }
 
     socket.on('ready', () => {
       this.ready = true;

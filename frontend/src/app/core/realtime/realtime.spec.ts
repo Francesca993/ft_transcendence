@@ -141,4 +141,16 @@ describe('Realtime', () => {
     trigger('unauthorized');
     expect(socket.disconnect).toHaveBeenCalled();
   });
+
+  it('passes created and updated notifications to subscribers', () => {
+    const realtime = start();
+    const received: unknown[] = [];
+    realtime.notifications.subscribe((notification) => received.push(notification));
+    trigger('notification.created', { id: 'n1', readAt: null });
+    trigger('notification.updated', { id: 'n1', readAt: '2026-12-09T10:00:00.000Z' });
+    expect(received).toEqual([
+      { id: 'n1', readAt: null },
+      { id: 'n1', readAt: '2026-12-09T10:00:00.000Z' },
+    ]);
+  });
 });
