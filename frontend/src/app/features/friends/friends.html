@@ -1,0 +1,190 @@
+<section class="friends">
+  <h1>{{ 'friends.title' | transloco }}</h1>
+  <h2>{{ 'friends.search.title' | transloco }}</h2>
+  <p>{{ 'friends.search.hint' | transloco }}</p>
+  <form class="search" [formGroup]="searchForm" (ngSubmit)="search()" role="search" novalidate>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'friends.search.query' | transloco }}</mat-label>
+      <input matInput type="search" formControlName="q" [maxlength]="searchMax" required />
+      @if (query.hasError('maxlength')) {
+        <mat-error>{{ 'validation.maxLength' | transloco: { max: searchMax } }}</mat-error>
+      } @else {
+        <mat-error>{{ 'validation.minLength' | transloco: { min: searchMin } }}</mat-error>
+      }
+    </mat-form-field>
+    <button mat-flat-button type="submit" [disabled]="searching()">
+      {{ 'friends.search.submit' | transloco }}
+    </button>
+  </form>
+
+  @if (searching()) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'common.loading' | transloco" />
+  }
+  @if (searchErrorKey(); as key) {
+    <p class="form-error" role="alert">{{ key | transloco }}</p>
+  }
+  <div aria-live="polite" [attr.aria-busy]="searching()">
+    @if (results(); as users) {
+      @if (users.length === 0) {
+        <p>{{ 'friends.search.noResults' | transloco }}</p>
+      } @else {
+        <ul class="results" [attr.aria-label]="'friends.search.results' | transloco">
+          @for (user of users; track user.id) {
+            <li>
+              <app-avatar [userId]="user.id" [version]="user.avatarUrl" [size]="40" />
+              <span class="name">{{ user.displayName }}</span>
+              <div class="actions">
+                @switch (user.relationshipStatus) {
+                  @case ('NONE') {
+                    <button
+                      mat-flat-button
+                      type="button"
+                      [disabled]="working()"
+                      (click)="add(user)"
+                    >
+                      {{ 'friends.actions.add' | transloco }}
+                    </button>
+                  }
+                  @case ('REQUEST_SENT') {
+                    <span>{{ 'friends.status.sent' | transloco }}</span>
+                    @if (user.friendRequestId; as requestId) {
+                      <button
+                        mat-stroked-button
+                        type="button"
+                        [disabled]="working()"
+                        (click)="deleteRequest(requestId, false)"
+                      >
+                        {{ 'friends.actions.cancel' | transloco }}
+                      </button>
+                    }
+                  }
+                  @case ('REQUEST_RECEIVED') {
+                    @if (user.friendRequestId; as requestId) {
+                      <button
+                        mat-flat-button
+                        type="button"
+                        [disabled]="working()"
+                        (click)="accept(requestId)"
+                      >
+                        {{ 'friends.actions.accept' | transloco }}
+                      </button>
+                      <button
+                        mat-stroked-button
+                        type="button"
+                        [disabled]="working()"
+                        (click)="deleteRequest(requestId, true)"
+                      >
+                        {{ 'friends.actions.reject' | transloco }}
+                      </button>
+                    }
+                  }
+                  @case ('FRIENDS') {
+                    <span>{{ 'friends.status.friends' | transloco }}</span>
+                  }
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    }
+  </div>
+
+  @if (working()) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'common.loading' | transloco" />
+  }
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'common.loading' | transloco" />
+  }
+  @if (loadErrorKey(); as key) {
+    <div role="alert" class="form-error">
+      <p>{{ key | transloco }}</p>
+      <button mat-stroked-button type="button" (click)="reload()">
+        {{ 'common.retry' | transloco }}
+      </button>
+    </div>
+  }
+  @if (loaded()) {
+    <section class="friend-section" aria-labelledby="received-title">
+      <h2 id="received-title">
+        {{ 'friends.received.title' | transloco }} ({{ received().length }})
+      </h2>
+      <ul class="results">
+        @for (request of received(); track request.id) {
+          <li>
+            <app-avatar [userId]="request.user.id" [version]="request.user.avatarUrl" [size]="40" />
+            <span class="name">{{ request.user.displayName }}</span>
+            <div class="actions">
+              <button
+                mat-flat-button
+                type="button"
+                [disabled]="working()"
+                (click)="accept(request.id)"
+              >
+                {{ 'friends.actions.accept' | transloco }}
+              </button>
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="working()"
+                (click)="deleteRequest(request.id, true)"
+              >
+                {{ 'friends.actions.reject' | transloco }}
+              </button>
+            </div>
+          </li>
+        } @empty {
+          <li>{{ 'friends.received.empty' | transloco }}</li>
+        }
+      </ul>
+    </section>
+    <section class="friend-section" aria-labelledby="sent-title">
+      <h2 id="sent-title">{{ 'friends.sent.title' | transloco }} ({{ sent().length }})</h2>
+      <ul class="results">
+        @for (request of sent(); track request.id) {
+          <li>
+            <app-avatar [userId]="request.user.id" [version]="request.user.avatarUrl" [size]="40" />
+            <span class="name">{{ request.user.displayName }}</span>
+            <div class="actions">
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="working()"
+                (click)="deleteRequest(request.id, false)"
+              >
+                {{ 'friends.actions.cancel' | transloco }}
+              </button>
+            </div>
+          </li>
+        } @empty {
+          <li>{{ 'friends.sent.empty' | transloco }}</li>
+        }
+      </ul>
+    </section>
+    <section class="friend-section" aria-labelledby="friends-title">
+      <h2 id="friends-title">{{ 'friends.list.title' | transloco }} ({{ friends().length }})</h2>
+      <ul class="results">
+        @for (friend of friends(); track friend.id) {
+          <li>
+            <app-avatar [userId]="friend.id" [version]="friend.avatarUrl" [size]="40" />
+            <span class="name">{{ friend.displayName }}</span>
+            <span class="presence" [class.online]="friend.online">
+              <span class="dot" aria-hidden="true"></span>
+              {{ (friend.online ? 'friends.status.online' : 'friends.status.offline') | transloco }}
+            </span>
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="working()"
+              (click)="remove(friend)"
+            >
+              {{ 'friends.actions.remove' | transloco }}
+            </button>
+          </li>
+        } @empty {
+          <li>{{ 'friends.list.empty' | transloco }}</li>
+        }
+      </ul>
+    </section>
+  }
+</section>

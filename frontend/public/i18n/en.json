@@ -3,6 +3,7 @@
     "name": "ft_transcendence"
   },
   "nav": {
+    "friends": "Friends",
     "home": "Home",
     "main": "Main navigation",
     "skip": "Skip to content",
@@ -14,6 +15,53 @@
     "search": "Search",
     "dataTools": "Import / export",
     "profile": "Profile"
+  },
+  "friends": {
+    "title": "Friends",
+    "search": {
+      "title": "Find people",
+      "hint": "Search by name (at least 2 characters) or full email address. Up to 20 results are shown.",
+      "query": "Name or email",
+      "submit": "Search",
+      "noResults": "No people found.",
+      "results": "Search results"
+    },
+    "actions": {
+      "add": "Add",
+      "accept": "Accept",
+      "reject": "Decline",
+      "cancel": "Cancel",
+      "remove": "Remove"
+    },
+    "status": {
+      "sent": "Request sent",
+      "friends": "Already friends",
+      "online": "Online",
+      "offline": "Offline"
+    },
+    "received": {
+      "title": "Received requests",
+      "empty": "No received requests."
+    },
+    "sent": {
+      "title": "Sent requests",
+      "empty": "No sent requests."
+    },
+    "list": {
+      "title": "Your friends",
+      "empty": "You have no friends yet. Find someone to send a request."
+    },
+    "remove": {
+      "title": "Remove friend?",
+      "message": "Remove {{name}} from your friends?"
+    },
+    "feedback": {
+      "sent": "Request sent",
+      "accepted": "Request accepted",
+      "rejected": "Request declined",
+      "cancelled": "Request cancelled",
+      "removed": "Friend removed"
+    }
   },
   "profile": {
     "title": "My profile",
@@ -542,7 +590,15 @@
     "ATTACHMENT_TYPE_NOT_ALLOWED": "Only PNG, JPEG, GIF, WebP or PDF files are allowed",
     "ATTACHMENT_TOO_LARGE": "The file is larger than 10 MB",
     "ATTACHMENT_LIMIT": "This task already has the maximum number of attachments",
-    "ATTACHMENT_NOT_FOUND": "Attachment not found"
+    "ATTACHMENT_NOT_FOUND": "Attachment not found",
+    "FRIEND_REQUEST_SELF": "You cannot add yourself.",
+    "FRIEND_REQUEST_RECIPIENT_NOT_FOUND": "User not found.",
+    "ALREADY_FRIENDS": "You are already friends.",
+    "FRIEND_REQUEST_ALREADY_SENT": "You have already sent a request.",
+    "FRIEND_REQUEST_RECEIVED": "This person has already sent you a request.",
+    "FRIEND_REQUEST_NOT_FOUND": "The request no longer exists. Lists have been refreshed.",
+    "FRIENDSHIP_NOT_FOUND": "The friendship no longer exists. Lists have been refreshed.",
+    "FRIENDSHIP_CONFLICT": "The relationship changed. Please try again."
   },
   "common": {
     "cancel": "Cancel",
