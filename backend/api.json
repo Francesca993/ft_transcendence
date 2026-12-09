@@ -3859,13 +3859,14 @@
       "NotificationDto": {
         "type": "object",
         "properties": {
+          "orgId": {
+            "type": "string",
+            "nullable": true
+          },
           "id": {
             "type": "string"
           },
           "event": {
-            "type": "string"
-          },
-          "orgId": {
             "type": "string"
           },
           "entityId": {
@@ -3900,9 +3901,9 @@
           }
         },
         "required": [
+          "orgId",
           "id",
           "event",
-          "orgId",
           "entityId",
           "projectId",
           "taskId",
