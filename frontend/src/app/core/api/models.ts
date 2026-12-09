@@ -115,3 +115,22 @@ export interface Page<T> {
   pageSize: number;
   total: number;
 }
+
+export interface AppNotification {
+  id: string;
+  event: string;
+  orgId: string | null;
+  entityId: string | null;
+  projectId: string | null;
+  taskId: string | null;
+  readAt: string | null;
+  createdAt: string;
+  actor: { id: string; displayName: string } | null;
+}
+
+export interface NotificationPage {
+  items: AppNotification[];
+  page: number;
+  pageSize: number;
+  total: number;
+}

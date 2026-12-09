@@ -82,5 +82,11 @@ export const routes: Routes = [
     path: 'terms',
     loadComponent: () => import('./features/legal/terms/terms').then((m) => m.Terms),
   },
+  {
+    path: 'notifications',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/notifications/notifications').then((m) => m.Notifications),
+  },
   { path: '**', component: NotFound },
 ];

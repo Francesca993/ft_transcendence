@@ -5,9 +5,12 @@ import { provideRouter, Router } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Header } from './header';
 import { Session } from '../../auth/session';
+import { signal } from '@angular/core';
+import { UnreadNotifications } from '../../../features/notifications/unread-notifications';
 
 describe('Header', () => {
   let fixture: ComponentFixture<Header>;
+  const unreadCount = signal(0);
 
   async function setup(): Promise<void> {
     await TestBed.configureTestingModule({
@@ -18,7 +21,12 @@ describe('Header', () => {
           translocoConfig: { availableLangs: ['it', 'en', 'es'], defaultLang: 'it' },
         }),
       ],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: UnreadNotifications, useValue: { count: unreadCount } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Header);
@@ -40,6 +48,22 @@ describe('Header', () => {
     expect(hrefs).toContain('/register');
     expect(hrefs).not.toContain('/data-tools');
     expect(hrefs).not.toContain('/search');
+    expect(hrefs).not.toContain('/notifications');
+  });
+
+  it('shows the bell with the number of unread notifications', async () => {
+    sessionStorage.setItem('accessToken', 'abc');
+    unreadCount.set(0);
+    await setup();
+    const el: HTMLElement = fixture.nativeElement;
+    const bell = el.querySelector('a.notifications')!;
+    expect(bell.getAttribute('href')).toBe('/notifications');
+    expect(bell.classList).toContain('mat-badge-hidden');
+
+    unreadCount.set(120);
+    await fixture.whenStable();
+    expect(bell.classList).not.toContain('mat-badge-hidden');
+    expect(bell.querySelector('.mat-badge-content')?.textContent).toContain('99+');
   });
 
   it('shows the user menu and logs out', async () => {
