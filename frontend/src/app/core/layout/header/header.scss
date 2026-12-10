@@ -14,3 +14,58 @@
   margin-right: 8px;
   vertical-align: middle;
 }
+
+.user-name {
+  display: inline-block;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+.nav-toggle {
+  display: none;
+}
+
+// Below this width the links of a member no longer fit next to the account controls.
+@media (max-width: 1099.98px) {
+  .collapsible .nav-toggle {
+    display: inline-block;
+  }
+
+  .collapsible .links {
+    display: none;
+  }
+}
+
+@media (max-width: 599.98px) {
+  mat-toolbar {
+    padding: 0 4px;
+  }
+
+  // On a phone even a visitor needs the menu, which already has Home.
+  .brand {
+    display: none;
+  }
+
+  nav .nav-toggle {
+    display: inline-block;
+  }
+
+  nav .links {
+    display: none;
+  }
+
+  .user-menu app-avatar {
+    margin-right: 0;
+  }
+
+  // Still read by screen readers as the name of the button.
+  .user-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
