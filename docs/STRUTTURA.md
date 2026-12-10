@@ -1,118 +1,124 @@
-# Struttura del repository
+# Repository structure
 
-Documento usato per descrivere la responsabilità di ogni cartella e le regole per l'uso.
+This document describes the repository's directories and their responsibilities. For operational commands, see the [Development Guide](DEVELOPMENT_GUIDE.md).
 
-A runtime girano tre servizi:
+Three services run at runtime:
 
 - `gateway` (Nginx)
 - `backend` (NestJS)
 - `db` (PostgreSQL)
 
-Più il job one-shot `migrate`, che applica le migrazioni Prisma all'avvio.
+There are also three one-shot jobs: `migrate` applies Prisma migrations, while `avatar-init` and `attachment-init` prepare volume permissions. The frontend is built into the gateway image, without a separate service.
 
-## Radice
+## Root
 
-- `certs/` — Certificato HTTPS locale e autorità che lo firma, creati da `scripts/gen-cert.sh` e montati nel gateway; versionato solo `.gitkeep`.
-- `nginx/` — Gateway, unico servizio esposto: termina TLS, serve la build di Angular e inoltra `/api` e `/socket.io` (upgrade WebSocket) al backend.
-  - `templates/` — Template di configurazione Nginx (`*.template`), renderizzati con `envsubst` all'avvio.
-  - `docker-entrypoint.d/` — Script eseguiti all'avvio prima di Nginx; qui il certificato self-signed di riserva, quando `certs/` è vuota.
-- `frontend/` — SPA Angular.
-- `backend/` — API REST e gateway WebSocket NestJS; unico accesso al database, tramite Prisma.
-- `scripts/` — Script di supporto all'avvio con un solo comando e alla verifica dello stack (es. generazione di `.env` con secrets casuali).
-- `docs/` — Materiale interno (subject, bozze, questo documento). (da non versionare)
+- `certs/` — Local HTTPS certificate and its signing authority, created by `scripts/gen-cert.sh` and mounted in the gateway; only `.gitkeep` is tracked.
+- `nginx/` — Gateway and only exposed service: terminates TLS, serves the Angular build, and forwards `/api` and `/socket.io` (WebSocket upgrade) to the backend.
+  - `templates/` — Nginx configuration templates (`*.template`), rendered with `envsubst` at startup.
+  - `docker-entrypoint.d/` — Scripts run before Nginx at startup; includes the fallback self-signed certificate setup when `certs/` is empty.
+- `frontend/` — Angular SPA.
+- `backend/` — NestJS REST API and WebSocket gateway; the only database access point, through Prisma.
+- `scripts/` — Scripts supporting single-command startup and stack verification (for example, generating `.env` with random secrets).
+- `docs/` — Development documentation and reference material; it is not ignored by Git.
+- `.github/workflows/` — GitHub Actions workflows for CI checks.
+- `scripts/toolchain/` — Toolchain versions and installation script.
 
-File in radice:
+Root files:
 
-- `README.md` (in inglese, richiesto dal subject)
-- `compose.yaml` (orchestrazione)
-- `.env.example` (da creare)
-- `.gitignore`
+- `README.md` (in English, as required by the subject)
+- `compose.yaml` — Application stack and persistent volumes.
+- `compose.test.yaml` — Docker configuration for E2E tests.
+- `.env.example` — Local configuration template.
+- `.gitignore` — Exclusions for secrets, dependencies, builds, and local files.
+- `FT_TRANSCENDENCE_PANORAMICA.md`, `checlist_funzioni.md` — Overview notes and checklist.
+- `oauth_migration_preview.sql` — OAuth migration SQL preview file.
 
 ## frontend/
 
-`src/` contiene `main.ts`, `index.html` e gli stili globali;
-`src/app/` è la radice applicativa (provider in `app.config.ts`, rotte root in `app.routes.ts`, componente radice) e ospita le cartelle seguenti.
+`src/` contains `main.ts`, `index.html`, and global styles;
+`src/app/` is the application root (providers in `app.config.ts`, root routes in `app.routes.ts`, and the root component) and contains the following directories.
 
-- `public/` — Asset statici copiati nella build (favicon, avatar di default).
-  - `i18n/` — Dizionari JSON per lingua (en, it e una terza), caricati a runtime.
-- `src/app/core/` — Servizi singleton e infrastruttura applicativa, istanziati una sola volta all'avvio.
-  - `api/` — Client HTTP tipizzato (tipi generati da `backend/api.json`) e mappatura degli errori in codici traducibili.
-  - `auth/` — Stato di sessione, guard di rotta (autenticazione, ruolo) e interceptor per 401/refresh. I token viaggiano in cookie `HttpOnly`: il frontend non li legge né li memorizza.
-  - `realtime/` — Connessione Socket.IO condivisa, ingresso/uscita dalle stanze, presenza, riconnessione con risincronizzazione dello stato.
-  - `i18n/` — Configurazione Transloco, selettore di lingua, sincronizzazione di `<html lang>`.
-  - `layout/` — Shell applicativa: header, navigazione, footer con i link a Privacy Policy e Terms of Service.
-- `src/app/shared/` — Elementi riusabili privi di logica di dominio.
-  - `ui/` — Componenti di presentazione (pulsanti, modali, campi form, avatar).
-  - `pipes/` — Pipe di formattazione pure.
-  - `directives/` — Direttive riusabili (gestione del focus, accessibilità).
-- `src/app/features/` — Un'area funzionale per cartella, caricata in lazy loading, con rotte, pagine, componenti e stato locale propri.
-  - `auth/` — Login, registrazione, callback OAuth.
-  - `profile/` — Profilo proprio e pubblico, modifica dati, avatar, lingua.
-  - `friends/` — Richieste di amicizia, elenco amici, stato online.
-  - `organizations/` — Elenco e dettaglio, gestione di membri e ruoli.
-  - `projects/` — Elenco e gestione dei progetti di un'organizzazione.
-  - `board/` — Board kanban: colonne, drag & drop, dettaglio task con commenti e allegati, aggiornamenti in tempo reale.
-  - `notifications/` — Centro notifiche.
-  - `search/` — Ricerca con filtri, ordinamento e paginazione.
-  - `analytics/` — Dashboard dell'attività utente e grafici.
-  - `data-tools/` — Export e import dei dati.
-  - `admin/` — Gestione utenti e ruoli di sistema (solo ADMIN).
-  - `legal/` — Privacy Policy e Terms of Service.
+- `public/` — Static assets copied into the build (favicon, default avatar).
+  - `i18n/` — JSON dictionaries for each language (en, it, es), loaded at runtime.
+- `src/app/core/` — Singleton services and application infrastructure, instantiated once at startup.
+  - `api/` — HTTP clients, TypeScript models maintained in `models.ts`, date utilities, and error mapping to translatable codes.
+  - `auth/` — Session state, authentication and guest access guards, permission checks, and HTTP interceptor. The JWT is stored in `sessionStorage` and sent as a Bearer token; there is no refresh flow.
+  - `realtime/` — Shared Socket.IO connection, joining/leaving rooms, presence, and reconnection with state resynchronization.
+  - `i18n/` — Transloco configuration, language selector, and `<html lang>` synchronization.
+  - `layout/` — Application shell: header, navigation, and footer with Privacy Policy and Terms of Service links.
+- `src/app/shared/` — Reusable elements without domain logic.
+  - `ui/` — Presentation components (buttons, modals, form fields, avatars).
+  - `pipes/` — Pure formatting pipes.
+- `src/app/features/` — Functional areas with pages, components, and services; routes are defined in `app.routes.ts`.
+  - `auth/` — Login, registration, and OAuth callback.
+  - `profile/` — Personal profile, data editing, avatar, and language.
+  - `friends/` — Friend requests, friend list, and online status.
+  - `organizations/` — List and details, member and role management.
+  - `projects/` — Listing and managing an organization's projects.
+  - `board/` — Kanban board: columns, drag and drop, task details with comments and attachments, and real-time updates.
+  - `notifications/` — Notification center.
+  - `search/` — Search with filters, sorting, and pagination.
+  - `analytics/` — User activity dashboard and charts.
+  - `data-tools/` — Data export and import.
+  - `legal/` — Privacy Policy and Terms of Service.
 
 ## backend/
 
-- `prisma/` — Modello dati e migrazioni.
-  - `schema/` — Schema Prisma suddiviso per dominio (un file per area).
-  - `migrations/` — Migrazioni SQL versionate, applicate dal job `migrate`.
-- `src/` — Codice applicativo. Ogni cartella, escluso `common/`, è un modulo NestJS (`*.module.ts`, controller, service, `dto/`).
-  - Infrastruttura:
-    - `prisma/` — `PrismaService`: connessione al database e ciclo di vita del client.
-    - `common/` — Elementi condivisi.
-      - `decorators/` — Decorator personalizzati non legati a un solo modulo (per ora nessuno).
-      - `dto/` — DTO condivisi (paginazione, formato di errore).
-      - `filters/` — Exception filter: mappano le eccezioni in risposte con `code` stabile.
-      - `pipes/` — Pipe di validazione e trasformazione.
-      - `domain-errors.ts`, `prisma-errors.ts`, `transforms.ts` — Errori usati da più moduli, riconoscimento dei codici di errore Prisma, trasformazioni dei DTO.
-    - `events/` — Catalogo tipizzato degli eventi di dominio e bus interno. I servizi emettono dopo il commit; notifiche, realtime e analytics li consumano. Analytics e le notifiche li ricevono tutti con `onAny`.
-    - `health/` — Endpoint `/api/health` (liveness e ping al DB) per l'healthcheck Docker.
-  - Moduli di dominio:
-    - `auth/` — Registrazione, login, sessione via cookie JWT, refresh con rotazione, OAuth 2.0; `JwtAuthGuard` (con `JwtSecurityModule`) e decorator `@CurrentUser()` (id dell'utente autenticato).
-    - `users/` — Profilo, avatar, profilo pubblico, preferenze (lingua).
-    - `friends/` — Relazioni di amicizia (richiesta, accettazione, rimozione).
-    - `admin/` — CRUD utenti e ruolo di sistema; riservato agli ADMIN.
-    - `organizations/` — CRUD organizzazioni, membri, inviti.
-    - `permissions/` — Matrice ruolo / azioni, `OrgPermissionGuard` e decorator `@OrgPermission(azione)`: il ruolo si cerca nell'organizzazione indicata da `:orgId` nel percorso.
-    - `projects/` — CRUD progetti.
-    - `tasks/` — CRUD task, assegnazione, stato, ordinamento (`position`) e `version` per l'optimistic locking.
-    - `comments/` — Commenti sui task.
-    - `files/` — Allegati dei task: upload, download, anteprima ed eliminazione; validazione di tipo, dimensione e magic bytes; storage su volume, accesso solo tramite backend. L'avatar resta in `users/`.
-    - `search/` — Ricerca avanzata con filtri, ordinamento e paginazione.
-    - `notifications/` — Persistenza e consegna delle notifiche a partire dagli eventi di dominio.
-    - `realtime/` — Gateway Socket.IO: autenticazione dell'handshake con il token di accesso (`auth.token`), stanze per utente, per organizzazione (seguono le membership) e per board (aperte dal client con `board:join`), inoltro degli eventi di dominio, presenza online. Gli altri moduli lo usano tramite `RealtimeService`.
-    - `analytics/` — ActivityLog (registro delle azioni, scritto a ogni evento di dominio) e statistiche aggregate. Dopo ogni riga avvisa l'organizzazione con `activity.recorded` tramite `RealtimeService`.
-    - `data-tools/` — Export JSON/CSV e import validato con operazioni bulk.
-- `test/` — Test end-to-end dell'API.
+- `prisma/` — Data model and migrations.
+  - `schema/` — Prisma schema split by domain (one file per area).
+  - `migrations/` — Tracked SQL migrations, applied by the `migrate` job.
+- `assets/avatars/` — Default avatar distributed with the backend.
+- `api.json` — Tracked OpenAPI specification.
+- `prisma.config.ts` — Prisma configuration.
+- `src/` — Application code; NestJS modules group controllers, services, and DTOs as needed. `main.ts` starts the server, `configure-app.ts` configures the application, and `openapi.ts` generates the API specification.
+  - Infrastructure:
+    - `prisma/` — `PrismaService`: database connection and client lifecycle.
+    - `common/` — Shared elements.
+      - `dto/` — Shared DTOs (pagination, error format).
+      - `filters/` — Exception filters: map exceptions to responses with a stable `code`.
+      - `pipes/` — Validation and transformation pipes.
+      - `domain-errors.ts`, `prisma-errors.ts`, `transforms.ts` — Errors used across modules, Prisma error code detection, and DTO transformations.
+    - `events/` — Typed domain event catalog and internal bus. Services emit after commit; notifications, realtime, and analytics consume events. Analytics and notifications receive all events through `onAny`.
+    - `health/` — `/api/health` endpoint (liveness and database ping) for the Docker health check.
+  - Domain modules:
+    - `auth/` — Registration, login with JWT access tokens, and OAuth 2.0 (`oauth/`, with Google and 42 providers); `JwtAuthGuard` (with `JwtSecurityModule`) and the `@CurrentUser()` decorator (authenticated user's ID).
+    - `users/` — Profile, avatar, public profile, and preferences (language).
+    - `friends/` — Friendship relationships (requests, acceptance, removal).
+    - `organizations/` — Organization CRUD, adding and removing members, and changing roles.
+    - `permissions/` — Role/action matrix, `OrgPermissionGuard`, and the `@OrgPermission(action)` decorator: the role is looked up in the organization identified by `:orgId` in the path.
+    - `projects/` — Project CRUD.
+    - `tasks/` — Task CRUD, assignment, status, ordering (`position`), and `version` for optimistic locking.
+    - `comments/` — Task comments.
+    - `files/` — Task attachments: upload, download, preview, and deletion; type, size, and magic byte validation; volume storage accessible only through the backend. Avatars remain in `users/`.
+    - `search/` — Advanced search with filters, sorting, and pagination.
+    - `notifications/` — Notification persistence and delivery based on domain events.
+    - `realtime/` — Socket.IO gateway: handshake authentication with the access token (`auth.token`), rooms per user, organization (following memberships), and board (opened by the client with `board:join`), domain event forwarding, and online presence. Other modules use it through `RealtimeService`.
+    - `analytics/` — ActivityLog (action log, written for each domain event) and aggregate statistics. After each row, notifies the organization with `activity.recorded` through `RealtimeService`.
+    - `data-tools/` — JSON/CSV export and validated import using bulk operations.
+- `test/` — API end-to-end tests, some unit tests, and shared support in `support/`. Other unit tests sit alongside the code in `src/`.
 
-## Regole
+## docs/
 
-### Contratto API
+- [DEVELOPMENT_GUIDE.md](DEVELOPMENT_GUIDE.md) — Operational guide in English: startup, HTTPS certificate, database, tests, and Git.
+- `STRUTTURA.md` — This document.
+- `BACKLOG.md`, `MODULES.md`, `REGISTRATION.md` — Backlog, module notes, and registration notes.
+- `general/` — Reference PDFs and a subject summary document.
 
-- `backend/api.json` è l'unica fonte del contratto tra frontend e backend: generato da NestJS (Swagger) con uno script del backend e versionato. Ogni modifica agli endpoint cambia questo file nella stessa PR, così la variazione del contratto è una diff.
-- Il frontend ne genera i tipi in `src/app/core/api/` a ogni build. Sono file generati: non si modificano a mano e non si versionano (il percorso va aggiunto al `.gitignore`).
-- La corrispondenza tra `api.json` e il codice è verificata in automatico (controllo da definire).
-- Le risorse di un'organizzazione stanno sotto `/api/organizations/:orgId/...` (membri, progetti, task e, dentro i task, i commenti). Così il guard conosce l'organizzazione dal percorso e ogni query può filtrare per essa (controllo di appartenenza). Non si usano percorsi come `/api/tasks/:id`, che non dicono a quale organizzazione appartiene la risorsa. Dove il PDF di architettura dice altro, vale questa regola (vedi `SCOSTAMENTI_DAL_PDF.md`).
+## Rules
 
-### Dipendenze tra cartelle
+### API contract
 
-- Frontend:
-  - `features/` può importare da `core/` e `shared/`;
-  - `core/` solo da `shared/`;
-  - `shared/` né da `core/` né da `features/`;
-  - una feature non importa mai da un'altra feature.
-- Backend: un modulo ne usa un altro solo tramite i provider che questo esporta (`exports`) o tramite gli eventi di `events/`, mai tramite i suoi file interni.
-- Eccezione: le radici di composizione (`src/app/app.config.ts` e `src/app/app.routes.ts` nel frontend, `src/app.module.ts` nel backend) assemblano moduli e feature.
-- Il rispetto delle regole è verificato dal lint (strumento da scegliere).
+- `backend/api.json` is the single source of the contract between frontend and backend: generated by NestJS (Swagger) through a backend script and tracked in Git. Every endpoint change updates this file in the same PR, making the contract change visible in the diff.
+- Frontend clients and models in `src/app/core/api/` are maintained manually: the build does not generate types from the specification.
+- `scripts/ci.sh backend` regenerates OpenAPI and checks that it matches `backend/api.json`.
+- Organization resources live under `/api/organizations/:orgId/...` (members, projects, tasks, and comments within tasks). This lets the guard identify the organization from the path and each query filter by it (membership check). Paths such as `/api/tasks/:id`, which do not identify the resource's organization, are not used.
 
-### README
+### Dependency organization
 
-- Il `README.md` non può referenziare file in `docs/` (ignorata da Git).
+- In the frontend, `core/` holds shared services, `shared/` reusable components and pipes, and `features/` application features. The composition roots `app.config.ts` and `app.routes.ts` configure providers and navigation.
+- In the backend, `app.module.ts` composes the modules. Modules share exported providers and use the bus in `events/` for notifications, statistics, and real-time updates.
+- No dedicated directory boundary check is configured. Backend lint uses Oxlint; frontend checks run builds and tests.
+
+### README and documentation
+
+`README.md` links to the [Development Guide](DEVELOPMENT_GUIDE.md). The HTTPS certificate step points to [Local HTTPS certificate setup](DEVELOPMENT_GUIDE.md#local-https-certificate-setup). When renaming a guide or translating a heading, update the corresponding links and anchors as well.
