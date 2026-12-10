@@ -667,5 +667,21 @@
     "back": "Volver",
     "loading": "Cargando...",
     "retry": "Reintentar"
+  },
+  "datepicker": {
+    "calendarLabel": "Calendario",
+    "openCalendarLabel": "Abrir el calendario",
+    "closeCalendarLabel": "Cerrar el calendario",
+    "prevMonthLabel": "Mes anterior",
+    "nextMonthLabel": "Mes siguiente",
+    "prevYearLabel": "Año anterior",
+    "nextYearLabel": "Año siguiente",
+    "prevMultiYearLabel": "24 años anteriores",
+    "nextMultiYearLabel": "24 años siguientes",
+    "switchToMonthViewLabel": "Elegir día",
+    "switchToMultiYearViewLabel": "Elegir mes y año",
+    "startDateLabel": "Fecha de inicio",
+    "endDateLabel": "Fecha de fin",
+    "comparisonDateLabel": "Intervalo de comparación"
   }
 }
