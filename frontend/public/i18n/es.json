@@ -183,7 +183,7 @@
   },
   "privacy": {
     "title": "Política de privacidad",
-    "updated": "Última actualización: 27 de noviembre de 2026",
+    "updated": "Última actualización: 10 de diciembre de 2026",
     "intro": "La presente política, facilitada conforme a los artículos 13 y 14 del Reglamento (UE) 2016/679 (RGPD), describe cómo ft_transcendence (el \"Servicio\") trata los datos personales de sus usuarios (los \"Usuarios\").",
     "sections": {
       "controller": {
@@ -200,7 +200,7 @@
       },
       "sharing": {
         "title": "4. Destinatarios de los datos",
-        "text": "El nombre, la imagen de perfil, el contenido y la actividad del Usuario son visibles para los miembros de las organizaciones a las que pertenece. Los administradores del Servicio pueden acceder a las cuentas con fines de seguridad y mantenimiento. El Responsable no comunica los datos a terceros. La autenticación mediante Google o 42 está sujeta también a las políticas de privacidad de los respectivos proveedores."
+        "text": "El nombre y la imagen de perfil del Usuario son visibles para los demás usuarios registrados, que pueden encontrarlo por nombre o correo electrónico; quien conozca la dirección de la imagen puede abrirla sin iniciar sesión. Los amigos ven además si el Usuario está en línea. El contenido y la actividad son visibles para los miembros de las organizaciones a las que pertenece. Los administradores del Servicio pueden acceder a las cuentas con fines de seguridad y mantenimiento. El Responsable no comunica los datos a terceros. La autenticación mediante Google o 42 está sujeta también a las políticas de privacidad de los respectivos proveedores."
       },
       "storage": {
         "title": "5. Cookies y almacenamiento local",
@@ -667,5 +667,21 @@
     "back": "Volver",
     "loading": "Cargando...",
     "retry": "Reintentar"
+  },
+  "datepicker": {
+    "calendarLabel": "Calendario",
+    "openCalendarLabel": "Abrir el calendario",
+    "closeCalendarLabel": "Cerrar el calendario",
+    "prevMonthLabel": "Mes anterior",
+    "nextMonthLabel": "Mes siguiente",
+    "prevYearLabel": "Año anterior",
+    "nextYearLabel": "Año siguiente",
+    "prevMultiYearLabel": "24 años anteriores",
+    "nextMultiYearLabel": "24 años siguientes",
+    "switchToMonthViewLabel": "Elegir día",
+    "switchToMultiYearViewLabel": "Elegir mes y año",
+    "startDateLabel": "Fecha de inicio",
+    "endDateLabel": "Fecha de fin",
+    "comparisonDateLabel": "Intervalo de comparación"
   }
 }

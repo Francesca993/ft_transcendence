@@ -1,50 +1,41 @@
 <header>
   <mat-toolbar>
-    <a mat-button routerLink="/">{{ 'app.name' | transloco }}</a>
-    <nav [attr.aria-label]="'nav.main' | transloco">
-      <a
-        mat-button
-        routerLink="/"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }"
-        ariaCurrentWhenActive="page"
+    <a mat-button class="brand" routerLink="/">{{ 'app.name' | transloco }}</a>
+    <nav [attr.aria-label]="'nav.main' | transloco" [class.collapsible]="session.isLoggedIn()">
+      <button
+        mat-icon-button
+        class="nav-toggle"
+        [matMenuTriggerFor]="navMenu"
+        [attr.aria-label]="'nav.main' | transloco"
       >
-        {{ 'nav.home' | transloco }}
-      </a>
-      @if (session.isLoggedIn()) {
-        <a
-          mat-button
-          routerLink="/friends"
-          routerLinkActive="active"
-          ariaCurrentWhenActive="page"
-        >
-          {{ 'nav.friends' | transloco }}
-        </a>
-        <a
-          mat-button
-          routerLink="/organizations"
-          routerLinkActive="active"
-          ariaCurrentWhenActive="page"
-        >
-          {{ 'nav.organizations' | transloco }}
-        </a>
-        <a
-          mat-button
-          routerLink="/search"
-          routerLinkActive="active"
-          ariaCurrentWhenActive="page"
-        >
-          {{ 'nav.search' | transloco }}
-        </a>
-        <a
-          mat-button
-          routerLink="/data-tools"
-          routerLinkActive="active"
-          ariaCurrentWhenActive="page"
-        >
-          {{ 'nav.dataTools' | transloco }}
-        </a>
-      }
+        <mat-icon aria-hidden="true">menu</mat-icon>
+      </button>
+      <mat-menu #navMenu="matMenu">
+        @for (link of links(); track link.path) {
+          <a
+            mat-menu-item
+            [routerLink]="link.path"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+            ariaCurrentWhenActive="page"
+          >
+            {{ link.label | transloco }}
+          </a>
+        }
+      </mat-menu>
+      <div class="links">
+        @for (link of links(); track link.path) {
+          <a
+            mat-button
+            [routerLink]="link.path"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+            ariaCurrentWhenActive="page"
+          >
+            {{ link.label | transloco }}
+          </a>
+        }
+      </div>
     </nav>
     <span class="spacer"></span>
     <app-language-switcher />
@@ -68,7 +59,7 @@
         } @else {
           <mat-icon aria-hidden="true">account_circle</mat-icon>
         }
-        {{ session.user()?.displayName ?? ('nav.account' | transloco) }}
+        <span class="user-name">{{ session.user()?.displayName ?? ('nav.account' | transloco) }}</span>
       </button>
       <mat-menu #userMenu="matMenu">
         <a mat-menu-item class="profile" routerLink="/profile">

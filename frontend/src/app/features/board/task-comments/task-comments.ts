@@ -1,6 +1,20 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+  FormGroupDirective,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
@@ -55,6 +69,7 @@ export class TaskComments {
 
   protected readonly lang = activeLang();
   protected readonly textMax = COMMENT_TEXT_MAX;
+  private readonly formDirective = viewChild(FormGroupDirective);
   protected readonly form = this.fb.group({
     text: [
       '',
@@ -137,7 +152,7 @@ export class TaskComments {
               ? comments
               : [...(comments ?? []), comment],
           );
-          this.form.reset();
+          this.formDirective()?.resetForm();
         },
         error: (error: unknown) => {
           this.sending.set(false);

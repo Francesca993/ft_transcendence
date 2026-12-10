@@ -6,6 +6,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDatepickerModule } from '@angular/material/datepicker';
+import { provideDatepickerLabels } from '../../../core/i18n/datepicker-intl';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -37,6 +38,7 @@ function sameFields(a: Task, b: Task): boolean {
 }
 
 @Component({
+  providers: [provideDatepickerLabels()],
   imports: [
     TaskComments,
     ReactiveFormsModule,

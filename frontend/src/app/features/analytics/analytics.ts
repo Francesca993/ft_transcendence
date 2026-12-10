@@ -7,6 +7,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
 import { MatDatepickerModule } from '@angular/material/datepicker';
+import { provideDatepickerLabels } from '../../core/i18n/datepicker-intl';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -63,6 +64,7 @@ interface PersonRow {
 }
 
 @Component({
+  providers: [provideDatepickerLabels()],
   selector: 'app-analytics',
   imports: [
     ReactiveFormsModule,

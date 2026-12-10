@@ -183,7 +183,7 @@
   },
   "privacy": {
     "title": "Privacy Policy",
-    "updated": "Last updated: November 27, 2026",
+    "updated": "Last updated: December 10, 2026",
     "intro": "This notice, provided pursuant to Articles 13 and 14 of Regulation (EU) 2016/679 (GDPR), describes how ft_transcendence (the \"Service\") processes the personal data of its users (\"Users\").",
     "sections": {
       "controller": {
@@ -200,7 +200,7 @@
       },
       "sharing": {
         "title": "4. Recipients of the data",
-        "text": "The User's name, profile picture, content and activity are visible to the members of the organizations the User belongs to. Service administrators may access accounts for security and maintenance purposes. The Controller does not disclose data to third parties. Authentication through Google or 42 is also subject to the privacy notices of the respective providers."
+        "text": "The User's name and profile picture are visible to other registered users, who can find the User by name or email address; anyone who has the address of the picture can open it without signing in. Friends can also see whether the User is online. Content and activity are visible to the members of the organizations the User belongs to. Service administrators may access accounts for security and maintenance purposes. The Controller does not disclose data to third parties. Authentication through Google or 42 is also subject to the privacy notices of the respective providers."
       },
       "storage": {
         "title": "5. Cookies and local storage",
@@ -667,5 +667,21 @@
     "back": "Back",
     "loading": "Loading...",
     "retry": "Try again"
+  },
+  "datepicker": {
+    "calendarLabel": "Calendar",
+    "openCalendarLabel": "Open calendar",
+    "closeCalendarLabel": "Close calendar",
+    "prevMonthLabel": "Previous month",
+    "nextMonthLabel": "Next month",
+    "prevYearLabel": "Previous year",
+    "nextYearLabel": "Next year",
+    "prevMultiYearLabel": "Previous 24 years",
+    "nextMultiYearLabel": "Next 24 years",
+    "switchToMonthViewLabel": "Choose date",
+    "switchToMultiYearViewLabel": "Choose month and year",
+    "startDateLabel": "Start date",
+    "endDateLabel": "End date",
+    "comparisonDateLabel": "Comparison range"
   }
 }

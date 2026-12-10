@@ -1,8 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators, FormGroupDirective } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
@@ -88,6 +88,7 @@ export class Board {
   protected readonly lang = activeLang();
   protected readonly titleMax = TASK_TITLE_MAX;
   protected readonly statuses = TASK_STATUSES;
+  private readonly formDirective = viewChild(FormGroupDirective);
   protected readonly form = this.fb.group({
     title: [
       '',
@@ -279,7 +280,7 @@ export class Board {
                 : [...current, task];
             });
           }
-          this.form.reset();
+          this.formDirective()?.resetForm();
           this.notifier.success('board.create.done', { title: task.title });
         },
         error: (error: unknown) => {
