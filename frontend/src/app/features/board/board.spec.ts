@@ -244,6 +244,19 @@ describe('Board updates from the socket', () => {
     expect(titlesIn(el, 'TODO')).toEqual(['Task a', 'Task new']);
   });
 
+  it('leaves the title empty and without errors after adding a task', async () => {
+    const { fixture, http, el } = await setupBoard([]);
+    const input = el.querySelector<HTMLInputElement>('input')!;
+    input.value = 'New task';
+    input.dispatchEvent(new Event('input'));
+    el.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    http.expectOne((request) => request.method === 'POST').flush(task('new', 'TODO', 0));
+    await fixture.whenStable();
+
+    expect(input.value).toBe('');
+    expect(el.querySelector('mat-error')).toBeNull();
+  });
+
   it('does not duplicate a task when its socket event arrives before the create response', async () => {
     const { fixture, http, el, realtime } = await setupBoard([]);
     const input = el.querySelector<HTMLInputElement>('input')!;

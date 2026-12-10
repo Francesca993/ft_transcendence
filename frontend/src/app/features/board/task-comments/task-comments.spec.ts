@@ -108,6 +108,19 @@ describe('TaskComments', () => {
     expect(texts).toEqual(['Comment a', 'Hello']);
   });
 
+  it('leaves the field empty and without errors after sending', async () => {
+    await setup('MEMBER', []);
+    const textarea = el.querySelector<HTMLTextAreaElement>('textarea')!;
+    textarea.value = 'Hello';
+    textarea.dispatchEvent(new Event('input'));
+    el.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    http.expectOne(URL).flush({ ...comment('n', 'me'), text: 'Hello' });
+    await fixture.whenStable();
+
+    expect(textarea.value).toBe('');
+    expect(el.querySelector('mat-error')).toBeNull();
+  });
+
   const texts = () => Array.from(el.querySelectorAll('.text')).map((t) => t.textContent!.trim());
 
   function write(value: string): HTMLTextAreaElement {
