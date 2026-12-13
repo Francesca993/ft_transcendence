@@ -12,7 +12,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSelectModule } from '@angular/material/select';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { filter } from 'rxjs';
 import { apiErrorKey } from '../../../core/api/api-error';
@@ -50,7 +49,6 @@ function sameFields(a: Task, b: Task): boolean {
     MatIconModule,
     MatInputModule,
     MatProgressBarModule,
-    MatSelectModule,
     TranslocoPipe,
     TaskAttachments,
   ],
