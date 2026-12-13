@@ -183,7 +183,7 @@
   },
   "privacy": {
     "title": "Privacy Policy",
-    "updated": "Ultimo aggiornamento: 10 dicembre 2026",
+    "updated": "Ultimo aggiornamento: 13 dicembre 2026",
     "intro": "La presente informativa, resa ai sensi degli articoli 13 e 14 del Regolamento (UE) 2016/679 (GDPR), descrive le modalità con cui ft_transcendence (il \"Servizio\") tratta i dati personali degli utenti (gli \"Utenti\").",
     "sections": {
       "controller": {
@@ -192,7 +192,7 @@
       },
       "data": {
         "title": "2. Categorie di dati trattati",
-        "text": "Il Titolare tratta: (a) dati di registrazione, ossia indirizzo email, nome visualizzato, password, conservata esclusivamente in forma di hash, lingua preferita ed eventuale immagine del profilo; (b) dati di autenticazione tramite terze parti: in caso di accesso con Google o 42, l'identificativo dell'account presso il fornitore e l'indirizzo email verificato, con esclusione di qualsiasi credenziale; (c) contenuti generati dall'Utente, quali organizzazioni, progetti, attività, commenti, assegnazioni e ruoli; (d) dati di utilizzo, ossia il registro delle operazioni di creazione, modifica ed eliminazione, con indicazione dell'autore e della data."
+        "text": "Il Titolare tratta: (a) dati di registrazione, ossia indirizzo email, nome visualizzato, password, conservata esclusivamente in forma di hash, lingua preferita ed eventuale immagine del profilo; (b) dati di autenticazione tramite terze parti: in caso di accesso con Google o 42, l'identificativo dell'account presso il fornitore e l'indirizzo email verificato, con esclusione di qualsiasi credenziale; (c) contenuti generati dall'Utente, quali organizzazioni, progetti, attività, commenti, file allegati alle attività, assegnazioni e ruoli; (d) dati di utilizzo, ossia il registro delle operazioni di creazione, modifica ed eliminazione, con indicazione dell'autore e della data; (e) notifiche, ossia gli avvisi generati quando un altro utente compie un'azione che riguarda l'Utente (per esempio un'assegnazione, un cambio di ruolo o una richiesta di amicizia), con il relativo stato di lettura."
       },
       "purposes": {
         "title": "3. Finalità e base giuridica",
@@ -208,11 +208,11 @@
       },
       "security": {
         "title": "6. Misure di sicurezza",
-        "text": "Il Titolare adotta misure tecniche e organizzative adeguate a proteggere i dati: tutte le comunicazioni sono cifrate tramite HTTPS, le password sono conservate esclusivamente in forma di hash e ogni richiesta è soggetta a verifica lato server delle autorizzazioni dell'Utente."
+        "text": "Il Titolare adotta misure tecniche e organizzative adeguate a proteggere i dati: tutte le comunicazioni sono cifrate tramite HTTPS, le password sono conservate esclusivamente in forma di hash e ogni richiesta è soggetta a verifica lato server delle autorizzazioni dell'Utente. I file allegati sono controllati nel tipo, nella dimensione e nel contenuto, sono conservati sul server e possono essere scaricati soltanto dai membri dell'organizzazione."
       },
       "retention": {
         "title": "7. Periodo di conservazione",
-        "text": "I dati sono conservati per tutta la durata dell'account. In caso di cancellazione dell'account, sono eliminati il profilo, l'immagine del profilo, le appartenenze alle organizzazioni e gli account esterni collegati. Le attività e i commenti creati dall'Utente restano nella disponibilità dell'organizzazione privi di riferimenti all'Utente, e le voci del registro delle operazioni sono dissociate dall'Utente. L'Utente che sia l'unico moderatore di un'organizzazione è tenuto a trasferire tale ruolo prima di procedere alla cancellazione."
+        "text": "I dati sono conservati per tutta la durata dell'account. In caso di cancellazione dell'account, sono eliminati il profilo, l'immagine del profilo, le appartenenze alle organizzazioni e gli account esterni collegati. Le attività e i commenti creati dall'Utente restano nella disponibilità dell'organizzazione privi di riferimenti all'Utente, e le voci del registro delle operazioni sono dissociate dall'Utente. Le notifiche dell'Utente sono eliminate insieme all'account. I file allegati caricati dall'Utente restano associati alle attività, privi di riferimenti all'Utente, e sono eliminati quando vengono eliminati l'attività, il progetto o l'organizzazione a cui appartengono. L'Utente che sia l'unico moderatore di un'organizzazione è tenuto a trasferire tale ruolo prima di procedere alla cancellazione."
       },
       "rights": {
         "title": "8. Diritti dell'interessato",
@@ -368,7 +368,9 @@
     "create": {
       "title": "Titolo del nuovo task",
       "submit": "Aggiungi task",
-      "done": "Task \"{{title}}\" aggiunto"
+      "done": "Task \"{{title}}\" aggiunto",
+      "moreDetails": "Aggiungi descrizione, scadenza e assegnatario",
+      "lessDetails": "Nascondi i dettagli"
     },
     "moveTo": "Sposta in {{column}}",
     "actionsLabel": "Azioni per \"{{title}}\"",
