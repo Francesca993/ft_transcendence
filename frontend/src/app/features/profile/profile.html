@@ -76,11 +76,11 @@
 
           <mat-form-field appearance="outline">
             <mat-label>{{ 'profile.details.language' | transloco }}</mat-label>
-            <mat-select formControlName="preferredLanguage">
+            <select matNativeControl formControlName="preferredLanguage">
               @for (lang of languages; track lang) {
-                <mat-option [value]="lang">{{ 'language.' + lang | transloco }}</mat-option>
+                <option [value]="lang">{{ 'language.' + lang | transloco }}</option>
               }
-            </mat-select>
+            </select>
           </mat-form-field>
 
           @if (profileErrorKey(); as key) {

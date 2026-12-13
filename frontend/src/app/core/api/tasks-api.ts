@@ -9,6 +9,9 @@ export const TASK_STATUSES: readonly TaskStatus[] = ['TODO', 'IN_PROGRESS', 'DON
 
 export interface CreateTaskRequest {
   title: string;
+  description?: string;
+  dueDate?: string;
+  assigneeId?: string;
   status?: TaskStatus;
 }
 

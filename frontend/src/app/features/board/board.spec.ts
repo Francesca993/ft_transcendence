@@ -1,17 +1,25 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatDatepickerInputHarness } from '@angular/material/datepicker/testing';
+import { MatInputHarness, MatNativeSelectHarness } from '@angular/material/input/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of, Subject } from 'rxjs';
-import { OrgRole, Task, TaskStatus } from '../../core/api/models';
+import { Member, OrgRole, Task, TaskStatus } from '../../core/api/models';
+import { provideLocalDates } from '../../core/i18n/date-adapter';
 import { BoardTaskEvent, BoardViewers, MembershipRemoved, Realtime } from '../../core/realtime/realtime';
 import { ConfirmDialog } from '../../shared/ui/confirm-dialog/confirm-dialog';
 import { Notifier } from '../../shared/ui/notifier';
 import { Board, placed } from './board';
 
 const URL = '/api/organizations/o1/projects/p1/tasks';
+const MEMBERS_URL = '/api/organizations/o1/members';
+const MEMBERS: Member[] = [
+  { userId: 'u1', displayName: 'Ada', avatarUrl: 'default.png', role: 'MEMBER', joinedAt: '' },
+];
 
 function task(id: string, status: TaskStatus, position: number): Task {
   return {
@@ -77,6 +85,7 @@ describe('Board', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
+        provideLocalDates(),
         { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of(false) }) } },
       ],
     }).compileComponents();
@@ -89,6 +98,7 @@ describe('Board', () => {
     el = fixture.nativeElement;
     fixture.detectChanges();
     http.expectOne(URL).flush(tasks);
+    http.expectOne(MEMBERS_URL).flush(MEMBERS);
     await fixture.whenStable();
   }
 
@@ -123,6 +133,64 @@ describe('Board', () => {
     request.flush({ ...task('n', 'TODO', 0), title: 'New task' });
     await fixture.whenStable();
     expect(titlesIn(el, 'TODO')).toEqual(['New task']);
+  });
+
+  it('shows who each task is assigned to', async () => {
+    await setup('GUEST', [{ ...task('a', 'TODO', 0), assigneeId: 'u1' }, task('b', 'TODO', 1)]);
+    const cards = el.querySelectorAll('.task');
+    expect(cards[0].querySelector('.assignee')?.textContent).toContain('Ada');
+    expect(cards[1].querySelector('.assignee')).toBeNull();
+  });
+
+  it('creates a task with description, due date and assignee', async () => {
+    await setup('MEMBER', []);
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const title = el.querySelector<HTMLInputElement>('input[formcontrolname="title"]')!;
+    title.value = 'Full task';
+    title.dispatchEvent(new Event('input'));
+
+    el.querySelector<HTMLButtonElement>('.details-toggle')!.click();
+    await fixture.whenStable();
+    http.expectOne(MEMBERS_URL).flush(MEMBERS);
+    const notes = await loader.getHarness(MatInputHarness.with({ selector: 'textarea' }));
+    await notes.setValue('  Some notes  ');
+    await (await loader.getHarness(MatDatepickerInputHarness)).setValue('31/12/2026');
+    const assignee = await loader.getHarness(MatNativeSelectHarness);
+    await assignee.selectOptions({ text: 'Ada' });
+
+    el.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    const request = http.expectOne((r) => r.method === 'POST');
+    expect(request.request.body).toEqual({
+      title: 'Full task',
+      description: 'Some notes',
+      dueDate: '2026-12-31T00:00:00.000Z',
+      assigneeId: 'u1',
+    });
+    request.flush({ ...task('n', 'TODO', 0), title: 'Full task', assigneeId: 'u1' });
+    await fixture.whenStable();
+    expect(el.querySelector('.task .assignee')?.textContent).toContain('Ada');
+  });
+
+  it('does not send the details once the panel is closed again', async () => {
+    await setup('MEMBER', []);
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const title = el.querySelector<HTMLInputElement>('input[formcontrolname="title"]')!;
+    title.value = 'Short task';
+    title.dispatchEvent(new Event('input'));
+    const toggle = el.querySelector<HTMLButtonElement>('.details-toggle')!;
+    toggle.click();
+    await fixture.whenStable();
+    http.expectOne(MEMBERS_URL).flush(MEMBERS);
+    const notes = await loader.getHarness(MatInputHarness.with({ selector: 'textarea' }));
+    await notes.setValue('Notes');
+    toggle.click();
+    await fixture.whenStable();
+    expect(el.querySelector('textarea')).toBeNull();
+
+    el.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    const request = http.expectOne((r) => r.method === 'POST');
+    expect(request.request.body).toEqual({ title: 'Short task' });
+    request.flush({ ...task('n', 'TODO', 0), title: 'Short task' });
   });
 
   it('moves a task from the menu to the end of another column', async () => {
@@ -224,6 +292,7 @@ describe('Board updates from the socket', () => {
     const http = TestBed.inject(HttpTestingController);
     const el: HTMLElement = fixture.nativeElement;
     fixture.detectChanges();
+    http.expectOne(MEMBERS_URL).flush(MEMBERS);
     const initialLoad = http.expectOne(URL);
     if (initialTasks) {
       initialLoad.flush(initialTasks);

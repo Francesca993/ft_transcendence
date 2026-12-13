@@ -183,7 +183,7 @@
   },
   "privacy": {
     "title": "Política de privacidad",
-    "updated": "Última actualización: 10 de diciembre de 2026",
+    "updated": "Última actualización: 13 de diciembre de 2026",
     "intro": "La presente política, facilitada conforme a los artículos 13 y 14 del Reglamento (UE) 2016/679 (RGPD), describe cómo ft_transcendence (el \"Servicio\") trata los datos personales de sus usuarios (los \"Usuarios\").",
     "sections": {
       "controller": {
@@ -192,7 +192,7 @@
       },
       "data": {
         "title": "2. Categorías de datos tratados",
-        "text": "El Responsable trata: (a) datos de registro, es decir, dirección de email, nombre visible, contraseña, almacenada exclusivamente en forma de hash, idioma preferido e imagen de perfil, en su caso; (b) datos de autenticación mediante terceros: en caso de acceso con Google o 42, el identificador de la cuenta en el proveedor y la dirección de email verificada, excluida cualquier credencial; (c) contenido generado por el Usuario, como organizaciones, proyectos, tareas, comentarios, asignaciones y roles; (d) datos de uso, es decir, el registro de las operaciones de creación, modificación y eliminación, con indicación del autor y la fecha."
+        "text": "El Responsable trata: (a) datos de registro, es decir, dirección de email, nombre visible, contraseña, almacenada exclusivamente en forma de hash, idioma preferido e imagen de perfil, en su caso; (b) datos de autenticación mediante terceros: en caso de acceso con Google o 42, el identificador de la cuenta en el proveedor y la dirección de email verificada, excluida cualquier credencial; (c) contenido generado por el Usuario, como organizaciones, proyectos, tareas, comentarios, archivos adjuntos a las tareas, asignaciones y roles; (d) datos de uso, es decir, el registro de las operaciones de creación, modificación y eliminación, con indicación del autor y la fecha; (e) notificaciones, es decir, los avisos generados cuando otro usuario realiza una acción que afecta al Usuario (por ejemplo una asignación, un cambio de rol o una solicitud de amistad), con su estado de lectura."
       },
       "purposes": {
         "title": "3. Finalidades y base jurídica",
@@ -208,11 +208,11 @@
       },
       "security": {
         "title": "6. Medidas de seguridad",
-        "text": "El Responsable aplica medidas técnicas y organizativas adecuadas para proteger los datos: todas las comunicaciones se cifran mediante HTTPS, las contraseñas se almacenan exclusivamente en forma de hash y cada petición está sujeta a la verificación en el servidor de los permisos del Usuario."
+        "text": "El Responsable aplica medidas técnicas y organizativas adecuadas para proteger los datos: todas las comunicaciones se cifran mediante HTTPS, las contraseñas se almacenan exclusivamente en forma de hash y cada petición está sujeta a la verificación en el servidor de los permisos del Usuario. Los archivos adjuntos se comprueban en cuanto a tipo, tamaño y contenido, se conservan en el servidor y solo pueden descargarlos los miembros de la organización."
       },
       "retention": {
         "title": "7. Plazo de conservación",
-        "text": "Los datos se conservan mientras exista la cuenta. En caso de supresión de la cuenta, se eliminan el perfil, la imagen de perfil, la pertenencia a organizaciones y las cuentas externas vinculadas. Las tareas y los comentarios creados por el Usuario permanecen a disposición de la organización sin referencia alguna al Usuario, y las entradas del registro de operaciones quedan desvinculadas del Usuario. El Usuario que sea el único moderador de una organización deberá transferir dicho rol antes de proceder a la supresión."
+        "text": "Los datos se conservan mientras exista la cuenta. En caso de supresión de la cuenta, se eliminan el perfil, la imagen de perfil, la pertenencia a organizaciones y las cuentas externas vinculadas. Las tareas y los comentarios creados por el Usuario permanecen a disposición de la organización sin referencia alguna al Usuario, y las entradas del registro de operaciones quedan desvinculadas del Usuario. Las notificaciones del Usuario se eliminan junto con la cuenta. Los archivos adjuntos subidos por el Usuario permanecen asociados a sus tareas sin referencia alguna al Usuario, y se eliminan cuando se eliminan la tarea, el proyecto o la organización a los que pertenecen. El Usuario que sea el único moderador de una organización deberá transferir dicho rol antes de proceder a la supresión."
       },
       "rights": {
         "title": "8. Derechos del interesado",
@@ -368,7 +368,9 @@
     "create": {
       "title": "Título de la nueva tarea",
       "submit": "Añadir tarea",
-      "done": "Tarea \"{{title}}\" añadida"
+      "done": "Tarea \"{{title}}\" añadida",
+      "moreDetails": "Añadir descripción, fecha de vencimiento y responsable",
+      "lessDetails": "Ocultar los detalles"
     },
     "moveTo": "Mover a {{column}}",
     "actionsLabel": "Acciones para \"{{title}}\"",
