@@ -56,6 +56,12 @@ describe('Register', () => {
     http.expectNone('/api/auth/register');
   });
 
+  it('does not call the API for an email without a domain extension', () => {
+    fill('Mario', 'mario@example', 'una-password-lunga-123');
+    submit();
+    http.expectNone('/api/auth/register');
+  });
+
   it('sends the data and goes to /login after a successful registration', async () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fill('Mario', 'mario@example.com', 'una-password-lunga-123');
