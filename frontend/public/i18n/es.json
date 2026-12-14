@@ -139,6 +139,12 @@
       "submit": "Guardar cambios",
       "saved": "Perfil actualizado"
     },
+    "oauth": {
+      "title": "Cuenta de 42",
+      "text": "Vincula tu cuenta de 42 para poder entrar también con el botón «Iniciar sesión con 42».",
+      "link": "Vincular cuenta de 42",
+      "linked": "Cuenta de 42 vinculada"
+    },
     "delete": {
       "title": "Eliminar cuenta",
       "text": "La eliminación es definitiva: se borran el perfil, la foto y la pertenencia a las organizaciones. Si eres el único moderador de una organización, primero debes pasar el rol a otro miembro.",

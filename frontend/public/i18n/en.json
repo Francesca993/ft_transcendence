@@ -139,6 +139,12 @@
       "submit": "Save changes",
       "saved": "Profile updated"
     },
+    "oauth": {
+      "title": "42 account",
+      "text": "Link your 42 account so you can also sign in with the “Sign in with 42” button.",
+      "link": "Link 42 account",
+      "linked": "42 account linked"
+    },
     "delete": {
       "title": "Delete account",
       "text": "Deletion is permanent: your profile, picture and organization memberships are removed. If you are the only moderator of an organization, you must first give the role to another member.",

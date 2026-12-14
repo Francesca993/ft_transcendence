@@ -12,7 +12,7 @@
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'auth.fields.displayName' | transloco }}</mat-label>
-        <input matInput formControlName="displayName" autocomplete="nickname" required />
+        <input matInput formControlName="displayName" autocomplete="off" required />
         @if (form.controls.displayName.hasError('maxlength')) {
           <mat-error>{{ 'validation.maxLength' | transloco: { max: 80 } }}</mat-error>
         } @else {

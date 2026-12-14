@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse, HttpEventType } from '@angular/common/http';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
@@ -18,6 +18,14 @@ import { DEFAULT_LANG, isLang, Language, LANGS } from '../../core/i18n/language'
 import { Avatar } from '../../shared/ui/avatar/avatar';
 import { ConfirmDialog, ConfirmDialogData } from '../../shared/ui/confirm-dialog/confirm-dialog';
 import { Notifier } from '../../shared/ui/notifier';
+import { AuthApi } from '../../core/auth/auth-api';
+import { BrowserLocation } from '../../core/auth/browser-location';
+
+const LINK_ERRORS = new Set([
+  'OAUTH_IDENTITY_ALREADY_LINKED',
+  'OAUTH_PROVIDER_ALREADY_LINKED',
+  'OAUTH_LINK_CONFLICT',
+]);
 
 @Component({
   imports: [
@@ -43,6 +51,9 @@ export class Profile {
   private readonly notifier = inject(Notifier);
   private readonly router = inject(Router);
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly route = inject(ActivatedRoute);
+  private readonly authApi = inject(AuthApi);
+  private readonly browser = inject(BrowserLocation);
 
   protected readonly user = this.session.user;
   protected readonly languages = LANGS;
@@ -64,6 +75,9 @@ export class Profile {
   protected readonly deleting = signal(false);
   protected readonly deleteErrorKey = signal<string | null>(null);
 
+  protected readonly linking = signal(false);
+  protected readonly linkErrorKey = signal<string | null>(null);
+
   constructor() {
     const current = this.session.user();
     if (current) {
@@ -77,6 +91,19 @@ export class Profile {
         }
       },
       error: (error: unknown) => this.loadErrorKey.set(apiErrorKey(error)),
+    });
+    this.readLinkResult();
+  }
+
+  protected linkFortyTwo(): void {
+    this.linking.set(true);
+    this.linkErrorKey.set(null);
+    this.authApi.linkFortyTwo().subscribe({
+      next: ({ authorizationUrl }) => this.browser.assign(authorizationUrl),
+      error: (error: unknown) => {
+        this.linking.set(false);
+        this.linkErrorKey.set(apiErrorKey(error));
+      },
     });
   }
 
@@ -175,6 +202,19 @@ export class Profile {
         );
       },
     });
+  }
+
+  private readLinkResult(): void {
+    const result = this.route.snapshot.queryParamMap.get('oauth_link');
+    if (!result) {
+      return;
+    }
+    if (result === 'success') {
+      this.notifier.success('profile.oauth.linked');
+    } else {
+      this.linkErrorKey.set(LINK_ERRORS.has(result) ? `errors.${result}` : 'errors.UNKNOWN');
+    }
+    void this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
   }
 
   private fill(user: User): void {

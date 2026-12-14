@@ -66,7 +66,7 @@
         <form [formGroup]="form" (ngSubmit)="save()" novalidate>
           <mat-form-field appearance="outline">
             <mat-label>{{ 'auth.fields.displayName' | transloco }}</mat-label>
-            <input matInput formControlName="displayName" autocomplete="nickname" required />
+            <input matInput formControlName="displayName" autocomplete="off" required />
             @if (form.controls.displayName.hasError('maxlength')) {
               <mat-error>{{ 'validation.maxLength' | transloco: { max: 80 } }}</mat-error>
             } @else {
@@ -94,6 +94,26 @@
           </div>
         </form>
       </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>
+          <h2>{{ 'profile.oauth.title' | transloco }}</h2>
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p>{{ 'profile.oauth.text' | transloco }}</p>
+        @if (linkErrorKey(); as key) {
+          <p class="form-error" role="alert">{{ key | transloco }}</p>
+        }
+      </mat-card-content>
+      <mat-card-actions>
+        <button mat-stroked-button type="button" (click)="linkFortyTwo()" [disabled]="linking()">
+          <mat-icon aria-hidden="true">link</mat-icon>
+          {{ 'profile.oauth.link' | transloco }}
+        </button>
+      </mat-card-actions>
     </mat-card>
 
     <mat-card appearance="outlined">

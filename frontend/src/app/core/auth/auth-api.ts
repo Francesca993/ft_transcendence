@@ -20,6 +20,10 @@ export interface LoginResponse {
   accessToken: string;
 }
 
+export interface OAuthLinkResponse {
+  authorizationUrl: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthApi {
   private readonly http = inject(HttpClient);
@@ -34,6 +38,10 @@ export class AuthApi {
 
   exchangeOAuthCode(code: string): Observable<LoginResponse> {
     return this.http.post<LoginResponse>('/api/auth/oauth/exchange', { code });
+  }
+
+  linkFortyTwo(): Observable<OAuthLinkResponse> {
+    return this.http.post<OAuthLinkResponse>('/api/auth/oauth/42/link', {});
   }
 
   me(): Observable<Me> {
