@@ -25,17 +25,23 @@
     </mat-button-toggle-group>
 
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>{{ 'analytics.period.range' | transloco }}</mat-label>
-      <mat-date-range-input [formGroup]="range" [rangePicker]="picker" [max]="today()">
+      <mat-date-range-input
+        [formGroup]="range"
+        [rangePicker]="picker"
+        [max]="today()"
+        [attr.aria-label]="'analytics.period.range' | transloco"
+      >
         <input
           matStartDate
           formControlName="first"
+          [placeholder]="'analytics.period.from' | transloco"
           [attr.aria-label]="'analytics.period.from' | transloco"
           (change)="applyRange()"
         />
         <input
           matEndDate
           formControlName="last"
+          [placeholder]="'analytics.period.to' | transloco"
           [attr.aria-label]="'analytics.period.to' | transloco"
           (change)="applyRange()"
         />

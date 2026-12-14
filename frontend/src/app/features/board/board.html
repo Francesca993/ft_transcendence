@@ -15,21 +15,78 @@
   }
   <mat-card-content>
     @if (canCreate()) {
-      <form class="create" [formGroup]="form" (ngSubmit)="create()" novalidate>
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'board.create.title' | transloco }}</mat-label>
-          <input matInput formControlName="title" [maxlength]="titleMax" required />
-          @if (form.controls.title.hasError('maxlength')) {
-            <mat-error>{{ 'validation.maxLength' | transloco: { max: titleMax } }}</mat-error>
-          } @else {
-            <mat-error>{{ 'validation.required' | transloco }}</mat-error>
-          }
-        </mat-form-field>
-        <button mat-flat-button type="submit" [disabled]="creating()">
-          <mat-icon aria-hidden="true">add</mat-icon>
-          {{ 'board.create.submit' | transloco }}
+    <form class="create" [formGroup]="form" (ngSubmit)="create()" novalidate>
+        <div class="create-main">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'board.create.title' | transloco }}</mat-label>
+            <input matInput formControlName="title" [maxlength]="titleMax" required />
+            @if (form.controls.title.hasError('maxlength')) {
+              <mat-error>{{ 'validation.maxLength' | transloco: { max: titleMax } }}</mat-error>
+            } @else {
+              <mat-error>{{ 'validation.required' | transloco }}</mat-error>
+            }
+          </mat-form-field>
+          <button mat-flat-button type="submit" [disabled]="creating()">
+            <mat-icon aria-hidden="true">add</mat-icon>
+            {{ 'board.create.submit' | transloco }}
+          </button>
+        </div>
+
+        <button
+          mat-button
+          type="button"
+          class="details-toggle"
+          [attr.aria-expanded]="showDetails()"
+          aria-controls="new-task-details"
+          (click)="toggleDetails()"
+        >
+          <mat-icon aria-hidden="true">{{
+            showDetails() ? 'expand_less' : 'expand_more'
+          }}</mat-icon>
+          {{
+            (showDetails() ? 'board.create.lessDetails' : 'board.create.moreDetails') | transloco
+          }}
         </button>
+
+        @if (showDetails()) {
+          <div id="new-task-details" class="details">
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'tasks.fields.description' | transloco }}</mat-label>
+              <textarea
+                matInput
+                formControlName="description"
+                rows="3"
+                [maxlength]="descriptionMax"
+              ></textarea>
+              <mat-error>{{
+                'validation.maxLength' | transloco: { max: descriptionMax }
+              }}</mat-error>
+            </mat-form-field>
+
+            <div class="row">
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'tasks.fields.dueDate' | transloco }}</mat-label>
+                <input matInput formControlName="dueDate" [matDatepicker]="duePicker" />
+                <mat-hint>{{ 'tasks.fields.dueDateHint' | transloco }}</mat-hint>
+                <mat-datepicker-toggle matIconSuffix [for]="duePicker" />
+                <mat-datepicker #duePicker />
+                <mat-error>{{ 'tasks.fields.invalidDate' | transloco }}</mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'tasks.fields.assignee' | transloco }}</mat-label>
+                 <select matNativeControl formControlName="assigneeId">
+                  <option [ngValue]="null">{{ 'tasks.fields.noAssignee' | transloco }}</option>
+                  @for (member of members(); track member.userId) {
+                    <option [ngValue]="member.userId">{{ member.displayName }}</option>
+                  }
+                </select>
+              </mat-form-field>
+            </div>
+          </div>
+        }
       </form>
+
       @if (createErrorKey(); as key) {
         <p class="form-error" role="alert">{{ key | transloco }}</p>
       }
@@ -62,6 +119,19 @@
                         @if (overdue(task)) {
                           · {{ 'board.overdue' | transloco }}
                         }
+                      </span>
+                    }
+                    @if (assigneeOf(task); as assignee) {
+                      <span class="assignee">
+                        <app-avatar
+                          [userId]="assignee.userId"
+                          [version]="assignee.avatarUrl"
+                          [size]="24"
+                        />
+                        <span class="cdk-visually-hidden">
+                          {{ 'tasks.fields.assignee' | transloco }}:
+                        </span>
+                        {{ assignee.displayName }}
                       </span>
                     }
                   </div>

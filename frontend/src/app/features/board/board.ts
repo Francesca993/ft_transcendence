@@ -12,18 +12,22 @@ import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { filter } from 'rxjs';
 import { apiErrorKey } from '../../core/api/api-error';
-import { isOverdue } from '../../core/api/due-date';
-import { OrgRole, Task, TaskStatus } from '../../core/api/models';
-import { TASK_STATUSES, TASK_TITLE_MAX, TasksApi } from '../../core/api/tasks-api';
+import { dueDateToApi, isOverdue } from '../../core/api/due-date';
+import { Member, OrgRole, Task, TaskStatus } from '../../core/api/models';
+import { OrganizationsApi } from '../../core/api/organizations-api';
+import { CreateTaskRequest, TASK_DESCRIPTION_MAX, TASK_STATUSES, TASK_TITLE_MAX, TasksApi } from '../../core/api/tasks-api';
 import { canInOrg } from '../../core/auth/permissions';
+import { provideDatepickerLabels } from '../../core/i18n/datepicker-intl';
 import { activeLang } from '../../core/i18n/language';
 import { Session } from '../../core/auth/session';
 import { BoardTaskEvent, Realtime } from '../../core/realtime/realtime';
 import { LocalDatePipe } from '../../shared/pipes/local-date-pipe';
+import { Avatar } from '../../shared/ui/avatar/avatar';
 import { ConfirmDialog, ConfirmDialogData } from '../../shared/ui/confirm-dialog/confirm-dialog';
 import { Notifier } from '../../shared/ui/notifier';
 
@@ -50,7 +54,9 @@ export function placed(
 }
 
 @Component({
+  providers: [provideDatepickerLabels()],
   imports: [
+    Avatar,
     CdkDrag,
     CdkDropList,
     CdkDropListGroup,
@@ -65,6 +71,7 @@ export function placed(
     MatMenuModule,
     MatProgressBarModule,
     MatTooltipModule,
+    MatDatepickerModule,
     TranslocoPipe,
   ],
   selector: 'app-board',
@@ -79,6 +86,7 @@ export class Board {
   private readonly session = inject(Session);
   private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly organizationsApi = inject(OrganizationsApi);
   private listGen = 0;
 
   readonly orgId = input.required<string>();
@@ -87,14 +95,24 @@ export class Board {
 
   protected readonly lang = activeLang();
   protected readonly titleMax = TASK_TITLE_MAX;
+  protected readonly descriptionMax = TASK_DESCRIPTION_MAX;
   protected readonly statuses = TASK_STATUSES;
   private readonly formDirective = viewChild(FormGroupDirective);
-  protected readonly form = this.fb.group({
+   protected readonly form = this.fb.group({
     title: [
       '',
       [Validators.required, Validators.pattern(/\S/), Validators.maxLength(TASK_TITLE_MAX)],
     ],
+    description: ['', [Validators.maxLength(TASK_DESCRIPTION_MAX)]],
+    dueDate: this.fb.control<Date | null>(null),
+    assigneeId: this.fb.control<string | null>(null),
   });
+
+  protected readonly showDetails = signal(false);
+  protected readonly members = signal<Member[]>([]);
+  private readonly membersById = computed(
+    () => new Map(this.members().map((member) => [member.userId, member])),
+  );
 
   protected readonly canCreate = computed(() => canInOrg(this.role(), 'task:create'));
   protected readonly canMove = computed(() => canInOrg(this.role(), 'task:update'));
@@ -125,11 +143,29 @@ export class Board {
     return task.status !== 'DONE' && isOverdue(task.dueDate);
   }
 
+  protected assigneeOf(task: Task): Member | null {
+    return task.assigneeId ? (this.membersById().get(task.assigneeId) ?? null) : null;
+  }
+
+  protected toggleDetails(): void {
+    const show = !this.showDetails();
+    this.showDetails.set(show);
+    if (show) {
+      this.loadMembers();
+    } else {
+      this.form.patchValue({ description: '', dueDate: null, assigneeId: null });
+    }
+  }
+
   constructor() {
     effect(() => {
       const orgId = this.orgId();
       const projectId = this.projectId();
       untracked(() => this.load(orgId, projectId));
+    });
+    effect(() => {
+      const orgId = this.orgId();
+      untracked(() => this.loadMembers(orgId));
     });
     effect((onCleanup) => {
       const projectId = this.projectId();
@@ -174,6 +210,15 @@ export class Board {
       error: (error: unknown) => {
         if (gen === this.listGen) this.loadErrorKey.set(apiErrorKey(error));
       },
+    });
+  }
+
+  private loadMembers(orgId = this.orgId()): void {
+    this.organizationsApi.members(orgId).subscribe({
+      next: (members) => {
+        if (orgId === this.orgId()) this.members.set(members);
+      },
+      error: () => {},
     });
   }
 
@@ -263,7 +308,7 @@ export class Board {
     this.creating.set(true);
     this.createErrorKey.set(null);
     this.api
-      .create(this.orgId(), this.projectId(), { title: this.form.getRawValue().title.trim() })
+      .create(this.orgId(), this.projectId(), this.createRequest())
       .subscribe({
         next: (task) => {
           this.creating.set(false);
@@ -288,6 +333,16 @@ export class Board {
           this.createErrorKey.set(apiErrorKey(error));
         },
       });
+  }
+
+  private createRequest(): CreateTaskRequest {
+    const { title, description, dueDate, assigneeId } = this.form.getRawValue();
+    const request: CreateTaskRequest = { title: title.trim() };
+    if (description.trim()) request.description = description.trim();
+    const due = dueDateToApi(dueDate);
+    if (due) request.dueDate = due;
+    if (assigneeId) request.assigneeId = assigneeId;
+    return request;
   }
 
   protected deleteTask(task: Task): void {

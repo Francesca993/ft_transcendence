@@ -189,7 +189,7 @@
   },
   "privacy": {
     "title": "Privacy Policy",
-    "updated": "Last updated: December 10, 2026",
+    "updated": "Last updated: December 13, 2026",
     "intro": "This notice, provided pursuant to Articles 13 and 14 of Regulation (EU) 2016/679 (GDPR), describes how ft_transcendence (the \"Service\") processes the personal data of its users (\"Users\").",
     "sections": {
       "controller": {
@@ -198,7 +198,7 @@
       },
       "data": {
         "title": "2. Categories of data processed",
-        "text": "The Controller processes: (a) registration data, namely email address, display name, password, stored exclusively as a hash, preferred language and any profile picture; (b) third-party authentication data: when signing in with Google or 42, the account identifier at the provider and the verified email address, excluding any credentials; (c) User-generated content, such as organizations, projects, tasks, comments, assignments and roles; (d) usage data, namely the log of creation, update and deletion operations, including author and date."
+        "text": "The Controller processes: (a) registration data, namely email address, display name, password, stored exclusively as a hash, preferred language and any profile picture; (b) third-party authentication data: when signing in with Google or 42, the account identifier at the provider and the verified email address, excluding any credentials; (c) User-generated content, such as organizations, projects, tasks, comments, files attached to tasks, assignments and roles; (d) usage data, namely the log of creation, update and deletion operations, including author and date; (e) notifications, namely the alerts generated when another user performs an action concerning the User (for example an assignment, a role change or a friend request), together with their read status."
       },
       "purposes": {
         "title": "3. Purposes and legal basis",
@@ -214,11 +214,11 @@
       },
       "security": {
         "title": "6. Security measures",
-        "text": "The Controller implements appropriate technical and organizational measures to protect the data: all communications are encrypted via HTTPS, passwords are stored exclusively as hashes and every request is subject to server-side verification of the User's permissions."
+        "text": "The Controller implements appropriate technical and organizational measures to protect the data: all communications are encrypted via HTTPS, passwords are stored exclusively as hashes and every request is subject to server-side verification of the User's permissions. Attached files are checked for type, size and content, are stored on the server and can be downloaded only by members of the organization."
       },
       "retention": {
         "title": "7. Retention period",
-        "text": "Data is retained for as long as the account exists. Upon account deletion, the profile, profile picture, organization memberships and linked external accounts are erased. Tasks and comments created by the User remain available to the organization without any reference to the User, and operation log entries are dissociated from the User. A User who is the sole moderator of an organization must transfer that role before proceeding with the deletion."
+        "text": "Data is retained for as long as the account exists. Upon account deletion, the profile, profile picture, organization memberships and linked external accounts are erased. Tasks and comments created by the User remain available to the organization without any reference to the User, and operation log entries are dissociated from the User. The User's notifications are deleted together with the account. Files uploaded by the User remain attached to their tasks without any reference to the User, and are deleted when the task, project or organization they belong to is deleted. A User who is the sole moderator of an organization must transfer that role before proceeding with the deletion."
       },
       "rights": {
         "title": "8. Data subject rights",
@@ -374,7 +374,9 @@
     "create": {
       "title": "Title of the new task",
       "submit": "Add task",
-      "done": "Task \"{{title}}\" added"
+      "done": "Task \"{{title}}\" added",
+      "moreDetails": "Add description, due date and assignee",
+      "lessDetails": "Hide details"
     },
     "moveTo": "Move to {{column}}",
     "actionsLabel": "Actions for \"{{title}}\"",
