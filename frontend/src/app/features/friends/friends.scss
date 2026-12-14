@@ -48,6 +48,8 @@ h2 {
 }
 
 .name {
+  overflow-wrap: anywhere;
+  min-width: 0;
   flex: 1 1 140px;
 }
 
@@ -76,4 +78,8 @@ h2 {
 
 .online .dot {
   background: #2e7d32;
+}
+
+a.name {
+  color: var(--mat-sys-primary);
 }

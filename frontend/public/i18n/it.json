@@ -17,6 +17,12 @@
     "profile": "Profilo"
   },
   "friends": {
+    "profile": {
+      "title": "Profilo amico",
+      "back": "Torna agli amici",
+      "unavailable": "Profilo non disponibile. Questa persona non è tra i tuoi amici confermati.",
+      "error": "Impossibile caricare il profilo. Riprova più tardi."
+    },
     "title": "Amici",
     "search": {
       "title": "Cerca persone",

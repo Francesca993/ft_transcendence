@@ -27,6 +27,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/friends/friends').then((m) => m.Friends),
   },
   {
+    path: 'friends/:friendId',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/friends/friend-profile/friend-profile').then((m) => m.FriendProfile),
+  },
+  {
     path: 'profile',
     canActivate: [authGuard],
     loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),

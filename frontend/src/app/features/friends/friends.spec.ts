@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of, Subject } from 'rxjs';
@@ -72,6 +73,7 @@ describe('Friends', () => {
         }),
       ],
       providers: [
+        provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: Realtime, useValue: realtime },
@@ -119,6 +121,7 @@ describe('Friends', () => {
     await fixture.whenStable();
     expect(el.textContent).toContain('friends.status.friends');
     expect(el.querySelector('.online')?.textContent).toContain('friends.status.online');
+    expect(el.querySelector('a.name')?.getAttribute('href')).toBe('/friends/u2');
   });
 
   it.each(['REQUEST_SENT', 'REQUEST_RECEIVED'])('deletes a pending %s request', async (status) => {
