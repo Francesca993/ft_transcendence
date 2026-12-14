@@ -15,7 +15,6 @@ describe('Realtime', () => {
       return socket;
     },
     emit: vi.fn(),
-    emitWithAck: vi.fn().mockResolvedValue({ ok: true }),
     disconnect: vi.fn(),
   };
 
@@ -29,7 +28,6 @@ describe('Realtime', () => {
     boardJoinAck = undefined;
     socket.disconnect.mockClear();
     socket.emit.mockClear();
-    socket.emitWithAck.mockClear();
     socket.emit.mockImplementation((event: string, _payload: unknown, ack?: (reply: unknown) => void) => {
       if (event === 'board:join') boardJoinAck = ack;
       return socket;
@@ -78,6 +76,14 @@ describe('Realtime', () => {
     expect(joined).toEqual([]);
     boardJoinAck?.({ ok: true });
     expect(joined).toEqual(['p1']);
+  });
+
+  it('leaves a board without waiting for a reply', () => {
+    const realtime = start();
+    realtime.watchBoard('p1');
+    trigger('ready');
+    realtime.leaveBoard('p1');
+    expect(socket.emit).toHaveBeenCalledWith('board:leave', { projectId: 'p1' });
   });
 
   it('passes on the comment events of the open boards', () => {
