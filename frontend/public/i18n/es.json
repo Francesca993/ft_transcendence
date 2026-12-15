@@ -17,6 +17,12 @@
     "profile": "Perfil"
   },
   "friends": {
+    "profile": {
+      "title": "Perfil de amigo",
+      "back": "Volver a amigos",
+      "unavailable": "Perfil no disponible. Esta persona no está entre tus amigos confirmados.",
+      "error": "No se ha podido cargar el perfil. Inténtalo de nuevo más tarde."
+    },
     "title": "Amigos",
     "search": {
       "title": "Buscar personas",
@@ -138,6 +144,12 @@
       "language": "Idioma preferido",
       "submit": "Guardar cambios",
       "saved": "Perfil actualizado"
+    },
+    "oauth": {
+      "title": "Cuenta de 42",
+      "text": "Vincula tu cuenta de 42 para poder entrar también con el botón «Iniciar sesión con 42».",
+      "link": "Vincular cuenta de 42",
+      "linked": "Cuenta de 42 vinculada"
     },
     "delete": {
       "title": "Eliminar cuenta",

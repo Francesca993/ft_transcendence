@@ -109,7 +109,9 @@ export class Realtime {
 
   leaveBoard(projectId: string): void {
     this.boards.delete(projectId);
-    if (this.ready) void this.socket?.emitWithAck('board:leave', { projectId });
+    // No reply is awaited: if the socket closed before the server answered (logout, expired
+    // session), a pending reply would fail with "socket has been disconnected".
+    if (this.ready) this.socket?.emit('board:leave', { projectId });
   }
 
   private connect(token: string | null): void {

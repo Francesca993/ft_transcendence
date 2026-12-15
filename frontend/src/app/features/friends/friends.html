@@ -167,7 +167,7 @@
         @for (friend of friends(); track friend.id) {
           <li>
             <app-avatar [userId]="friend.id" [version]="friend.avatarUrl" [size]="40" />
-            <span class="name">{{ friend.displayName }}</span>
+            <a class="name" [routerLink]="['/friends', friend.id]">{{ friend.displayName }}</a>
             <span class="presence" [class.online]="friend.online">
               <span class="dot" aria-hidden="true"></span>
               {{ (friend.online ? 'friends.status.online' : 'friends.status.offline') | transloco }}

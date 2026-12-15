@@ -17,6 +17,12 @@
     "profile": "Profile"
   },
   "friends": {
+    "profile": {
+      "title": "Friend profile",
+      "back": "Back to friends",
+      "unavailable": "Profile unavailable. This person is not one of your confirmed friends.",
+      "error": "Unable to load the profile. Please try again later."
+    },
     "title": "Friends",
     "search": {
       "title": "Find people",
@@ -138,6 +144,12 @@
       "language": "Preferred language",
       "submit": "Save changes",
       "saved": "Profile updated"
+    },
+    "oauth": {
+      "title": "42 account",
+      "text": "Link your 42 account so you can also sign in with the “Sign in with 42” button.",
+      "link": "Link 42 account",
+      "linked": "42 account linked"
     },
     "delete": {
       "title": "Delete account",

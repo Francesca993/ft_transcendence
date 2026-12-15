@@ -18,7 +18,7 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
           secret,
           signOptions: {
             algorithm: 'HS256',
-            expiresIn: '15m',
+            expiresIn: '24h',
           },
         };
       },

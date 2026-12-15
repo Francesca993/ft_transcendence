@@ -10,6 +10,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AuthApi } from '../../../core/auth/auth-api';
 import { apiErrorKey } from '../../../core/api/api-error';
+import { emailValidators } from '../../../core/auth/email-validators';
 
 @Component({
   imports: [
@@ -34,7 +35,7 @@ export class Register {
 
   protected readonly form = this.fb.group({
     displayName: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(80)]],
-    email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
+    email: ['', emailValidators],
     password: ['', [Validators.required, Validators.minLength(15), Validators.maxLength(128)]],
   });
 
