@@ -145,6 +145,12 @@
       "submit": "Salva modifiche",
       "saved": "Profilo aggiornato"
     },
+    "oauth": {
+      "title": "Account 42",
+      "text": "Collega il tuo account 42: potrai poi entrare anche con il pulsante «Accedi con 42».",
+      "link": "Collega account 42",
+      "linked": "Account 42 collegato"
+    },
     "delete": {
       "title": "Elimina account",
       "text": "L'eliminazione è definitiva: profilo, immagine e appartenenza alle organizzazioni vengono cancellati. Se sei l'unico moderatore di un'organizzazione, prima devi passare il ruolo a un altro membro.",

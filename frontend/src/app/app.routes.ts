@@ -3,9 +3,10 @@ import { Home } from './core/layout/home/home';
 import { NotFound } from './core/layout/not-found/not-found';
 import { guestGuard } from './core/auth/guest.guard';
 import { authGuard } from './core/auth/auth.guard';
+import { oauthLinkGuard } from './core/auth/oauth-link.guard';
 
 export const routes: Routes = [
-  { path: '', component: Home },
+  { path: '', component: Home, canActivate: [oauthLinkGuard] },
   {
     path: 'register',
     canActivate: [guestGuard],

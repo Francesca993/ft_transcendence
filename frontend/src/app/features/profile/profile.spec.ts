@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter, Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
@@ -10,6 +10,7 @@ import { Session } from '../../core/auth/session';
 import { Me } from '../../core/api/models';
 import { Notifier } from '../../shared/ui/notifier';
 import { Profile } from './profile';
+import { BrowserLocation } from '../../core/auth/browser-location';
 
 const ME: Me = {
   id: 'u1',
@@ -67,6 +68,21 @@ describe('Profile', () => {
     Object.defineProperty(input, 'files', { value: [file], configurable: true });
     input.dispatchEvent(new Event('change'));
   }
+
+  it('opens the 42 page returned by the server to link the account', async () => {
+    const assign = vi.spyOn(TestBed.inject(BrowserLocation), 'assign').mockImplementation(() => {});
+    const button = [...el.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('profile.oauth.link'),
+    )!;
+    button.click();
+    const req = http.expectOne('/api/auth/oauth/42/link');
+    expect(req.request.method).toBe('POST');
+    req.flush({ authorizationUrl: 'https://api.intra.42.fr/oauth/authorize?state=s' });
+    await fixture.whenStable();
+
+    expect(assign).toHaveBeenCalledWith('https://api.intra.42.fr/oauth/authorize?state=s');
+    expect(button.disabled).toBe(true);
+  });
 
   it('shows the data loaded from the server', () => {
     expect(el.textContent).toContain('ada@test.dev');
@@ -170,5 +186,62 @@ describe('Profile', () => {
       'profile.delete.lastModerator',
     );
     expect(TestBed.inject(Session).isLoggedIn()).toBe(true);
+  });
+});
+
+describe('Profile, back from linking 42', () => {
+  async function open(result: string) {
+    sessionStorage.setItem('accessToken', 'abc');
+    const route = {
+      snapshot: { queryParamMap: convertToParamMap({ oauth_link: result }) },
+    } as unknown as ActivatedRoute;
+    await TestBed.configureTestingModule({
+      imports: [
+        Profile,
+        TranslocoTestingModule.forRoot({
+          langs: { it: {}, en: {}, es: {} },
+          translocoConfig: { availableLangs: ['it', 'en', 'es'], defaultLang: 'it' },
+        }),
+      ],
+      providers: [
+        provideHttpClient(withInterceptors([authInterceptor])),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: route },
+      ],
+    }).compileComponents();
+    const http = TestBed.inject(HttpTestingController);
+    const success = vi
+      .spyOn(TestBed.inject(Notifier), 'success')
+      .mockImplementation(() => undefined);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(Profile);
+    http.expectOne('/api/users/me').flush(ME);
+    await fixture.whenStable();
+    http.verify();
+    return { el: fixture.nativeElement as HTMLElement, success, navigate };
+  }
+
+  afterEach(() => {
+    sessionStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  it('confirms the link and cleans the address', async () => {
+    const { el, success, navigate } = await open('success');
+    expect(success).toHaveBeenCalledWith('profile.oauth.linked');
+    expect(el.querySelector('[role="alert"]')).toBeNull();
+    expect(navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({ queryParams: {}, replaceUrl: true }),
+    );
+  });
+
+  it('explains why the link was refused', async () => {
+    const { el, success } = await open('OAUTH_IDENTITY_ALREADY_LINKED');
+    expect(success).not.toHaveBeenCalled();
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain(
+      'errors.OAUTH_IDENTITY_ALREADY_LINKED',
+    );
   });
 });
