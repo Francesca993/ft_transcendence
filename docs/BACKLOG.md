@@ -21,11 +21,10 @@ Area: FE = Frontend, BE = Backend, INFRA = Infrastruttura.
 | E0-2 | Il sito è servito solo in HTTPS | INFRA | P0 | Fatto |
 | E0-3 | Le credenziali stanno in `.env` (ignorato da git) con `.env.example` versionato | INFRA | P0 | Fatto |
 | E0-4 | Schema DB con Prisma e migrazioni applicate all'avvio | BE | P0 | Fatto |
-| E0-5 | Tutti i form validati sia nel frontend sia nel backend | BE/FE | P0 | In corso |
+| E0-5 | Tutti i form validati sia nel frontend sia nel backend | BE/FE | P0 | Fatto |
 | E0-6 | Nessun errore o warning nella console di Chrome | FE | P0 | In corso |
 | E0-7 | Più utenti possono essere collegati e lavorare nello stesso momento | BE/FE | P0 | Fatto |
-| E0-8 | Sessione con JWT in cookie HttpOnly e refresh automatico (oggi il token sta in `sessionStorage` e dura 15 minuti) | BE/FE | P3 | Da fare |
-| E0-9 | Git deve mostrare commit di tutti i membri con messaggi chiari e lavoro ben distribuito | INFRA | P0 | In corso |
+| E0-8 | Git deve mostrare commit di tutti i membri con messaggi chiari e lavoro ben distribuito | INFRA | P0 | Fatto |
 
 ## E1 - Utenti e autenticazione
 
@@ -38,7 +37,7 @@ Area: FE = Frontend, BE = Backend, INFRA = Infrastruttura.
 | E1-5 | Come utente voglio vedere il profilo pubblico di un altro utente | BE/FE | P3 | Da fare |
 | E1-6 | Come utente voglio mandare, accettare o rifiutare richieste di amicizia ed eliminare un amico | BE/FE | P1 | Fatto |
 | E1-7 | Come utente voglio vedere se i miei amici sono online | BE/FE | P1 | Fatto |
-| E1-8 | Come utente voglio collegare il mio account 42 al mio profilo (il backend non collega da solo per email: serve il pulsante nel profilo) | BE/FE | P3 | In corso |
+| E1-8 | Come utente voglio collegare il mio account 42 al mio profilo (il backend non collega da solo per email: serve il pulsante nel profilo) | BE/FE | P3 | Fatto |
 | E1-9 | Come utente voglio poter accedere con il mio account 42 o Google | BE/FE | P2 | Fatto |
 
 
@@ -55,8 +54,7 @@ Area: FE = Frontend, BE = Backend, INFRA = Infrastruttura.
 | E2-6 | Ogni query filtra per le organizzazioni dell'utente (non si vedono dati di altre organizzazioni) | BE | P1 | Fatto |
 | E2-7 | Pulsanti e voci di menu nascosti in base al ruolo  | FE | P1 | Fatto |
 | E2-8 | Come admin di sistema voglio vedere, modificare ed eliminare gli utenti | BE/FE | P1 | Da fare |
-| E2-9 | Inviti all'organizzazione | BE/FE | P3 | Da fare |
-| E2-10| Definire i ruoli e le azioni che possono compiere : moderatori, membri, ospiti (più il ruolo di sistema ADMIN o USER sull'utente) | BE | P1 | Fatto |
+| E2-9| Definire i ruoli e le azioni che possono compiere : moderatori, membri, ospiti (più il ruolo di sistema ADMIN o USER sull'utente) | BE | P1 | Fatto |
 
 ## E3 - Progetti e task 
 
