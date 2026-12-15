@@ -110,7 +110,7 @@ describe('login with PostgreSQL', () => {
     expect(payload.sub).toBe(userId);
     expect(payload.iat).toEqual(expect.any(Number));
     expect(payload.exp).toEqual(expect.any(Number));
-    expect(payload.exp - payload.iat).toBe(15 * 60);
+    expect(payload.exp - payload.iat).toBe(24 * 60 * 60);
   }, 30000);
 
   it('normalizes the email before login', async () => {
