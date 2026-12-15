@@ -195,7 +195,7 @@
   },
   "privacy": {
     "title": "Política de privacidad",
-    "updated": "Última actualización: 13 de diciembre de 2026",
+    "updated": "Última actualización: 15 de diciembre de 2026",
     "intro": "La presente política, facilitada conforme a los artículos 13 y 14 del Reglamento (UE) 2016/679 (RGPD), describe cómo ft_transcendence (el \"Servicio\") trata los datos personales de sus usuarios (los \"Usuarios\").",
     "sections": {
       "controller": {
@@ -216,7 +216,7 @@
       },
       "storage": {
         "title": "5. Cookies y almacenamiento local",
-        "text": "El Servicio no utiliza cookies de perfilado ni herramientas de seguimiento. El token de acceso se conserva en el almacenamiento de sesión del navegador (sessionStorage), tiene una validez de 15 minutos y se elimina al cerrar la pestaña. La preferencia de idioma se conserva en el almacenamiento local del navegador (localStorage). Durante la autenticación mediante Google o 42 se emplean cookies técnicas temporales, estrictamente necesarias para completar el acceso de forma segura."
+        "text": "El Servicio no utiliza cookies de perfilado ni herramientas de seguimiento. El token de acceso se conserva en el almacenamiento de sesión del navegador (sessionStorage), tiene una validez de 24 horas y se elimina al cerrar la pestaña. La preferencia de idioma se conserva en el almacenamiento local del navegador (localStorage). Durante la autenticación mediante Google o 42 se emplean cookies técnicas temporales, estrictamente necesarias para completar el acceso de forma segura."
       },
       "security": {
         "title": "6. Medidas de seguridad",
