@@ -1,0 +1,44 @@
+<section class="friend-profile">
+  <a mat-button class="back-link" routerLink="/friends">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    {{ 'friends.profile.back' | transloco }}
+  </a>
+  <div aria-live="polite" [attr.aria-busy]="state().status === 'loading'">
+    @let profile = state();
+    @if (profile.status !== 'ready') {
+      <h1 class="state-title">{{ 'friends.profile.title' | transloco }}</h1>
+    }
+    @switch (profile.status) {
+      @case ('loading') {
+        <mat-progress-bar mode="indeterminate" [attr.aria-label]="'common.loading' | transloco" />
+      }
+      @case ('unavailable') {
+        <p>{{ 'friends.profile.unavailable' | transloco }}</p>
+      }
+      @case ('error') {
+        <p class="form-error" role="alert">{{ 'friends.profile.error' | transloco }}</p>
+      }
+      @case ('ready') {
+        <mat-card appearance="outlined" class="profile-card" aria-labelledby="friend-name">
+          <div class="cover" [attr.data-variant]="coverVariant()" aria-hidden="true"></div>
+          <mat-card-content>
+            <app-avatar
+              class="profile-avatar"
+              [userId]="profile.friend.id"
+              [version]="profile.friend.avatarUrl"
+              [size]="96"
+            />
+            <h1 id="friend-name">{{ profile.friend.displayName }}</h1>
+            <p class="presence" [class.online]="profile.friend.online">
+              <span class="dot" aria-hidden="true"></span>
+              {{
+                (profile.friend.online ? 'friends.status.online' : 'friends.status.offline')
+                  | transloco
+              }}
+            </p>
+          </mat-card-content>
+        </mat-card>
+      }
+    }
+  </div>
+</section>

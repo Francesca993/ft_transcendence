@@ -17,6 +17,12 @@
     "profile": "Profile"
   },
   "friends": {
+    "profile": {
+      "title": "Friend profile",
+      "back": "Back to friends",
+      "unavailable": "Profile unavailable. This person is not one of your confirmed friends.",
+      "error": "Unable to load the profile. Please try again later."
+    },
     "title": "Friends",
     "search": {
       "title": "Find people",
