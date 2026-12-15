@@ -6,6 +6,8 @@ import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { unlink } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { isUUID } from 'class-validator';
+import { ensureAnotherAdmin } from './last-admin.js';
+
 
 @Injectable()
 export class UsersService {
@@ -141,6 +143,9 @@ export class UsersService {
 
     const avatarFilename = await this.prisma.$transaction(
       async (tx) => {
+        
+        // L'ultimo amministratore di sistema non si può eliminare.
+        await ensureAnotherAdmin(tx, userId);
 
         // Blocca l'utente durante la transazione.
         const users = await tx.$queryRaw<{ id: string }[]>`

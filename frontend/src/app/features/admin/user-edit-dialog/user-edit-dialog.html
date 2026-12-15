@@ -1,0 +1,35 @@
+<h2 mat-dialog-title>{{ 'admin.edit.title' | transloco }}</h2>
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content>
+    <p class="email">{{ data.user.email }}</p>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'auth.fields.displayName' | transloco }}</mat-label>
+      <input matInput formControlName="displayName" autocomplete="off" required />
+      @if (form.controls.displayName.hasError('maxlength')) {
+        <mat-error>{{ 'validation.maxLength' | transloco: { max: 80 } }}</mat-error>
+      } @else {
+        <mat-error>{{ 'validation.required' | transloco }}</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ 'admin.edit.role' | transloco }}</mat-label>
+      <select matNativeControl formControlName="systemRole">
+        @for (role of roles; track role) {
+          <option [value]="role">{{ 'admin.roles.' + role | transloco }}</option>
+        }
+      </select>
+      @if (data.self) {
+        <mat-hint>{{ 'admin.edit.ownRole' | transloco }}</mat-hint>
+      }
+    </mat-form-field>
+    @if (errorKey(); as key) {
+      <p class="form-error" role="alert">{{ key | transloco }}</p>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>{{ 'common.cancel' | transloco }}</button>
+    <button mat-flat-button type="submit" [disabled]="saving()">
+      {{ 'common.save' | transloco }}
+    </button>
+  </mat-dialog-actions>
+</form>

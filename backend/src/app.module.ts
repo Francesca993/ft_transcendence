@@ -14,9 +14,11 @@ import { SearchModule } from './search/search.module.js';
 import { DataToolsModule } from './data-tools/data-tools.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { RealtimeModule } from './realtime/realtime.module.js';
+import { AdminModule } from './admin/admin.module.js';
+
 
 @Module({
-  imports: [HealthModule, PrismaModule, AuthModule, ProjectsModule, TasksModule, CommentsModule, FilesModule, SearchModule, AnalyticsModule, DataToolsModule, RealtimeModule, NotificationsModule],
+  imports: [HealthModule, PrismaModule, AuthModule, ProjectsModule, TasksModule, CommentsModule, FilesModule, SearchModule, AnalyticsModule, DataToolsModule, RealtimeModule, NotificationsModule, AdminModule],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
     { provide: APP_PIPE, useFactory: createValidationPipe },

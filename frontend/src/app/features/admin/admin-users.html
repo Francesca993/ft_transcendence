@@ -1,0 +1,116 @@
+<section class="admin-users">
+  <h1>{{ 'admin.title' | transloco }}</h1>
+  <p class="hint">{{ 'admin.intro' | transloco }}</p>
+
+  <form class="search" [formGroup]="searchForm" (ngSubmit)="search()" novalidate role="search">
+    <mat-form-field appearance="outline" class="query">
+      <mat-label>{{ 'admin.search.label' | transloco }}</mat-label>
+      <input matInput formControlName="q" type="search" autocomplete="off" />
+      <mat-error>{{ 'validation.maxLength' | transloco: { max: searchMax } }}</mat-error>
+    </mat-form-field>
+    <div class="buttons">
+      <button mat-flat-button type="submit">{{ 'admin.search.submit' | transloco }}</button>
+      @if (query()) {
+        <button mat-button type="button" class="show-all" (click)="showAll()">
+          {{ 'admin.search.clear' | transloco }}
+        </button>
+      }
+    </div>
+  </form>
+
+  @if (loading() || deleting()) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'common.loading' | transloco" />
+  }
+  @if (errorKey(); as key) {
+    <div role="alert" class="form-error">
+      <p>{{ key | transloco }}</p>
+      <button mat-stroked-button type="button" class="retry" (click)="reload()">
+        {{ 'common.retry' | transloco }}
+      </button>
+    </div>
+  }
+
+  @if (result(); as page) {
+    <p class="hint" role="status">{{ 'admin.total' | transloco: { total: page.total } }}</p>
+    @if (page.items.length === 0) {
+      <p class="empty">{{ 'admin.empty' | transloco }}</p>
+    } @else {
+      <ul class="users" [attr.aria-label]="'admin.list' | transloco" [attr.aria-busy]="loading()">
+        @for (user of page.items; track user.id) {
+          <li>
+            <app-avatar [userId]="user.id" [version]="user.avatarUrl" [size]="40" />
+            <div class="who">
+              <span class="name">
+                {{ user.displayName }}
+                @if (user.id === myId()) {
+                  <span class="hint">({{ 'admin.you' | transloco }})</span>
+                }
+              </span>
+              <span>{{ user.email }}</span>
+              <span class="hint">
+                {{
+                  'admin.registered'
+                    | transloco: { date: (user.createdAt | localDate: lang() : 'day') }
+                }}
+              </span>
+            </div>
+            <div class="controls">
+              <span class="role" [class.is-admin]="user.systemRole === 'ADMIN'">
+                {{ 'admin.roles.' + user.systemRole | transloco }}
+              </span>
+              <div class="actions">
+                <button
+                  mat-icon-button
+                  type="button"
+                  class="edit"
+                  [disabled]="deleting()"
+                  [attr.aria-label]="'admin.edit.label' | transloco: { name: user.displayName }"
+                  (click)="edit(user)"
+                >
+                  <mat-icon aria-hidden="true">edit</mat-icon>
+                </button>
+                <!-- Your own account is deleted from the profile page. -->
+                @if (user.id !== myId()) {
+                  <button
+                    mat-icon-button
+                    type="button"
+                    class="delete"
+                    [disabled]="deleting()"
+                    [attr.aria-label]="'admin.delete.label' | transloco: { name: user.displayName }"
+                    (click)="remove(user)"
+                  >
+                    <mat-icon aria-hidden="true">delete</mat-icon>
+                  </button>
+                }
+              </div>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (pages() > 1) {
+      <nav class="pager" [attr.aria-label]="'admin.pagination' | transloco">
+        <button
+          mat-stroked-button
+          type="button"
+          class="previous"
+          (click)="goTo(page.page - 1)"
+          [disabled]="page.page <= 1 || loading()"
+        >
+          {{ 'search.previous' | transloco }}
+        </button>
+        <span>{{ 'search.pageOf' | transloco: { page: page.page, pages: pages() } }}</span>
+        <button
+          mat-stroked-button
+          type="button"
+          class="next"
+          (click)="goTo(page.page + 1)"
+          [disabled]="page.page >= pages() || loading()"
+        >
+          {{ 'search.next' | transloco }}
+        </button>
+      </nav>
+    }
+  }
+</section>

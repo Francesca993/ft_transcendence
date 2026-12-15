@@ -14,7 +14,8 @@
     "organizations": "Organizations",
     "search": "Search",
     "dataTools": "Import / export",
-    "profile": "Profile"
+    "profile": "Profile",
+    "admin": "Manage users"
   },
   "friends": {
     "profile": {
@@ -122,6 +123,39 @@
         "removed": "{{actor}} removed you from their friends"
       },
       "other": "{{actor}} made a change that concerns you"
+    }
+  },
+  "admin": {
+    "title": "Manage users",
+    "intro": "All registered accounts. Only system administrators can see this page.",
+    "search": {
+      "label": "Search by name or email",
+      "submit": "Search",
+      "clear": "Show all"
+    },
+    "total": "Users: {{total}}",
+    "list": "List of users",
+    "empty": "No users found.",
+    "you": "you",
+    "registered": "Registered on {{date}}",
+    "pagination": "Pages of users",
+    "roles": {
+      "USER": "User",
+      "ADMIN": "Administrator"
+    },
+    "edit": {
+      "label": "Edit {{name}}",
+      "title": "Edit user",
+      "role": "System role",
+      "ownRole": "You cannot change your own role: ask another administrator.",
+      "saved": "User {{name}} updated"
+    },
+    "delete": {
+      "label": "Delete {{name}}",
+      "title": "Delete {{name}}?",
+      "text": "The account {{email}} will be deleted permanently, with its profile and organization memberships. This cannot be undone.",
+      "done": "User {{name}} deleted",
+      "lastModerator": "{{name}} is the only moderator of at least one organization: another moderator is needed first"
     }
   },
   "profile": {
@@ -668,7 +702,8 @@
     "FRIEND_REQUEST_NOT_FOUND": "The request no longer exists. Lists have been refreshed.",
     "FRIENDSHIP_NOT_FOUND": "The friendship no longer exists. Lists have been refreshed.",
     "FRIENDSHIP_CONFLICT": "The relationship changed. Please try again.",
-    "NOTIFICATION_NOT_FOUND": "Notification not found"
+    "NOTIFICATION_NOT_FOUND": "Notification not found",
+    "LAST_ADMIN": "There must be at least one system administrator"
   },
   "common": {
     "cancel": "Cancel",

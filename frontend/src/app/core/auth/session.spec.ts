@@ -50,6 +50,16 @@ describe('Session', () => {
     expect(sessionStorage.getItem('accessToken')).toBeNull();
   });
 
+  it('logs out on restore when the account was deleted', async () => {
+    const session = setup('abc');
+    const result = firstValueFrom(session.restore());
+    http
+      .expectOne('/api/users/me')
+      .flush({ code: 'NOT_FOUND' }, { status: 404, statusText: 'Not Found' });
+    expect(await result).toBeNull();
+    expect(session.isLoggedIn()).toBe(false);
+  });
+
   it('keeps the token when the server cannot be reached', async () => {
     const session = setup('abc');
     const result = firstValueFrom(session.restore());

@@ -66,6 +66,12 @@
           <mat-icon aria-hidden="true">person</mat-icon>
           <span>{{ 'nav.profile' | transloco }}</span>
         </a>
+        @if (canManageUsers()) {
+          <a mat-menu-item class="admin" routerLink="/admin/users">
+            <mat-icon aria-hidden="true">manage_accounts</mat-icon>
+            <span>{{ 'nav.admin' | transloco }}</span>
+          </a>
+        }
         <button mat-menu-item class="logout" (click)="logout()">
           <mat-icon aria-hidden="true">logout</mat-icon>
           <span>{{ 'nav.logout' | transloco }}</span>
