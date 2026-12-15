@@ -4,6 +4,7 @@ import { NotFound } from './core/layout/not-found/not-found';
 import { guestGuard } from './core/auth/guest.guard';
 import { authGuard } from './core/auth/auth.guard';
 import { oauthLinkGuard } from './core/auth/oauth-link.guard';
+import { adminGuard } from './core/auth/admin.guard';
 
 export const routes: Routes = [
   { path: '', component: Home, canActivate: [oauthLinkGuard] },
@@ -94,6 +95,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () =>
       import('./features/notifications/notifications').then((m) => m.Notifications),
+  },
+    {
+    path: 'admin/users',
+    canActivate: [authGuard, adminGuard],
+    loadComponent: () => import('./features/admin/admin-users').then((m) => m.AdminUsers),
   },
   { path: '**', component: NotFound },
 ];

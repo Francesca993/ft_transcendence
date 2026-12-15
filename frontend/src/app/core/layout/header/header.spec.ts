@@ -106,4 +106,22 @@ describe('Header', () => {
     await fixture.whenStable();
     expect(document.querySelector('a.profile')?.getAttribute('href')).toBe('/profile');
   });
+
+  it.each([
+    ['USER', null],
+    ['ADMIN', '/admin/users'],
+  ])('shows the user management link to the right role: %s', async (systemRole, href) => {
+    sessionStorage.setItem('accessToken', 'abc');
+    await setup();
+    TestBed.inject(Session).loadUser().subscribe();
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/users/me')
+      .flush({ id: 'u1', displayName: 'Ada', avatarUrl: 'a.png', systemRole, organizations: [] });
+    await fixture.whenStable();
+
+    const el: HTMLElement = fixture.nativeElement;
+    el.querySelector<HTMLButtonElement>('button.user-menu')!.click();
+    await fixture.whenStable();
+    expect(document.querySelector('a.admin')?.getAttribute('href') ?? null).toBe(href);
+  });
 });

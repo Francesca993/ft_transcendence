@@ -14,7 +14,8 @@
     "organizations": "Organizaciones",
     "search": "Búsqueda",
     "dataTools": "Importar / exportar",
-    "profile": "Perfil"
+    "profile": "Perfil",
+    "admin": "Gestión de usuarios"
   },
   "friends": {
     "profile": {
@@ -122,6 +123,39 @@
         "removed": "{{actor}} te ha quitado de sus amigos"
       },
       "other": "{{actor}} ha hecho un cambio que te concierne"
+    }
+  },
+    "admin": {
+    "title": "Gestión de usuarios",
+    "intro": "Todas las cuentas registradas. Solo los administradores del sistema ven esta página.",
+    "search": {
+      "label": "Buscar por nombre o email",
+      "submit": "Buscar",
+      "clear": "Mostrar todos"
+    },
+    "total": "Usuarios: {{total}}",
+    "list": "Lista de usuarios",
+    "empty": "No se ha encontrado ningún usuario.",
+    "you": "tú",
+    "registered": "Registrado el {{date}}",
+    "pagination": "Páginas de usuarios",
+    "roles": {
+      "USER": "Usuario",
+      "ADMIN": "Administrador"
+    },
+    "edit": {
+      "label": "Editar a {{name}}",
+      "title": "Editar usuario",
+      "role": "Rol del sistema",
+      "ownRole": "No puedes cambiar tu propio rol: pídeselo a otro administrador.",
+      "saved": "Usuario {{name}} actualizado"
+    },
+    "delete": {
+      "label": "Eliminar a {{name}}",
+      "title": "¿Eliminar a {{name}}?",
+      "text": "La cuenta {{email}} se eliminará para siempre, con su perfil y su pertenencia a organizaciones. Esta acción no se puede deshacer.",
+      "done": "Usuario {{name}} eliminado",
+      "lastModerator": "{{name}} es la única persona que modera al menos una organización: antes hace falta otro moderador"
     }
   },
   "profile": {
@@ -668,7 +702,8 @@
     "FRIEND_REQUEST_NOT_FOUND": "La solicitud ya no existe. Se han actualizado las listas.",
     "FRIENDSHIP_NOT_FOUND": "La amistad ya no existe. Se han actualizado las listas.",
     "FRIENDSHIP_CONFLICT": "La relación ha cambiado. Inténtalo de nuevo.",
-    "NOTIFICATION_NOT_FOUND": "Notificación no encontrada"
+    "NOTIFICATION_NOT_FOUND": "Notificación no encontrada",
+    "LAST_ADMIN": "Debe haber al menos un administrador del sistema"
   },
   "common": {
     "cancel": "Cancelar",

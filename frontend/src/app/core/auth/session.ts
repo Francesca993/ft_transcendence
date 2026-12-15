@@ -40,7 +40,7 @@ export class Session {
     }
     return this.loadUser().pipe(
       catchError((error: unknown) => {
-        if (error instanceof HttpErrorResponse && error.status === 401) {
+        if (error instanceof HttpErrorResponse && [401, 404].includes(error.status)) {
           this.logout();
         }
         return of(null);

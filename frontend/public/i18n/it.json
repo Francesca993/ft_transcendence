@@ -14,7 +14,8 @@
     "organizations": "Organizzazioni",
     "search": "Ricerca",
     "dataTools": "Import / export",
-    "profile": "Profilo"
+    "profile": "Profilo",
+    "admin": "Gestione utenti"
   },
   "friends": {
     "profile": {
@@ -122,6 +123,39 @@
         "removed": "{{actor}} ti ha rimosso dagli amici"
       },
       "other": "{{actor}} ha fatto una modifica che ti riguarda"
+    }
+  },
+  "admin": {
+    "title": "Gestione utenti",
+    "intro": "Tutti gli account registrati. Solo gli amministratori di sistema vedono questa pagina.",
+    "search": {
+      "label": "Cerca per nome o email",
+      "submit": "Cerca",
+      "clear": "Mostra tutti"
+    },
+    "total": "Utenti: {{total}}",
+    "list": "Elenco degli utenti",
+    "empty": "Nessun utente trovato.",
+    "you": "tu",
+    "registered": "Registrato il {{date}}",
+    "pagination": "Pagine degli utenti",
+    "roles": {
+      "USER": "Utente",
+      "ADMIN": "Amministratore"
+    },
+    "edit": {
+      "label": "Modifica {{name}}",
+      "title": "Modifica utente",
+      "role": "Ruolo di sistema",
+      "ownRole": "Non puoi cambiare il tuo ruolo: chiedi a un altro amministratore.",
+      "saved": "Utente {{name}} aggiornato"
+    },
+    "delete": {
+      "label": "Elimina {{name}}",
+      "title": "Eliminare {{name}}?",
+      "text": "L'account {{email}} viene eliminato per sempre, con il profilo e le appartenenze alle organizzazioni. L'operazione non si può annullare.",
+      "done": "Utente {{name}} eliminato",
+      "lastModerator": "{{name}} è l'unico moderatore di almeno un'organizzazione: prima serve un altro moderatore"
     }
   },
   "profile": {
@@ -668,7 +702,8 @@
     "FRIEND_REQUEST_NOT_FOUND": "La richiesta non esiste più. Gli elenchi sono stati aggiornati.",
     "FRIENDSHIP_NOT_FOUND": "L’amicizia non esiste più. Gli elenchi sono stati aggiornati.",
     "FRIENDSHIP_CONFLICT": "La relazione è cambiata. Riprova.",
-    "NOTIFICATION_NOT_FOUND": "Notifica non trovata"
+    "NOTIFICATION_NOT_FOUND": "Notifica non trovata",
+    "LAST_ADMIN": "Serve almeno un amministratore di sistema"
   },
   "common": {
     "cancel": "Annulla",
