@@ -34,7 +34,7 @@ Area: FE = Frontend, BE = Backend, INFRA = Infrastruttura.
 | E1-2 | Come utente voglio fare login e logout | BE/FE | P0 | Fatto |
 | E1-3 | Come utente voglio modificare i dati del mio profilo | BE/FE | P1 | Fatto |
 | E1-4 | Come utente voglio caricare un avatar (avatar di default se non lo metto) | BE/FE | P1 | Fatto |
-| E1-5 | Come utente voglio vedere il profilo pubblico di un altro utente | BE/FE | P3 | Da fare |
+| E1-5 | Come utente voglio vedere il profilo dei miei amici | BE/FE | P3 | Fatto |
 | E1-6 | Come utente voglio mandare, accettare o rifiutare richieste di amicizia ed eliminare un amico | BE/FE | P1 | Fatto |
 | E1-7 | Come utente voglio vedere se i miei amici sono online | BE/FE | P1 | Fatto |
 | E1-8 | Come utente voglio collegare il mio account 42 al mio profilo (il backend non collega da solo per email: serve il pulsante nel profilo) | BE/FE | P3 | Fatto |
