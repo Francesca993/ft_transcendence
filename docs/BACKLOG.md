@@ -22,7 +22,7 @@ Area: FE = Frontend, BE = Backend, INFRA = Infrastruttura.
 | E0-3 | Le credenziali stanno in `.env` (ignorato da git) con `.env.example` versionato | INFRA | P0 | Fatto |
 | E0-4 | Schema DB con Prisma e migrazioni applicate all'avvio | BE | P0 | Fatto |
 | E0-5 | Tutti i form validati sia nel frontend sia nel backend | BE/FE | P0 | Fatto |
-| E0-6 | Nessun errore o warning nella console di Chrome | FE | P0 | In corso |
+| E0-6 | Nessun errore o warning nella console di Chrome | FE | P0 | Fatto |
 | E0-7 | Più utenti possono essere collegati e lavorare nello stesso momento | BE/FE | P0 | Fatto |
 | E0-8 | Git deve mostrare commit di tutti i membri con messaggi chiari e lavoro ben distribuito | INFRA | P0 | Fatto |
 
@@ -53,7 +53,7 @@ Area: FE = Frontend, BE = Backend, INFRA = Infrastruttura.
 | E2-5 | Uno stesso utente può essere moderatore in un'organizzazione e ospite in un'altra. | BE | P1 | Fatto |
 | E2-6 | Ogni query filtra per le organizzazioni dell'utente (non si vedono dati di altre organizzazioni) | BE | P1 | Fatto |
 | E2-7 | Pulsanti e voci di menu nascosti in base al ruolo  | FE | P1 | Fatto |
-| E2-8 | Come admin di sistema voglio vedere, modificare ed eliminare gli utenti | BE/FE | P1 | Da fare |
+| E2-8 | Come admin di sistema voglio vedere, modificare ed eliminare gli utenti | BE/FE | P1 | Fatto |
 | E2-9| Definire i ruoli e le azioni che possono compiere : moderatori, membri, ospiti (più il ruolo di sistema ADMIN o USER sull'utente) | BE | P1 | Fatto |
 
 ## E3 - Progetti e task 
@@ -80,7 +80,7 @@ Area: FE = Frontend, BE = Backend, INFRA = Infrastruttura.
 
 | ID | Storia | Area | Prio | Stato |
 |---|---|---|---|---|
-| E5-1 | Notifica salvata per ogni creazione/modifica/eliminazione che mi riguarda | BE | P2 | In corso |
+| E5-1 | Notifica salvata per ogni creazione/modifica/eliminazione che mi riguarda | BE | P2 | Fatto |
 | E5-2 | Badge con il numero di notifiche da leggere e va aggiornato in tempo reale | FE | P2 | Fatto |
 | E5-3 | Centro notifiche con lista, che segna come letta/non letta | FE | P2 | Fatto |
 
@@ -130,14 +130,14 @@ Area: FE = Frontend, BE = Backend, INFRA = Infrastruttura.
 | E11-1 | Header e footer presenti su tutte le pagine, con link, Privacy e Termini | FE/DOC | P0 | Fatto |
 | E11-2 | Pagina Privacy Policy con contenuti veri (quali dati teniamo, cookie, file, cancellazione account) | FE/DOC | P0 | Fatto |
 | E11-3 | Pagina Terms of Service | FE/DOC | P0 | Fatto |
-| E11-4 | Layout responsive (mobile, tablet, desktop). Il sito si usa da tastiera. | FE | P0 | In corso |
+| E11-4 | Layout responsive (mobile, tablet, desktop). Il sito si usa da tastiera. | FE | P0 | Fatto |
 | E11-5 | Eliminazione del proprio account | BE/FE | P0 | Fatto |
 
 ## E12 - README (P0)
 
 | ID | Storia | Area | Prio | Stato |
 |---|---|---|---|---|
-| E12-1 | README in inglese con tutte le sezioni del cap. VI (prima riga in corsivo con i login, Description, Instructions, Resources con uso dell'AI, Team, Project Management, Stack, Schema DB, Features, Modules, Contributi) | DOC | P0 | In corso |
+| E12-1 | README in inglese con tutte le sezioni del cap. VI (prima riga in corsivo con i login, Description, Instructions, Resources con uso dell'AI, Team, Project Management, Stack, Schema DB, Features, Modules, Contributi) | DOC | P0 | Fatto |
 | E12-2 | Schema del DB (diagramma) per il README | DOC | P0 | Fatto |
 
 ---
